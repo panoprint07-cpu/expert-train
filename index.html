@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#168bd2">
+<title>PANORAMA STORE | بانوراما ستور</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue:#168bd2;
+  --blue2:#eaf6ff;
+  --ink:#102b40;
+  --muted:#60788a;
+  --white:#fff;
+  --line:#dceaf3;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f5faff;
+  color:var(--ink);
+}
+
+a { color:inherit; }
+
+.wrap {
+  max-width:1100px;
+  margin:auto;
+  padding:0 18px;
+}
+
+.top {
+  background:linear-gradient(120deg,#0879bf,#35b5ef);
+  color:white;
+  padding:22px 0 52px;
+}
+
+.nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+
+.brand {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+
+.brand small {
+  display:block;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:1px;
+  margin-top:4px;
+}
+
+.nav a,.btn {
+  border:0;
+  border-radius:12px;
+  padding:11px 16px;
+  text-decoration:none;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.nav a {
+  background:#ffffff25;
+  color:white;
+}
+
+.hero {
+  padding:38px 0 8px;
+  max-width:680px;
+}
+
+.hero h1 {
+  font-size:clamp(27px,5vw,44px);
+  margin:0 0 14px;
+}
+
+.hero p {
+  line-height:1.9;
+  margin:0 0 22px;
+  color:#effaff;
+}
+
+.btn {
+  display:inline-block;
+  background:var(--blue);
+  color:white;
+}
+
+.btn.white {
+  background:white;
+  color:#0879bf;
+}
+
+.section { padding:34px 0; }
+
+.section h2 {
+  margin:0 0 8px;
+  font-size:25px;
+}
+
+.sub {
+  color:var(--muted);
+  margin:0 0 22px;
+  line-height:1.8;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+}
+
+.service {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 6px 20px #1233;
+}
+
+.ico {
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  background:var(--blue2);
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  margin-bottom:12px;
+}
+
+.service h3 { margin:0 0 9px; }
+
+.service p {
+  color:var(--muted);
+  line-height:1.7;
+  font-size:14px;
+  margin:0 0 15px;
+}
+
+.service button {
+  background:#e8f5ff;
+  color:#0879bf;
+  border:0;
+  padding:9px 12px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+}
+
+.formgrid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin-bottom:6px;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #cbdde9;
+  border-radius:10px;
+  font:inherit;
+  background:white;
+}
+
+textarea {
+  min-height:105px;
+  resize:vertical;
+}
+
+.full { grid-column:1/-1; }
+
+.hint {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.footer {
+  background:#0d2d43;
+  color:#d9efff;
+  padding:24px 0;
+  margin-top:30px;
+}
+
+.footer p { margin:7px 0; }
+
+.whatsapp {
+  position:fixed;
+  bottom:18px;
+  left:18px;
+  background:#16a765;
+  color:white;
+  padding:13px 17px;
+  border-radius:50px;
+  text-decoration:none;
+  font-weight:bold;
+  box-shadow:0 5px 18px #0003;
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+@media(max-width:620px) {
+  .formgrid { grid-template-columns:1fr; }
+  .full { grid-column:auto; }
+  .nav { align-items:flex-start; }
+  .brand { font-size:21px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand">
+        PANORAMA STORE
+        <small>BY PANORAMA PRINT</small>
+      </div>
+      <a href="#order">اطلب عرض سعر</a>
+    </div>
+
+    <div class="hero">
+      <h1>كل خدمات الطباعة والإشهار في مكان واحد</h1>
+      <p>اختار الخدمة اللي تحتاجها، ابعث تفاصيل طلبك، ونتواصلو معاك لتأكيد السعر والمدة.</p>
+      <a class="btn white" href="#services">اكتشف خدماتنا</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="section" id="services">
+  <h2>خدماتنا</h2>
+  <p class="sub">اختار الخدمة المناسبة واطلب عرض سعر حسب الكمية والمقاس.</p>
+
+  <div class="grid">
+
+    <article class="service">
+      <div class="ico">👕</div>
+      <h3>فلوكاج الملابس</h3>
+      <p>طباعة الشعارات والأسماء والأرقام على الملابس حسب الطلب.</p>
+      <button type="button" onclick="choose('فلوكاج الملابس')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">🖨️</div>
+      <h3>طباعة DTF</h3>
+      <p>تصاميم وشعارات DTF للملابس والمنتجات.</p>
+      <button type="button" onclick="choose('طباعة DTF')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">✨</div>
+      <h3>UV DTF</h3>
+      <p>ملصقات وتخصيص الأسطح والمنتجات.</p>
+      <button type="button" onclick="choose('UV DTF')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">🪟</div>
+      <h3>إشهار الواجهات</h3>
+      <p>تصميم وتركيب ملصقات وإشهار واجهات المحلات.</p>
+      <button type="button" onclick="choose('إشهار الواجهات')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">💳</div>
+      <h3>بطاقات الأعمال</h3>
+      <p>تصميم وطباعة بطاقات مهنية للمحلات وأصحاب النشاطات.</p>
+      <button type="button" onclick="choose('بطاقات الأعمال')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">📄</div>
+      <h3>تغليف الوثائق</h3>
+      <p>حماية الوثائق والبطاقات بالتغليف الحراري.</p>
+      <button type="button" onclick="choose('تغليف الوثائق')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">✂️</div>
+      <h3>قص الفينيل والفليكس</h3>
+      <p>قص الشعارات والكتابات والملصقات حسب المقاس.</p>
+      <button type="button" onclick="choose('قص الفينيل والفليكس')">اطلب هذه الخدمة</button>
+    </article>
+
+    <article class="service">
+      <div class="ico">💻</div>
+      <h3>خدمات الكمبيوتر والمكتب</h3>
+      <p>خدمات مكتبية ورقمية ومساعدة في إعداد الوثائق.</p>
+      <button type="button" onclick="choose('خدمات الكمبيوتر والمكتب')">اطلب هذه الخدمة</button>
+    </article>
+
+  </div>
+</section>
+
+<section class="section" id="order">
+  <h2>أرسل طلبك</h2>
+  <p class="sub">عمّر المعلومات التالية، وبعدها يفتحلك واتساب برسالة جاهزة لإرسال الطلب.</p>
+
+  <div class="panel">
+    <form id="orderForm">
+
+      <div class="formgrid">
+
+        <div>
+          <label for="name">الاسم الكامل</label>
+          <input id="name" required placeholder="اكتب اسمك">
+        </div>
+
+        <div>
+          <label for="phone">رقم الهاتف</label>
+          <input id="phone" required inputmode="tel" placeholder="رقم الهاتف">
+        </div>
+
+        <div>
+          <label for="service">الخدمة المطلوبة</label>
+          <select id="service" required>
+            <option value="">اختر الخدمة</option>
+            <option>فلوكاج الملابس</option>
+            <option>طباعة DTF</option>
+            <option>UV DTF</option>
+            <option>إشهار الواجهات</option>
+            <option>بطاقات الأعمال</option>
+            <option>تغليف الوثائق</option>
+            <option>قص الفينيل والفليكس</option>
+            <option>خدمات الكمبيوتر والمكتب</option>
+            <option>خدمة أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="qty">الكمية</label>
+          <input id="qty" type="number" min="1" step="1" placeholder="مثال: 10">
+        </div>
+
+        <div>
+          <label for="size">المقاس</label>
+          <input id="size" placeholder="مثال: 30 × 40 سم">
+        </div>
+
+        <div class="full">
+          <label for="details">تفاصيل إضافية</label>
+          <textarea id="details" placeholder="اكتب اللون أو نوع المادة أو أي تفاصيل أخرى..."></textarea>
+        </div>
+
+        <div class="full">
+          <button class="btn" id="submitBtn" type="submit">إرسال الطلب عبر واتساب</button>
+          <p class="hint">الأسعار غير معروضة في الموقع. يتم تحديد السعر بعد مراجعة تفاصيل طلبك.</p>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <strong>PANORAMA STORE — BY PANORAMA PRINT</strong>
+    <p>للطلب والاستفسار: 0699137362</p>
+    <p class="hint">© PANORAMA PRINT</p>
+  </div>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/213699136362" target="_blank" rel="noopener">واتساب</a>
+
+<script>
+const SUPABASE_URL = 'https://vtyyrzexxlujzywlhcme.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function choose(v) {
+  document.getElementById('service').value = v;
+  document.getElementById('order').scrollIntoView({
+    behavior:'smooth'
+  });
+}
+
+document.getElementById('orderForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById('submitBtn');
+  button.disabled = true;
+  button.textContent = 'جاري تسجيل الطلب...';
+
+  const v = id => document.getElementById(id).value.trim();
+
+  const name = v('name');
+  const phone = v('phone');
+  const serviceName = v('service');
+  const quantity = v('qty');
+  const size = v('size');
+  const details = v('details');
+
+  if (serviceName === 'خدمة أخرى') {
+    alert('من فضلك اختر خدمة من القائمة أو اكتب طلبك في التفاصيل.');
+    button.disabled = false;
+    button.textContent = 'إرسال الطلب عبر واتساب';
+    return;
+  }
+
+  try {
+    const { data: service, error: serviceError } = await supabaseClient
+      .from('services')
+      .select('id')
+      .eq('name', serviceName)
+      .single();
+
+    if (serviceError || !service) {
+      throw new Error('الخدمة غير موجودة في قاعدة البيانات');
+    }
+
+    const { error } = await supabaseClient
+      .from('orders')
+      .insert([{
+        customer_name: name,
+        phone: phone,
+        service_id: service.id,
+        quantity: quantity ? Number(quantity) : null,
+        size: size || null,
+        details: details || null
+      }]);
+
+    if (error) {
+      throw error;
+    }
+
+    const message =
+      `طلب جديد من PANORAMA STORE\n` +
+      `الاسم: ${name}\n` +
+      `الهاتف: ${phone}\n` +
+      `الخدمة: ${serviceName}\n` +
+      `الكمية: ${quantity || 'غير محددة'}\n` +
+      `المقاس: ${size || 'غير محدد'}\n` +
+      `التفاصيل: ${details || 'لا توجد'}`;
+
+    alert('تم تسجيل طلبك بنجاح. سيتم فتح واتساب الآن.');
+
+    window.location.href =
+      'https://wa.me/213699136362?text=' + encodeURIComponent(message);
+
+  } catch (error) {
+    alert('حدث خطأ في تسجيل الطلب: ' + error.message);
+    button.disabled = false;
+    button.textContent = 'إرسال الطلب عبر واتساب';
+  }
+});
+</script>
+
+</body>
+</html>

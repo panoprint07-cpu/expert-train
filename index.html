@@ -278,7 +278,7 @@ button:disabled {
       <div class="ico">🖨️</div>
       <h3>طباعة DTF</h3>
       <p>تصاميم وشعارات DTF للملابس والمنتجات.</p>
-      <button type="button" onclick="choose('طباعة DTF')">اطلب هذه الخدمة</button>
+      <button type="button" onclick="choose('DTF طباعة')">اطلب هذه الخدمة</button>
     </article>
 
     <article class="service">
@@ -332,7 +332,6 @@ button:disabled {
 
   <div class="panel">
     <form id="orderForm">
-
       <div class="formgrid">
 
         <div>
@@ -343,23 +342,23 @@ button:disabled {
         <div>
           <label for="phone">رقم الهاتف</label>
           <input id="phone" required inputmode="tel" placeholder="رقم الهاتف">
-        </div><div>
-  
-</d</div>
-<div>
-  <select id="service" required>
-  <option value="">اختر الخدمة</option>
-  <option value="فلوكاج الملابس">فلوكاج الملابس</option>
-  <option value="DTF طباعة">DTF طباعة</option>
-  <option value="UV DTF">UV DTF</option>
-  <option value="إشهار الواجهات">إشهار الواجهات</option>
-  <option value="بطاقات الأعمال">بطاقات الأعمال</option>
-  <option value="تغليف الوثائق">تغليف الوثائق</option>
-  <option value="قص الفينيل والفليكس">قص الفينيل والفليكس</option>
-  <option value="خدمات الكمبيوتر والمكتب">خدمات الكمبيوتر والمكتب</option>
-</select>
+        </div>
+
         <div>
-          
+          <label for="service">الخدمة</label>
+          <select id="service" required>
+            <option value="">اختر الخدمة</option>
+            <option value="فلوكاج الملابس">فلوكاج الملابس</option>
+            <option value="DTF طباعة">DTF طباعة</option>
+            <option value="UV DTF">UV DTF</option>
+            <option value="إشهار الواجهات">إشهار الواجهات</option>
+            <option value="بطاقات الأعمال">بطاقات الأعمال</option>
+            <option value="تغليف الوثائق">تغليف الوثائق</option>
+            <option value="قص الفينيل والفليكس">قص الفينيل والفليكس</option>
+            <option value="خدمات الكمبيوتر والمكتب">خدمات الكمبيوتر والمكتب</option>
+          </select>
+        </div>
+
         <div>
           <label for="qty">الكمية</label>
           <input id="qty" type="number" min="1" step="1" placeholder="مثال: 10">
@@ -429,18 +428,11 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
   const size = v('size');
   const details = v('details');
 
-  if (serviceName === 'خدمة أخرى') {
-    alert('من فضلك اختر خدمة من القائمة أو اكتب طلبك في التفاصيل.');
-    button.disabled = false;
-    button.textContent = 'إرسال الطلب عبر واتساب';
-    return;
-  }
-
   try {
     const { data: service, error: serviceError } = await supabaseClient
       .from('services')
       .select('id')
-      .ilike('name', serviceName)
+      .eq('name', serviceName)
       .single();
 
     if (serviceError || !service) {

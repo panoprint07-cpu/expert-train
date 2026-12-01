@@ -347,11 +347,10 @@ button:disabled {
   
 </d</div>
 <div>
-<label for="service">اختر الخدمة</label>
-<select id="service" required>
+  <select id="service" required>
   <option value="">اختر الخدمة</option>
   <option value="فلوكاج الملابس">فلوكاج الملابس</option>
-  <option value="طباعة DTF">طباعة DTF</option>
+  <option value="DTF طباعة">DTF طباعة</option>
   <option value="UV DTF">UV DTF</option>
   <option value="إشهار الواجهات">إشهار الواجهات</option>
   <option value="بطاقات الأعمال">بطاقات الأعمال</option>
@@ -359,10 +358,6 @@ button:disabled {
   <option value="قص الفينيل والفليكس">قص الفينيل والفليكس</option>
   <option value="خدمات الكمبيوتر والمكتب">خدمات الكمبيوتر والمكتب</option>
 </select>
-</div>
-<div>
-<label for="qty">iv>
-
         <div>
           
         <div>
@@ -445,7 +440,7 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     const { data: service, error: serviceError } = await supabaseClient
       .from('services')
       .select('id')
-      .eq('name', serviceName)
+      .ilike('name', serviceName)
       .single();
 
     if (serviceError || !service) {

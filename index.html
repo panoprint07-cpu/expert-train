@@ -394,7 +394,7 @@ button:disabled {
   </div>
 </footer>
 
-<a class="whatsapp" href="https://wa.me/213699136362" target="_blank" rel="noopener">واتساب</a>
+<a class="whatsapp" href="https://wa.me/213699137362" target="_blank" rel="noopener">واتساب</a>
 
 <script>
 const SUPABASE_URL = 'https://vtyyrzexxlujzywlhcme.supabase.co';
@@ -410,6 +410,15 @@ function choose(v) {
   document.getElementById('order').scrollIntoView({
     behavior:'smooth'
   });
+}
+
+// توحيد النصوص لتفادي اختلاف المسافات والتشكيل
+function normalizeServiceName(value) {
+  return String(value || '')
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
@@ -429,17 +438,31 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
   const details = v('details');
 
   try {
-    const { data: service, error: serviceError } = await supabaseClient
-      .from('services')
-      .select('id')
-      .eq('name', serviceName)
-      .single();
-
-    if (serviceError || !service) {
-      throw new Error('الخدمة غير موجودة في قاعدة البيانات');
+    if (!serviceName) {
+      throw new Error('الرجاء اختيار الخدمة.');
     }
 
-    const { error } = await supabaseClient
+    // جلب الخدمات النشطة من قاعدة البيانات
+    const { data: services, error: servicesError } = await supabaseClient
+      .from('services')
+      .select('id, name')
+      .eq('active', true);
+
+    if (servicesError) {
+      throw new Error('تعذر قراءة الخدمات: ' + servicesError.message);
+    }
+
+    // البحث عن الخدمة بعد توحيد الاسم
+    const service = (services || []).find(item =>
+      normalizeServiceName(item.name) === normalizeServiceName(serviceName)
+    );
+
+    if (!service) {
+      throw new Error('الخدمة غير مطابقة للخدمات الموجودة في قاعدة البيانات. تأكد من تفعيلها.');
+    }
+
+    // تسجيل الطلب في Supabase
+    const { error: orderError } = await supabaseClient
       .from('orders')
       .insert([{
         customer_name: name,
@@ -450,10 +473,11 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
         details: details || null
       }]);
 
-    if (error) {
-      throw error;
+    if (orderError) {
+      throw new Error('تعذر تسجيل الطلب: ' + orderError.message);
     }
 
+    // تجهيز رسالة واتساب
     const message =
       `طلب جديد من PANORAMA STORE\n` +
       `الاسم: ${name}\n` +
@@ -466,10 +490,12 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     alert('تم تسجيل طلبك بنجاح. سيتم فتح واتساب الآن.');
 
     window.location.href =
-      'https://wa.me/213699136362?text=' + encodeURIComponent(message);
+      'https://wa.me/213699137362?text=' + encodeURIComponent(message);
 
   } catch (error) {
-    alert('حدث خطأ في تسجيل الطلب: ' + error.message);
+    console.error('Order error:', error);
+    alert('حدث خطأ: ' + error.message);
+
     button.disabled = false;
     button.textContent = 'إرسال الطلب عبر واتساب';
   }

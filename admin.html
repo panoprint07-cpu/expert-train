@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة PANORAMA PRINT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f3f8fc;color:#102b40}
+header{background:linear-gradient(120deg,#0879bf,#35b5ef);color:white;padding:25px 16px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+.panel,.stat,.order{background:white;border:1px solid #dceaf3;border-radius:15px;padding:18px;margin-bottom:15px}
+.login{max-width:430px;margin:30px auto}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #cbdde9;border-radius:9px;font-size:16px}
+label{font-weight:bold}
+button{border:0;border-radius:10px;padding:12px 18px;background:#168bd2;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+.secondary{background:#e8f5ff;color:#0879bf}
+.hidden{display:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stat strong{display:block;font-size:28px;color:#168bd2;margin-top:8px}
+.order h3{margin-top:0}
+.order p{line-height:1.6;margin:7px 0;overflow-wrap:anywhere}
+.muted{color:#60788a;font-size:13px}
+.error{color:#c62828}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{background:#e8f5ff;color:#0879bf;padding:5px 9px;border-radius:20px;font-size:12px}
+@media(max-width:500px){.wrap{padding:12px}.panel,.order{padding:14px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<h1>PANORAMA PRINT</h1>
+<p>لوحة إدارة الطلبات</p>
+</div>
+</header>
+
+<main class="wrap">
+
+<section id="loginBox" class="panel login">
+<h2>تسجيل الدخول</h2>
+<form id="loginForm">
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" value="Panoprint07@gmail.com" required>
+
+<label>كلمة المرور</label>
+<input id="password" type="password" required>
+
+<p id="loginError" class="error"></p>
+<button id="loginBtn" type="submit">دخول</button>
+</form>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="toolbar">
+<h2>الطلبات المسجلة</h2>
+<div>
+<button id="refreshBtn" class="secondary">تحديث</button>
+<button id="logoutBtn" class="secondary">خروج</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat">كل الطلبات<strong id="totalCount">0</strong></div>
+<div class="stat">طلبات اليوم<strong id="todayCount">0</strong></div>
+</div>
+
+<p id="message" class="muted"></p>
+<div id="ordersList"></div>
+
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://vtyyrzexxlujzywlhcme.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function safe(value) {
+  return String(value ?? '—').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function showDashboard(show) {
+  $('loginBox').classList.toggle('hidden', show);
+  $('dashboard').classList.toggle('hidden', !show);
+}
+
+async function loadOrders() {
+  $('message').textContent = 'جاري تحميل الطلبات...';
+  $('ordersList').innerHTML = '';
+
+  const {data: orders, error} = await db
+    .from('orders')
+    .select('*')
+    .order('created_at', {ascending:false});
+
+  if (error) {
+    $('message').textContent = 'خطأ في تحميل الطلبات: ' + error.message;
+    return;
+  }
+
+  const {data: services} = await db
+    .from('services')
+    .select('id,name');
+
+  const serviceMap = new Map(
+    (services || []).map(s => [String(s.id), s.name])
+  );
+
+  const list = orders || [];
+
+  const today = new Date().toLocaleDateString('en-CA', {
+    timeZone:'Africa/Algiers'
+  });
+
+  $('totalCount').textContent = list.length;
+
+  $('todayCount').textContent = list.filter(o =>
+    o.created_at &&
+    new Date(o.created_at).toLocaleDateString('en-CA', {
+      timeZone:'Africa/Algiers'
+    }) === today
+  ).length;
+
+  if (!list.length) {
+    $('message').textContent = 'لا توجد طلبات مسجلة حالياً.';
+    return;
+  }
+
+  $('message').textContent = '';
+
+  $('ordersList').innerHTML = list.map(o => {
+    const service = serviceMap.get(String(o.service_id)) || 'غير معروف';
+    const date = o.created_at
+      ? new Date(o.created_at).toLocaleString('ar-DZ')
+      : '—';
+
+    return `
+      <article class="order">
+        <h3>${safe(o.customer_name)}
+        <span class="tag">${safe(service)}</span></h3>
+        <p><b>الهاتف:</b> ${safe(o.phone)}</p>
+        <p><b>الكمية:</b> ${safe(o.quantity)}</p>
+        <p><b>المقاس:</b> ${safe(o.size)}</p>
+        <p><b>التفاصيل:</b> ${safe(o.details)}</p>
+        <p class="muted"><b>التاريخ:</b> ${safe(date)}</p>
+      </article>
+    `;
+  }).join('');
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  $('loginBtn').disabled = true;
+  $('loginError').textContent = '';
+
+  const {error} = await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+
+  $('loginBtn').disabled = false;
+
+  if (error) {
+    $('loginError').textContent =
+      'تعذر الدخول: ' + error.message;
+    return;
+  }
+
+  showDashboard(true);
+  await loadOrders();
+});
+
+$('refreshBtn').addEventListener('click', loadOrders);
+
+$('logoutBtn').addEventListener('click', async () => {
+  await db.auth.signOut();
+  showDashboard(false);
+});
+
+(async () => {
+  const {data:{session}} = await db.auth.getSession();
+
+  if (session) {
+    showDashboard(true);
+    await loadOrders();
+  }
+})();
+</script>
+
+</body>
+</html>

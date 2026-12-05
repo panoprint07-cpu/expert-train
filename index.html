@@ -278,7 +278,7 @@ button:disabled {
       <div class="ico">🖨️</div>
       <h3>طباعة DTF</h3>
       <p>تصاميم وشعارات DTF للملابس والمنتجات.</p>
-      <button type="button" onclick="choose('DTF طباعة')">اطلب هذه الخدمة</button>
+      <button type="button" onclick="choose('طباعة DTF')">اطلب هذه الخدمة</button>
     </article>
 
     <article class="service">
@@ -349,7 +349,7 @@ button:disabled {
           <select id="service" required>
             <option value="">اختر الخدمة</option>
             <option value="فلوكاج الملابس">فلوكاج الملابس</option>
-            <option value="DTF طباعة">DTF طباعة</option>
+            <option value="طباعة DTF">طباعة DTF</option>
             <option value="UV DTF">UV DTF</option>
             <option value="إشهار الواجهات">إشهار الواجهات</option>
             <option value="بطاقات الأعمال">بطاقات الأعمال</option>
@@ -412,13 +412,13 @@ function choose(v) {
   });
 }
 
-// توحيد النصوص لتفادي اختلاف المسافات والتشكيل
 function normalizeServiceName(value) {
   return String(value || '')
     .normalize('NFKC')
     .replace(/[\u064B-\u065F\u0670]/g, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .toLowerCase();
 }
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
@@ -442,7 +442,6 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
       throw new Error('الرجاء اختيار الخدمة.');
     }
 
-    // جلب الخدمات النشطة من قاعدة البيانات
     const { data: services, error: servicesError } = await supabaseClient
       .from('services')
       .select('id, name')
@@ -452,16 +451,14 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
       throw new Error('تعذر قراءة الخدمات: ' + servicesError.message);
     }
 
-    // البحث عن الخدمة بعد توحيد الاسم
     const service = (services || []).find(item =>
       normalizeServiceName(item.name) === normalizeServiceName(serviceName)
     );
 
     if (!service) {
-      throw new Error('الخدمة غير مطابقة للخدمات الموجودة في قاعدة البيانات. تأكد من تفعيلها.');
+      throw new Error('لم يتم العثور على الخدمة في قاعدة البيانات. تأكد من اسم الخدمة وتفعيلها.');
     }
 
-    // تسجيل الطلب في Supabase
     const { error: orderError } = await supabaseClient
       .from('orders')
       .insert([{
@@ -477,7 +474,6 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
       throw new Error('تعذر تسجيل الطلب: ' + orderError.message);
     }
 
-    // تجهيز رسالة واتساب
     const message =
       `طلب جديد من PANORAMA STORE\n` +
       `الاسم: ${name}\n` +

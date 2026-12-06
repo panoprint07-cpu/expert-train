@@ -929,6 +929,7 @@ async function getAlgeriaCommunes() {
 document.getElementById('wilaya').addEventListener('change', async function() {
   const communeSelect = document.getElementById('commune');
   const selectedWilaya = normalizeLocationName(this.value);
+  const datasetWilaya = ({ 'عين الدفلى': 'عين الدفلة', 'عين تموشنت': 'عين تيموشنت' })[selectedWilaya] || selectedWilaya;
   communeSelect.innerHTML = '<option value="">جاري تحميل البلديات...</option>';
   communeSelect.disabled = true;
   if (!selectedWilaya) {
@@ -938,7 +939,7 @@ document.getElementById('wilaya').addEventListener('change', async function() {
   try {
     const records = await getAlgeriaCommunes();
     const communes = records
-      .filter(item => normalizeLocationName(item.ancestors?.[0]?.name?.local) === selectedWilaya)
+      .filter(item => normalizeLocationName(item.ancestors?.[0]?.name?.local) === datasetWilaya)
       .map(item => item.name?.local)
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b, 'ar'));

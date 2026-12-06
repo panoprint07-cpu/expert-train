@@ -429,44 +429,29 @@ button:disabled {
 }
 
 
-/* Gentle falling print elements */
-.top { isolation:isolate; }
-.hero-rain {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.rain-item {
- position:absolute;top:-75px;display:flex;align-items:center;justify-content:center;
- min-width:42px;height:42px;padding:0 12px;border:1px solid #b9eaff75;
- border-radius:13px;background:linear-gradient(145deg,#ffffff25,#ffffff0b);
- color:#dff7ff;font-size:15px;font-weight:950;letter-spacing:1px;
- box-shadow:0 8px 24px #001a3340;backdrop-filter:blur(7px);
- animation:printFall 10s linear infinite,printSway 3s ease-in-out infinite alternate;
+
+/* Animate the actual showcase cards and images */
+.showcase-main {animation:showcaseFloat 5.5s ease-in-out infinite}
+.showcase-shirt {animation:showcaseFloat 4.2s ease-in-out infinite;animation-delay:-1.4s}
+.showcase-card {animation:showcaseFloat 4.8s ease-in-out infinite;animation-delay:-2.2s}
+.showcase-stamp {animation:stampFloat 4s ease-in-out infinite;animation-delay:-.8s}
+.showcase-main img,.showcase-float img {animation:photoDrift 12s ease-in-out infinite alternate}
+.showcase-float img {animation-duration:9s}
+@keyframes showcaseFloat {
+  0%,100% {translate:0 0}
+  50% {translate:0 -15px}
 }
-.rain-item b {font-size:10px;margin-left:4px}
-.rain-one {left:8%;animation-delay:-1s,-.5s}
-.rain-two {left:24%;animation-delay:-6s,-1.5s;font-size:21px}
-.rain-three {left:42%;animation-delay:-3s,-.8s;transform:rotate(8deg)}
-.rain-four {left:59%;animation-delay:-8s,-1.2s;font-size:25px}
-.rain-five {left:73%;animation-delay:-4s,-.3s;font-size:11px}
-.rain-six {left:88%;animation-delay:-7s,-1.8s;font-size:24px}
-.rain-seven {left:94%;animation-delay:-2s,-.9s;font-size:10px}
-.rain-eight {left:33%;animation-delay:-9s,-1.1s;font-size:23px}
-@keyframes printFall {
- 0% {top:-70px;opacity:0;filter:blur(2px)}
- 10% {opacity:.8;filter:blur(0)}
- 85% {opacity:.65}
- 100% {top:110%;opacity:0;filter:blur(2px)}
+@keyframes stampFloat {
+  0%,100% {translate:0 0}
+  50% {translate:0 -10px}
 }
-@keyframes printSway {
- from {margin-left:-10px;rotate:-9deg}
- to {margin-left:12px;rotate:10deg}
-}
-@media(max-width:700px) {
- .rain-item {min-width:34px;height:34px;padding:0 8px;font-size:12px;opacity:.55}
- .rain-one {left:5%}.rain-two {left:27%}.rain-three {left:48%}
- .rain-four {left:68%}.rain-five {left:83%}.rain-six {left:93%}
- .rain-seven,.rain-eight {display:none}
+@keyframes photoDrift {
+  from {scale:1}
+  to {scale:1.09}
 }
 @media(prefers-reduced-motion:reduce) {
- .rain-item {animation:none;opacity:.25;top:12%}
+ .showcase-main,.showcase-shirt,.showcase-card,.showcase-stamp,
+ .showcase-main img,.showcase-float img {animation:none}
 }
 
 </style>
@@ -475,16 +460,6 @@ button:disabled {
 <body>
 
 <header class="top">
-  <div class="hero-rain" aria-hidden="true">
-    <span class="rain-item rain-one">✦ <b>PRINT</b></span>
-    <span class="rain-item rain-two">✂️</span>
-    <span class="rain-item rain-three">DTF</span>
-    <span class="rain-item rain-four">✧</span>
-    <span class="rain-item rain-five">UV DTF</span>
-    <span class="rain-item rain-six">▧</span>
-    <span class="rain-item rain-seven">FLEX</span>
-    <span class="rain-item rain-eight">✦</span>
-  </div>
   <div class="wrap">
     <div class="nav">
       <a class="brand-logo" href="#" aria-label="PANORAMA PRINT">

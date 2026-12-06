@@ -454,6 +454,30 @@ button:disabled {
  .showcase-main img,.showcase-float img {animation:none}
 }
 
+
+/* Cinematic service reel in the upper hero only */
+.promo-showcase {min-height:390px;padding:8px 0;}
+.promo-reel {position:relative;width:min(100%,520px);height:340px;overflow:hidden;border:1px solid #8edcff66;border-radius:25px;background:#04182b;box-shadow:0 28px 70px #00101f99;isolation:isolate;}
+.reel-shot {position:absolute;inset:0;opacity:0;animation:reelCut 24s linear infinite;}
+.reel-shot img {width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.04);animation:reelZoom 4s ease-in-out infinite alternate;}
+.reel-shot:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#03182beF);}
+.reel-shot span {position:absolute;z-index:2;right:22px;bottom:27px;color:#fff;font-size:clamp(16px,2vw,22px);font-weight:950;text-shadow:0 2px 15px #00101f;}
+.reel-shot:nth-child(1){animation-delay:0s}
+.reel-shot:nth-child(2){animation-delay:-20s}
+.reel-shot:nth-child(3){animation-delay:-16s}
+.reel-shot:nth-child(4){animation-delay:-12s}
+.reel-shot:nth-child(5){animation-delay:-8s}
+.reel-shot:nth-child(6){animation-delay:-4s}
+.reel-brand {position:absolute;z-index:4;top:18px;left:18px;display:flex;flex-direction:column;gap:4px;padding:10px 13px;border:1px solid #ffffff55;border-radius:12px;background:#061d34b8;backdrop-filter:blur(8px);direction:ltr;color:white;}
+.reel-brand strong {font-size:17px;letter-spacing:1px}.reel-brand b {color:#65d4ff}.reel-brand small {direction:rtl;text-align:left;color:#c9efff;font-size:10px;font-weight:800;}
+.reel-progress {position:absolute;z-index:5;bottom:0;left:0;right:0;height:4px;background:#ffffff30;overflow:hidden}
+.reel-progress i {display:block;height:100%;width:100%;background:#54ceff;transform-origin:left;animation:reelProgress 24s linear infinite}
+@keyframes reelCut {0%,1%{opacity:0}3%,13%{opacity:1}16.66%,100%{opacity:0}}
+@keyframes reelZoom {from{transform:scale(1.04)}to{transform:scale(1.15)}}
+@keyframes reelProgress {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:700px){.promo-showcase{min-height:275px;margin:8px 0 0}.promo-reel{height:255px;width:100%;border-radius:19px}.reel-shot span{right:15px;bottom:20px;font-size:17px}.reel-brand{top:12px;left:12px;padding:8px 10px}.reel-brand strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.reel-shot,.reel-shot img,.reel-progress i{animation:none}.reel-shot:first-child{opacity:1}}
+
 </style>
 </head>
 
@@ -480,21 +504,35 @@ button:disabled {
         </div>
         <div class="hero-proof"><span>طباعة</span><i></i><span>تخصيص</span><i></i><span>إشهار</span></div>
       </div>
-      <div class="hero-showcase" aria-label="نماذج من خدمات Panorama Print">
-        <div class="showcase-glow"></div>
-        <div class="showcase-main">
-          <img src="https://www.folien-berlin.de/mt-content/uploads/2019/04/folienbeschriftung-beispiel-2_5cab51fdd3e9c.jpg" alt="إشهار واجهات المحلات">
-          <span class="showcase-label">إشهار الواجهات</span>
+      <div class="hero-showcase promo-showcase" aria-label="عرض متحرك لخدمات PANORAMA PRINT">
+        <div class="promo-reel">
+          <div class="reel-shot">
+            <img src="https://texco.co.id/wp-content/uploads/2025/01/transferring_design_onto_fabric.jpg" alt="طباعة وفلوكاج على الملابس">
+            <span>فلوكاج وطباعة على الملابس</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://dtflouisville.com/cdn/shop/files/unnamed_5.jpg?v=1760738112&width=900" alt="طباعة UV DTF">
+            <span>طباعة UV DTF</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://www.folien-berlin.de/mt-content/uploads/2019/04/folienbeschriftung-beispiel-2_5cab51fdd3e9c.jpg" alt="إشهار واجهات المحلات">
+            <span>إشهار الواجهات</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://thebusinesscardstore.co.uk/cdn/shop/products/2014-10-13_16.42.48.jpg?v=1560248217&width=1946" alt="بطاقات الأعمال">
+            <span>بطاقات الأعمال</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://media.cdn.bauhaus/m/2117399/26.jpg" alt="قص الفينيل والفليكس">
+            <span>قص الفينيل والفليكس</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://i5.walmartimages.cl/asr/d859d1fe-954c-47a9-b429-e84b265afe1e.011188b99b08667599ac9d363969ef05.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000" alt="تغليف الوثائق">
+            <span>تغليف الوثائق والخدمات المكتبية</span>
+          </div>
+          <div class="reel-brand"><strong>PANORAMA <b>PRINT</b></strong><small>الإبداع يبدأ من هنا</small></div>
+          <div class="reel-progress"><i></i></div>
         </div>
-        <div class="showcase-float showcase-shirt">
-          <img src="https://texco.co.id/wp-content/uploads/2025/01/transferring_design_onto_fabric.jpg" alt="طباعة على الملابس">
-          <b>فلوكاج و DTF</b>
-        </div>
-        <div class="showcase-float showcase-card">
-          <img src="https://thebusinesscardstore.co.uk/cdn/shop/products/2014-10-13_16.42.48.jpg?v=1560248217&width=1946" alt="بطاقات أعمال">
-          <b>بطاقات الأعمال</b>
-        </div>
-        <div class="showcase-stamp">PANORAMA<br><strong>PRINT</strong></div>
       </div>
     </div>
   </div>

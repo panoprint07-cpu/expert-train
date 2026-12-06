@@ -365,6 +365,69 @@ button:disabled {
   .nav { align-items:flex-start; }
   .brand { font-size:21px; }
 }
+
+/* PANORAMA PRINT - new premium hero */
+.top {
+  isolation:isolate; position:relative; overflow:hidden; color:#fff;
+  padding:22px 0 58px;
+  background:
+    radial-gradient(ellipse at 78% 45%,rgba(0,174,239,.28),transparent 36%),
+    radial-gradient(ellipse at 8% 95%,rgba(18,105,190,.42),transparent 40%),
+    linear-gradient(125deg,#061a31 0%,#082e52 48%,#075b91 100%);
+}
+.top:before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.13;
+  background-image:linear-gradient(45deg,transparent 48%,#8edcff 49%,transparent 50%);
+  background-size:34px 34px; mask-image:linear-gradient(90deg,transparent,#000);
+}
+.top:after { width:520px;height:520px;left:-230px;bottom:-360px;border-color:#8ddcff35; }
+.brand-logo {display:flex;flex-direction:column;gap:5px;color:#fff;text-decoration:none;direction:ltr;align-items:flex-start}
+.brand-name {font-size:clamp(23px,3vw,31px);font-weight:950;letter-spacing:1.4px;line-height:1}
+.brand-name b {color:#61d2ff}
+.brand-logo small {font-size:9px;letter-spacing:1.5px;color:#b9eaff;font-weight:700}
+.nav-cta {background:#fff;color:#07365a!important;border-radius:999px!important;padding:12px 19px!important;box-shadow:0 8px 24px #00142655}
+.nav-cta span,.hero-main-btn span {font-size:19px;margin-right:7px}
+.hero-new {max-width:none;display:grid;grid-template-columns:1.03fr .97fr;align-items:center;gap:28px;padding:64px 0 25px}
+.hero-copy {max-width:570px}
+.hero-kicker {display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid #8edcff55;border-radius:30px;background:#ffffff0d;color:#bdeaff;font-size:13px;font-weight:800;margin-bottom:20px}
+.hero-kicker i {width:8px;height:8px;border-radius:50%;background:#55d7ff;box-shadow:0 0 13px #55d7ff}
+.hero-new h1 {font-size:clamp(38px,5.5vw,64px);line-height:1.18;margin:0 0 18px;font-weight:950;letter-spacing:-1.5px}
+.hero-new h1 em {font-style:normal;color:#67d5ff;text-shadow:0 5px 24px #00a9ef33}
+.hero-new p {font-size:16px;line-height:2;color:#d5edff;max-width:510px;margin:0 0 25px}
+.hero-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-main-btn {background:linear-gradient(100deg,#20a9ed,#53d0ff);color:#062b49;border-radius:13px;padding:14px 20px;box-shadow:0 12px 28px #009ce544}
+.hero-secondary-btn {color:#fff;text-decoration:none;border:1px solid #b8e8ff66;border-radius:13px;padding:13px 19px;font-weight:800;background:#ffffff0b}
+.hero-proof {display:flex;align-items:center;gap:13px;margin-top:30px;color:#b9dcf1;font-size:12px;font-weight:800}
+.hero-proof i {width:4px;height:4px;border-radius:50%;background:#4acaff}
+.hero-showcase {position:relative;min-height:370px;display:flex;align-items:center;justify-content:center}
+.showcase-glow {position:absolute;width:300px;height:300px;border-radius:50%;background:#16baff30;filter:blur(35px)}
+.showcase-main {position:relative;width:76%;height:285px;border:7px solid #ffffff20;border-radius:25px;overflow:hidden;box-shadow:0 28px 65px #00101f80;transform:rotate(2deg);background:#0b3454}
+.showcase-main img {width:100%;height:100%;object-fit:cover;display:block}
+.showcase-main:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#03182bd9)}
+.showcase-label {position:absolute;z-index:1;bottom:18px;right:20px;font-size:15px;font-weight:900;color:#fff}
+.showcase-float {position:absolute;z-index:2;width:145px;padding:8px;background:#fff;border-radius:15px;box-shadow:0 16px 35px #00172c80;color:#12334c;font-size:12px;font-weight:900}
+.showcase-float img {width:100%;height:86px;display:block;object-fit:cover;border-radius:9px;margin-bottom:7px}
+.showcase-shirt {top:6px;left:0;transform:rotate(-7deg)}
+.showcase-card {bottom:0;right:0;transform:rotate(6deg)}
+.showcase-stamp {position:absolute;z-index:3;right:22%;top:39%;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#fff,#d9f5ff);color:#07365a;border:5px solid #58caff;box-shadow:0 12px 30px #00182d77;font-size:12px;font-weight:900;letter-spacing:1px;transform:rotate(-12deg)}
+.showcase-stamp strong {font-size:20px;letter-spacing:2px}
+@media(max-width:700px) {
+ .top {padding-bottom:42px}
+ .nav {align-items:center}
+ .brand-name {font-size:21px}
+ .brand-logo small {font-size:7px;letter-spacing:.7px}
+ .nav-cta {font-size:12px;padding:10px 12px!important}
+ .hero-new {grid-template-columns:1fr;gap:8px;padding:46px 0 5px}
+ .hero-new h1 {font-size:42px}
+ .hero-new p {font-size:14px}
+ .hero-showcase {min-height:300px;margin:4px 0 0}
+ .showcase-main {height:225px;width:78%}
+ .showcase-float {width:118px}
+ .showcase-float img {height:70px}
+ .showcase-stamp {width:94px;height:94px;right:21%;top:39%}
+ .showcase-stamp strong {font-size:16px}
+}
+
 </style>
 </head>
 
@@ -373,17 +436,40 @@ button:disabled {
 <header class="top">
   <div class="wrap">
     <div class="nav">
-      <div class="brand">
-        PANORAMA STORE
-        <small>BY PANORAMA PRINT</small>
-      </div>
-      <a href="#order">اطلب عرض سعر</a>
+      <a class="brand-logo" href="#" aria-label="PANORAMA PRINT">
+        <span class="brand-name">PANORAMA <b>PRINT</b></span>
+        <small>IMPRESSION • PERSONNALISATION • PUBLICITÉ</small>
+      </a>
+      <a class="nav-cta" href="#order">اطلب خدمتك الآن <span>←</span></a>
     </div>
 
-    <div class="hero">
-      <h1>كل خدمات الطباعة والإشهار في مكان واحد</h1>
-      <p>اختار الخدمة اللي تحتاجها، ابعث تفاصيل طلبك، ونتواصلو معاك لتأكيد السعر والمدة.</p>
-      <a class="btn white" href="#services">اكتشف خدماتنا</a>
+    <div class="hero hero-new">
+      <div class="hero-copy">
+        <span class="hero-kicker"><i></i> إبداعك يبدأ من هنا</span>
+        <h1>نحوّل أفكارك<br><em>إلى واقع مطبوع</em></h1>
+        <p>من الطباعة والتخصيص إلى الإشهار والهوية البصرية… كل ما يحتاجه مشروعك في مكان واحد.</p>
+        <div class="hero-actions">
+          <a class="btn hero-main-btn" href="#services">اكتشف خدماتنا <span>←</span></a>
+          <a class="hero-secondary-btn" href="#order">اطلب عرض سعر</a>
+        </div>
+        <div class="hero-proof"><span>طباعة</span><i></i><span>تخصيص</span><i></i><span>إشهار</span></div>
+      </div>
+      <div class="hero-showcase" aria-label="نماذج من خدمات Panorama Print">
+        <div class="showcase-glow"></div>
+        <div class="showcase-main">
+          <img src="https://www.folien-berlin.de/mt-content/uploads/2019/04/folienbeschriftung-beispiel-2_5cab51fdd3e9c.jpg" alt="إشهار واجهات المحلات">
+          <span class="showcase-label">إشهار الواجهات</span>
+        </div>
+        <div class="showcase-float showcase-shirt">
+          <img src="https://texco.co.id/wp-content/uploads/2025/01/transferring_design_onto_fabric.jpg" alt="طباعة على الملابس">
+          <b>فلوكاج و DTF</b>
+        </div>
+        <div class="showcase-float showcase-card">
+          <img src="https://thebusinesscardstore.co.uk/cdn/shop/products/2014-10-13_16.42.48.jpg?v=1560248217&width=1946" alt="بطاقات أعمال">
+          <b>بطاقات الأعمال</b>
+        </div>
+        <div class="showcase-stamp">PANORAMA<br><strong>PRINT</strong></div>
+      </div>
     </div>
   </div>
 </header>

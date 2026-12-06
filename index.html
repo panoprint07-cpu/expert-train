@@ -811,6 +811,22 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// تسجيل زيارة مجهولة مرة واحدة في جلسة التصفح
+(async function trackAnonymousVisit() {
+  try {
+    const visitKey = 'panorama_visit_recorded';
+    if (sessionStorage.getItem(visitKey)) return;
+    const visitorId = crypto.randomUUID();
+    const { error } = await supabaseClient
+      .from('site_visits')
+      .insert([{ visitor_id: visitorId }]);
+    if (error) throw error;
+    sessionStorage.setItem(visitKey, '1');
+  } catch (error) {
+    console.warn('Visitor tracking is not ready yet:', error.message);
+  }
+})();
+
 function choose(v) {
   document.getElementById('service').value = v;
   renderRecommendations();

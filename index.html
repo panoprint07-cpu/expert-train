@@ -230,6 +230,75 @@ button:disabled {
   cursor:not-allowed;
 }
 
+
+.addon-wrap {
+  margin-top:4px;
+  padding:18px;
+  border:1px solid #cfe6f7;
+  border-radius:16px;
+  background:linear-gradient(135deg,#f4fbff,#fff);
+}
+.addon-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.addon-head strong { font-size:16px; }
+.addon-tag {
+  background:#e4f4ff;
+  color:#0879bf;
+  border-radius:30px;
+  padding:6px 10px;
+  font-size:11px;
+  font-weight:bold;
+}
+.addon-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  gap:10px;
+}
+.addon-card {
+  border:1px solid #d8e8f2;
+  border-radius:13px;
+  padding:13px;
+  background:#fff;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.addon-card:hover {
+  transform:translateY(-3px);
+  border-color:#70bce9;
+  box-shadow:0 9px 22px #0879bf18;
+}
+.addon-card b { display:block; margin-bottom:6px; font-size:14px; }
+.addon-card small { display:block; color:var(--muted); line-height:1.6; min-height:34px; }
+.addon-card button {
+  width:100%;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  padding:9px;
+  background:#e8f5ff;
+  color:#0879bf;
+  font-weight:bold;
+  cursor:pointer;
+}
+.addon-card button.selected {
+  background:#0879bf;
+  color:white;
+}
+.addon-summary {
+  margin:12px 0 0;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#edf8ff;
+  color:#14577e;
+  font-size:13px;
+  line-height:1.7;
+}
+
 @media(max-width:620px) {
   .formgrid { grid-template-columns:1fr; }
   .full { grid-column:auto; }
@@ -359,6 +428,15 @@ button:disabled {
           </select>
         </div>
 
+        <div class="full addon-wrap" id="addonsWrap" hidden>
+          <div class="addon-head">
+            <strong>✨ زيد اكتشف خدمات تكمل طلبك</strong>
+            <span class="addon-tag">اقتراحات مناسبة لاختيارك</span>
+          </div>
+          <div class="addon-grid" id="addonGrid"></div>
+          <p class="addon-summary" id="addonSummary">اختار أي خدمة إضافية تحب نضيفوها لنفس الطلبية.</p>
+        </div>
+
         <div>
           <label for="qty">الكمية</label>
           <input id="qty" type="number" min="1" step="1" placeholder="مثال: 10">
@@ -407,10 +485,88 @@ const supabaseClient = window.supabase.createClient(
 
 function choose(v) {
   document.getElementById('service').value = v;
+  renderRecommendations();
   document.getElementById('order').scrollIntoView({
     behavior:'smooth'
   });
 }
+
+
+const recommendationMap = {
+  'فلوكاج الملابس': ['طباعة DTF','قص الفينيل والفليكس','بطاقات الأعمال'],
+  'طباعة DTF': ['فلوكاج الملابس','UV DTF','قص الفينيل والفليكس'],
+  'UV DTF': ['طباعة DTF','بطاقات الأعمال','إشهار الواجهات'],
+  'إشهار الواجهات': ['بطاقات الأعمال','قص الفينيل والفليكس','UV DTF'],
+  'بطاقات الأعمال': ['إشهار الواجهات','تغليف الوثائق','خدمات الكمبيوتر والمكتب'],
+  'تغليف الوثائق': ['بطاقات الأعمال','خدمات الكمبيوتر والمكتب','إشهار الواجهات'],
+  'قص الفينيل والفليكس': ['إشهار الواجهات','فلوكاج الملابس','طباعة DTF'],
+  'خدمات الكمبيوتر والمكتب': ['بطاقات الأعمال','تغليف الوثائق','إشهار الواجهات']
+};
+
+const recommendationDescriptions = {
+  'فلوكاج الملابس':'أسماء وشعارات وقصّات مخصصة للملابس.',
+  'طباعة DTF':'تصاميم إضافية للملابس والمنتجات.',
+  'UV DTF':'تخصيص وملصقات للأسطح والمنتجات.',
+  'إشهار الواجهات':'لمسة إشهارية متكاملة لنشاطك.',
+  'بطاقات الأعمال':'بطاقات مهنية للتعريف بنشاطك.',
+  'تغليف الوثائق':'حماية وتغليف الوثائق والبطاقات.',
+  'قص الفينيل والفليكس':'كتابات وشعارات مقصوصة حسب المقاس.',
+  'خدمات الكمبيوتر والمكتب':'خدمات رقمية ومكتبية مكملة.'
+};
+
+const selectedAddons = new Set();
+
+function renderRecommendations() {
+  const mainService = document.getElementById('service').value;
+  const wrap = document.getElementById('addonsWrap');
+  const grid = document.getElementById('addonGrid');
+  const suggestions = recommendationMap[mainService] || [];
+
+  selectedAddons.clear();
+  if (!mainService || !suggestions.length) {
+    wrap.hidden = true;
+    grid.innerHTML = '';
+    updateAddonSummary();
+    return;
+  }
+
+  grid.innerHTML = suggestions.map(name => `
+    <article class="addon-card">
+      <b>${name}</b>
+      <small>${recommendationDescriptions[name] || 'خدمة إضافية من PANORAMA PRINT.'}</small>
+      <button type="button" data-addon="${name}">＋ أضف لطلبيتي</button>
+    </article>
+  `).join('');
+  wrap.hidden = false;
+  updateAddonSummary();
+}
+
+function updateAddonSummary() {
+  const summary = document.getElementById('addonSummary');
+  if (!summary) return;
+  const names = Array.from(selectedAddons);
+  summary.textContent = names.length
+    ? 'الخدمات الإضافية المختارة: ' + names.join('، ') + ' — سيتم إدراجها مع نفس الطلبية.'
+    : 'اختار أي خدمة إضافية تحب نضيفوها لنفس الطلبية.';
+}
+
+document.getElementById('addonGrid').addEventListener('click', function(event) {
+  const button = event.target.closest('button[data-addon]');
+  if (!button) return;
+  const name = button.dataset.addon;
+  if (selectedAddons.has(name)) {
+    selectedAddons.delete(name);
+    button.classList.remove('selected');
+    button.textContent = '＋ أضف لطلبيتي';
+  } else {
+    selectedAddons.add(name);
+    button.classList.add('selected');
+    button.textContent = '✓ تمت الإضافة';
+  }
+  updateAddonSummary();
+});
+
+document.getElementById('service').addEventListener('change', renderRecommendations);
 
 function normalizeServiceName(value) {
   return String(value || '')
@@ -435,7 +591,12 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
   const serviceName = v('service');
   const quantity = v('qty');
   const size = v('size');
-  const details = v('details');
+  const customerDetails = v('details');
+  const addonNames = Array.from(selectedAddons);
+  const details = [
+    customerDetails,
+    addonNames.length ? 'خدمات إضافية: ' + addonNames.join('، ') : ''
+  ].filter(Boolean).join('\\n');
 
   try {
     if (!serviceName) {

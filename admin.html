@@ -103,7 +103,7 @@ function renderOrders(){
   const st=o.status||'new';
   const phone=String(o.phone||'').replace(/\D/g,'');
   const waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
-  const msg='السلام عليكم '+(o.customer_name||'')+'، معك PANORAMA PRINT. بخصوص طلبكم، تم تأكيد الطلب. شكراً لثقتكم بنا.';
+  const msg='السلام عليكم '+(o.customer_name||'')+' 🌟\n\nطلبك راهو وصل وتأكد عندنا في PANORAMA PRINT 🖨️💙\n\nإذا عندك أي استفسار أو تحتاج أي معلومة، تفضل راسلنا، رانا في خدمتك بكل سرور.\n\nشكراً على ثقتك بنا ❤️';
   const waUrl='https://wa.me/'+(waPhone||ADMIN_WHATSAPP)+'?text='+encodeURIComponent(msg);
   const options=Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+STATUS[k]+'</option>').join('');
   return '<article class="order" data-id="'+safe(o.id)+'"><h3>'+safe(o.customer_name)+' <span class="tag">'+safe(service)+'</span><span class="tag">'+safe(statusName(st))+'</span></h3>'+

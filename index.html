@@ -735,6 +735,13 @@ button:disabled {
         </div>
 
         <div>
+          <label for="commune">البلدية</label>
+          <select id="commune" required disabled>
+            <option value="">اختر الولاية أولاً</option>
+          </select>
+        </div>
+
+        <div>
           <label for="service">الخدمة</label>
           <select id="service" required>
             <option value="">اختر الخدمة</option>
@@ -903,6 +910,56 @@ document.getElementById('addonGrid').addEventListener('click', function(event) {
 
 document.getElementById('service').addEventListener('change', renderRecommendations);
 
+// تحميل بلديات الجزائر تلقائياً حسب الولاية المختارة
+let algeriaCommunesPromise = null;
+function normalizeLocationName(value) {
+  return String(value || '').trim().replace(/\\s+/g, ' ');
+}
+async function getAlgeriaCommunes() {
+  if (!algeriaCommunesPromise) {
+    algeriaCommunesPromise = fetch('https://raw.githubusercontent.com/open-admin-data/algeria-administrative-divisions/master/data/all-commune.json')
+      .then(response => {
+        if (!response.ok) throw new Error('تعذر تحميل قائمة البلديات');
+        return response.json();
+      })
+      .then(records => records.filter(item => item.level === 3));
+  }
+  return algeriaCommunesPromise;
+}
+document.getElementById('wilaya').addEventListener('change', async function() {
+  const communeSelect = document.getElementById('commune');
+  const selectedWilaya = normalizeLocationName(this.value);
+  communeSelect.innerHTML = '<option value="">جاري تحميل البلديات...</option>';
+  communeSelect.disabled = true;
+  if (!selectedWilaya) {
+    communeSelect.innerHTML = '<option value="">اختر الولاية أولاً</option>';
+    return;
+  }
+  try {
+    const records = await getAlgeriaCommunes();
+    const communes = records
+      .filter(item => normalizeLocationName(item.ancestors?.[0]?.name?.local) === selectedWilaya)
+      .map(item => item.name?.local)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, 'ar'));
+    communeSelect.innerHTML = '<option value="">اختر بلديتك</option>';
+    communes.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      communeSelect.appendChild(option);
+    });
+    if (!communes.length) {
+      communeSelect.innerHTML = '<option value="">لم نعثر على بلديات هذه الولاية</option>';
+    } else {
+      communeSelect.disabled = false;
+    }
+  } catch (error) {
+    communeSelect.innerHTML = '<option value="">تعذر تحميل البلديات، أعد اختيار الولاية</option>';
+    console.error('Communes loading error:', error);
+  }
+});
+
 function normalizeServiceName(value) {
   return String(value || '')
     .normalize('NFKC')
@@ -924,6 +981,7 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
   const name = v('name');
   const phone = v('phone');
   const wilaya = v('wilaya');
+  const commune = v('commune');
   const serviceName = v('service');
   const quantity = v('qty');
   const size = v('size');
@@ -931,6 +989,7 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
   const addonNames = Array.from(selectedAddons);
   const details = [
     'الولاية: ' + wilaya,
+    'البلدية: ' + commune,
     customerDetails,
     addonNames.length ? 'خدمات إضافية: ' + addonNames.join('، ') : ''
   ].filter(Boolean).join('\\n');
@@ -977,6 +1036,7 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
       `الاسم: ${name}\n` +
       `الهاتف: ${phone}\n` +
       `الولاية: ${wilaya}\n` +
+      `البلدية: ${commune}\n` +
       `الخدمة الأساسية: ${serviceName}\n` +
       `الخدمات الإضافية: ${addonNames.length ? addonNames.join('، ') : 'لا توجد'}\n` +
       `الكمية: ${quantity || 'غير محددة'}\n` +

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,203 +7,160 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f3f8fc;color:#102b40}
-header{background:linear-gradient(120deg,#0879bf,#35b5ef);color:white;padding:25px 16px}
-.wrap{max-width:1000px;margin:auto;padding:16px}
-h1{margin:0;font-size:25px}
-.panel,.stat,.order{background:white;border:1px solid #dceaf3;border-radius:15px;padding:18px;margin-bottom:15px}
-.login{max-width:430px;margin:30px auto}
-input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #cbdde9;border-radius:9px;font-size:16px}
+body{margin:0;font-family:Tahoma,Arial;background:#071827;color:#eaf6ff}
+header{background:linear-gradient(120deg,#063b68,#087fc1);padding:22px 16px;border-bottom:1px solid #176b9c}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px;letter-spacing:.4px}
+header p{margin:7px 0 0;color:#d7efff}
+.panel,.stat,.order{background:#10283b;border:1px solid #21465f;border-radius:15px;padding:17px;margin-bottom:14px}
+.login{max-width:440px;margin:28px auto}
+input,select{width:100%;padding:12px;margin:8px 0 13px;border:1px solid #31566e;border-radius:9px;background:#071c2c;color:#fff;font-size:15px}
 label{font-weight:bold}
-button{border:0;border-radius:10px;padding:12px 18px;background:#168bd2;color:white;font-weight:bold;font-size:15px;cursor:pointer}
-.secondary{background:#e8f5ff;color:#0879bf}
-.hidden{display:none}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.stat strong{display:block;font-size:28px;color:#168bd2;margin-top:8px}
-.order h3{margin-top:0}
-.order p{line-height:1.6;margin:7px 0;overflow-wrap:anywhere}
-.muted{color:#60788a;font-size:13px}
-.error{color:#c62828}
+button{border:0;border-radius:9px;padding:10px 14px;background:#078bd0;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#1c4059;color:#e8f6ff}
+.danger{background:#a83243}
+.whatsapp{background:#168b59}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat{margin:0;color:#c6ddeb}
+.stat strong{display:block;font-size:27px;color:#48baff;margin-top:7px}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.tag{background:#e8f5ff;color:#0879bf;padding:5px 9px;border-radius:20px;font-size:12px}
-@media(max-width:500px){.wrap{padding:12px}.panel,.order{padding:14px}}
+.toolbar h2{margin:8px 0}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.order h3{margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.order p{line-height:1.6;margin:6px 0;overflow-wrap:anywhere}
+.muted{color:#9ab5c8;font-size:13px}
+.error{color:#ff8d9a}
+.notice{background:#493b19;border:1px solid #8a6b2a;color:#ffe4a0;padding:12px;border-radius:10px;margin:12px 0}
+.tag{background:#173f5b;color:#8ed7ff;padding:5px 9px;border-radius:20px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.actions select{width:auto;min-width:145px;margin:0}
+.empty{text-align:center;padding:25px;color:#a9c2d3}
+@media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.panel,.order{padding:14px}.actions select{width:100%}}
 </style>
 </head>
 <body>
-
-<header>
-<div class="wrap">
-<h1>PANORAMA PRINT</h1>
-<p>لوحة إدارة الطلبات</p>
-</div>
-</header>
-
+<header><div class="wrap"><h1>PANORAMA PRINT</h1><p>لوحة إدارة الطلبات</p></div></header>
 <main class="wrap">
-
 <section id="loginBox" class="panel login">
 <h2>تسجيل الدخول</h2>
 <form id="loginForm">
-<label>البريد الإلكتروني</label>
-<input id="email" type="email" value="Panoprint07@gmail.com" required>
-
-<label>كلمة المرور</label>
-<input id="password" type="password" required>
-
-<p id="loginError" class="error"></p>
-<button id="loginBtn" type="submit">دخول</button>
+<label>البريد الإلكتروني</label><input id="email" type="email" value="Raoufzed71@gmail.com" required>
+<label>كلمة المرور</label><input id="password" type="password" required>
+<p id="loginError" class="error"></p><button id="loginBtn" type="submit">دخول</button>
 </form>
 </section>
-
 <section id="dashboard" class="hidden">
-
-<div class="toolbar">
-<h2>الطلبات المسجلة</h2>
-<div>
-<button id="refreshBtn" class="secondary">تحديث</button>
-<button id="logoutBtn" class="secondary">خروج</button>
-</div>
-</div>
-
+<div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
 <div class="stats">
 <div class="stat">كل الطلبات<strong id="totalCount">0</strong></div>
+<div class="stat">طلبات جديدة<strong id="newCount">0</strong></div>
 <div class="stat">طلبات اليوم<strong id="todayCount">0</strong></div>
 </div>
-
-<p id="message" class="muted"></p>
-<div id="ordersList"></div>
-
+<div id="schemaNotice" class="notice hidden"></div>
+<div class="panel">
+<div class="filters">
+<div><label for="searchInput">بحث بالاسم أو رقم الهاتف</label><input id="searchInput" type="search" placeholder="اكتب اسم الزبون أو الهاتف..."></div>
+<div><label for="statusFilter">تصفية حسب الحالة</label><select id="statusFilter"><option value="all">كل الحالات</option><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد الإنجاز</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div>
+</div>
+</div>
+<p id="message" class="muted"></p><div id="ordersList"></div>
 </section>
 </main>
-
 <script>
-const SUPABASE_URL = 'https://vtyyrzexxlujzywlhcme.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
-
-function safe(value) {
-  return String(value ?? '—').replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[c]));
+const SUPABASE_URL='https://vtyyrzexxlujzywlhcme.supabase.co';
+const SUPABASE_KEY='sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const ADMIN_WHATSAPP='213699137362';
+const STATUS={new:'جديد',confirmed:'مؤكد',in_progress:'قيد الإنجاز',ready:'جاهز',delivered:'تم التسليم',cancelled:'ملغي'};
+let allOrders=[];
+let serviceMap=new Map();
+let hasStatusColumn=false;
+function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showDashboard(v){$('loginBox').classList.toggle('hidden',v);$('dashboard').classList.toggle('hidden',!v);}
+function localDay(v){return v?new Date(v).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'}):'';}
+function statusName(v){return STATUS[v]||'جديد';}
+function updateStats(){
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});
+ $('totalCount').textContent=allOrders.length;
+ $('newCount').textContent=allOrders.filter(o=>(o.status||'new')==='new').length;
+ $('todayCount').textContent=allOrders.filter(o=>localDay(o.created_at)===today).length;
 }
-
-function showDashboard(show) {
-  $('loginBox').classList.toggle('hidden', show);
-  $('dashboard').classList.toggle('hidden', !show);
+function renderOrders(){
+ const term=$('searchInput').value.trim().toLowerCase();
+ const filter=$('statusFilter').value;
+ const rows=allOrders.filter(o=>{
+  const matchesText=[o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(term));
+  const st=o.status||'new';
+  return matchesText&&(filter==='all'||st===filter);
+ });
+ if(!rows.length){$('ordersList').innerHTML='<div class="panel empty">لا توجد طلبات تطابق البحث أو التصفية.</div>';return;}
+ $('ordersList').innerHTML=rows.map(o=>{
+  const service=serviceMap.get(String(o.service_id))||'غير معروف';
+  const date=o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—';
+  const st=o.status||'new';
+  const phone=String(o.phone||'').replace(/\D/g,'');
+  const waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
+  const msg='السلام عليكم '+(o.customer_name||'')+'، معك PANORAMA PRINT. بخصوص طلبكم، تم تأكيد الطلب. شكراً لثقتكم بنا.';
+  const waUrl='https://wa.me/'+(waPhone||ADMIN_WHATSAPP)+'?text='+encodeURIComponent(msg);
+  const options=Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+STATUS[k]+'</option>').join('');
+  return '<article class="order" data-id="'+safe(o.id)+'"><h3>'+safe(o.customer_name)+' <span class="tag">'+safe(service)+'</span><span class="tag">'+safe(statusName(st))+'</span></h3>'+
+   '<p><b>الهاتف:</b> '+safe(o.phone)+'</p><p><b>الكمية:</b> '+safe(o.quantity)+'</p><p><b>المقاس:</b> '+safe(o.size)+'</p><p><b>التفاصيل:</b> '+safe(o.details)+'</p><p class="muted"><b>التاريخ:</b> '+safe(date)+'</p>'+
+   '<div class="actions"><select class="statusSelect" aria-label="حالة الطلب">'+options+'</select><button class="saveStatus">حفظ الحالة</button><button class="whatsapp sendWhatsapp" data-url="'+safe(waUrl)+'">واتساب</button><button class="danger deleteOrder">حذف الطلب</button></div></article>';
+ }).join('');
 }
-
-async function loadOrders() {
-  $('message').textContent = 'جاري تحميل الطلبات...';
-  $('ordersList').innerHTML = '';
-
-  const {data: orders, error} = await db
-    .from('orders')
-    .select('*')
-    .order('created_at', {ascending:false});
-
-  if (error) {
-    $('message').textContent = 'خطأ في تحميل الطلبات: ' + error.message;
-    return;
-  }
-
-  const {data: services} = await db
-    .from('services')
-    .select('id,name');
-
-  const serviceMap = new Map(
-    (services || []).map(s => [String(s.id), s.name])
-  );
-
-  const list = orders || [];
-
-  const today = new Date().toLocaleDateString('en-CA', {
-    timeZone:'Africa/Algiers'
-  });
-
-  $('totalCount').textContent = list.length;
-
-  $('todayCount').textContent = list.filter(o =>
-    o.created_at &&
-    new Date(o.created_at).toLocaleDateString('en-CA', {
-      timeZone:'Africa/Algiers'
-    }) === today
-  ).length;
-
-  if (!list.length) {
-    $('message').textContent = 'لا توجد طلبات مسجلة حالياً.';
-    return;
-  }
-
-  $('message').textContent = '';
-
-  $('ordersList').innerHTML = list.map(o => {
-    const service = serviceMap.get(String(o.service_id)) || 'غير معروف';
-    const date = o.created_at
-      ? new Date(o.created_at).toLocaleString('ar-DZ')
-      : '—';
-
-    return `
-      <article class="order">
-        <h3>${safe(o.customer_name)}
-        <span class="tag">${safe(service)}</span></h3>
-        <p><b>الهاتف:</b> ${safe(o.phone)}</p>
-        <p><b>الكمية:</b> ${safe(o.quantity)}</p>
-        <p><b>المقاس:</b> ${safe(o.size)}</p>
-        <p><b>التفاصيل:</b> ${safe(o.details)}</p>
-        <p class="muted"><b>التاريخ:</b> ${safe(date)}</p>
-      </article>
-    `;
-  }).join('');
+async function loadOrders(){
+ $('message').textContent='جاري تحميل الطلبات...';$('ordersList').innerHTML='';
+ const result=await db.from('orders').select('*').order('created_at',{ascending:false});
+ if(result.error){$('message').textContent='خطأ في تحميل الطلبات: '+result.error.message;return;}
+ allOrders=result.data||[];
+ hasStatusColumn=allOrders.length?Object.prototype.hasOwnProperty.call(allOrders[0],'status'):false;
+ const svc=await db.from('services').select('id,name');
+ serviceMap=new Map((svc.data||[]).map(s=>[String(s.id),s.name]));
+ if(!hasStatusColumn){
+  $('schemaNotice').textContent='تنبيه: عمود حالة الطلب غير موجود حالياً. عرض الطلبات يعمل، لكن حفظ الحالة يحتاج إضافة عمود status في قاعدة البيانات.';
+  $('schemaNotice').classList.remove('hidden');
+ }else{$('schemaNotice').classList.add('hidden');}
+ updateStats();renderOrders();$('message').textContent=allOrders.length?'':'لا توجد طلبات مسجلة حالياً.';
 }
-
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-
-  $('loginBtn').disabled = true;
-  $('loginError').textContent = '';
-
-  const {error} = await db.auth.signInWithPassword({
-    email:$('email').value.trim(),
-    password:$('password').value
-  });
-
-  $('loginBtn').disabled = false;
-
-  if (error) {
-    $('loginError').textContent =
-      'تعذر الدخول: ' + error.message;
-    return;
-  }
-
-  showDashboard(true);
-  await loadOrders();
+async function saveStatus(card){
+ const id=card.dataset.id;const status=card.querySelector('.statusSelect').value;
+ const btn=card.querySelector('.saveStatus');btn.disabled=true;
+ const {error}=await db.from('orders').update({status}).eq('id',id);
+ btn.disabled=false;
+ if(error){$('message').textContent='لم يتم حفظ الحالة: '+error.message+' (قد تحتاج صلاحية UPDATE في سياسات قاعدة البيانات)';return;}
+ $('message').textContent='تم تحديث حالة الطلب.';
+ await loadOrders();
+}
+async function deleteOrder(card){
+ const id=card.dataset.id;
+ if(!confirm('هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن الحذف.'))return;
+ const btn=card.querySelector('.deleteOrder');btn.disabled=true;
+ const {error}=await db.from('orders').delete().eq('id',id);
+ btn.disabled=false;
+ if(error){$('message').textContent='تعذر حذف الطلب: '+error.message+' (قد تحتاج سياسة DELETE للمشرف)';return;}
+ $('message').textContent='تم حذف الطلب.';await loadOrders();
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginBtn').disabled=false;
+ if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}
+ showDashboard(true);await loadOrders();
 });
-
-$('refreshBtn').addEventListener('click', loadOrders);
-
-$('logoutBtn').addEventListener('click', async () => {
-  await db.auth.signOut();
-  showDashboard(false);
+$('refreshBtn').addEventListener('click',loadOrders);
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});
+$('searchInput').addEventListener('input',renderOrders);
+$('statusFilter').addEventListener('change',renderOrders);
+$('ordersList').addEventListener('click',async e=>{
+ const card=e.target.closest('.order');if(!card)return;
+ if(e.target.classList.contains('saveStatus'))await saveStatus(card);
+ if(e.target.classList.contains('deleteOrder'))await deleteOrder(card);
+ if(e.target.classList.contains('sendWhatsapp'))window.open(e.target.dataset.url,'_blank','noopener');
 });
-
-(async () => {
-  const {data:{session}} = await db.auth.getSession();
-
-  if (session) {
-    showDashboard(true);
-    await loadOrders();
-  }
-})();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await loadOrders();}})();
 </script>
-
 </body>
 </html>

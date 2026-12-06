@@ -58,6 +58,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="stat">طلبات جديدة<strong id="newCount">0</strong></div>
 <div class="stat">طلبات اليوم<strong id="todayCount">0</strong></div>
 </div>
+
+<div id="visitorStatsPanel" class="panel">
+  <div class="toolbar"><h2>إحصائيات زوار الموقع</h2><button id="refreshVisitorsBtn" class="secondary">تحديث الإحصائيات</button></div>
+  <p class="muted">عدد الزيارات المسجلة دون أسماء أو أرقام هواتف</p>
+  <div class="stats">
+    <div class="stat">إجمالي الزيارات<strong id="visitorTotal">—</strong></div>
+    <div class="stat">زيارات اليوم<strong id="visitorToday">—</strong></div>
+    <div class="stat">آخر 7 أيام<strong id="visitorWeek">—</strong></div>
+  </div>
+  <p id="visitorMessage" class="muted"></p>
+</div>
 <div id="schemaNotice" class="notice hidden"></div>
 <div class="panel">
 <div class="filters">
@@ -111,6 +122,31 @@ function renderOrders(){
    '<div class="actions"><select class="statusSelect" aria-label="حالة الطلب">'+options+'</select><button class="saveStatus">حفظ الحالة</button><button class="whatsapp sendWhatsapp" data-url="'+safe(waUrl)+'">واتساب</button><button class="danger deleteOrder">حذف الطلب</button></div></article>';
  }).join('');
 }
+
+async function loadVisitorStats(){
+  $('visitorMessage').textContent='جاري تحميل إحصائيات الزوار...';
+  $('visitorTotal').textContent='—';
+  $('visitorToday').textContent='—';
+  $('visitorWeek').textContent='—';
+  const now=new Date();
+  const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
+  const weekStart=new Date(now.getTime()-7*24*60*60*1000).toISOString();
+  const [total,today,week]=await Promise.all([
+    db.from('site_visits').select('id',{count:'exact',head:true}),
+    db.from('site_visits').select('id',{count:'exact',head:true}).gte('visited_at',todayStart),
+    db.from('site_visits').select('id',{count:'exact',head:true}).gte('visited_at',weekStart)
+  ]);
+  const failed=[total,today,week].find(result=>result.error);
+  if(failed){
+    $('visitorMessage').textContent='إحصائيات الزوار تحتاج تفعيل جدول site_visits في قاعدة البيانات. افتح ملف visitor_stats.sql واتبع التعليمات.';
+    return;
+  }
+  $('visitorTotal').textContent=total.count??0;
+  $('visitorToday').textContent=today.count??0;
+  $('visitorWeek').textContent=week.count??0;
+  $('visitorMessage').textContent='الأرقام تمثل جلسات الزيارة المسجلة، وقد يزور الشخص الموقع في جلسة أخرى ويُحسب من جديد.';
+}
+
 async function loadOrders(){
  $('message').textContent='جاري تحميل الطلبات...';$('ordersList').innerHTML='';
  const result=await db.from('orders').select('*').order('created_at',{ascending:false});
@@ -148,9 +184,10 @@ $('loginForm').addEventListener('submit',async e=>{
  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
  $('loginBtn').disabled=false;
  if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}
- showDashboard(true);await loadOrders();
+ showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);
 });
 $('refreshBtn').addEventListener('click',loadOrders);
+$('refreshVisitorsBtn').addEventListener('click',loadVisitorStats);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});
 $('searchInput').addEventListener('input',renderOrders);
 $('statusFilter').addEventListener('change',renderOrders);
@@ -160,7 +197,7 @@ $('ordersList').addEventListener('click',async e=>{
  if(e.target.classList.contains('deleteOrder'))await deleteOrder(card);
  if(e.target.classList.contains('sendWhatsapp'))window.open(e.target.dataset.url,'_blank','noopener');
 });
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await loadOrders();}})();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);}})();
 </script>
 </body>
 </html>

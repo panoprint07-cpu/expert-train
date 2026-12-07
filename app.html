@@ -170,7 +170,7 @@ function updateStats(){
  $('statOrders').textContent=orders.length;
  $('statToday').textContent=orders.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'})===today).length;
  $('statClients').textContent=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
- const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/المجموع المتفق عليه:\\s*([\\d\\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
+ const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/المجموع المتفق عليه:\s*([\d\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
  $('statValue').textContent=money(value);
 }
 function renderOrders(){

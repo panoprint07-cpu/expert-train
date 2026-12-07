@@ -119,12 +119,16 @@ function renderOrders(){
  $('ordersList').innerHTML=rows.map(o=>{
   const service=serviceMap.get(String(o.service_id))||'غير معروف', date=o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—', st=o.status||'new';
   const phone=String(o.phone||'').replace(/\D/g,''), waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
-  const msg='السلام عليكم '+(o.customer_name||'')+' 🌟\n\nطلبك راهو وصل وتأكد عندنا في PANORAMA PRINT 🖨️💙\n\nإذا عندك أي استفسار أو تحتاج أي معلومة، تفضل راسلنا، رانا في خدمتك بكل سرور.\n\nشكراً على ثقتك بنا ❤️';
-  const waUrl='https://wa.me/'+(waPhone||ADMIN_WHATSAPP)+'?text='+encodeURIComponent(msg);
+  const msg=st==='ready'
+   ? 'السلام عليكم '+(o.customer_name||'')+' 🌟\n\nنخبروك بلي طلبك ولى جاهز للاستلام عند PANORAMA PRINT 🖨️💙\n\nمرحبا بيك في أي وقت مناسب ليك. إذا تحتاج أي معلومة راسلنا.\n\nشكراً على ثقتك بنا ❤️'
+   : st==='delivered'
+   ? 'السلام عليكم '+(o.customer_name||'')+' 🌟\n\nشكراً على ثقتك في PANORAMA PRINT 💙 نتمنى تكون الخدمة عجبتك. مرحبا بيك ديما.'
+   : 'السلام عليكم '+(o.customer_name||'')+' 🌟\n\nطلبك راهو وصل وتأكد عندنا في PANORAMA PRINT 🖨️💙\n\nإذا عندك أي استفسار أو تحتاج أي معلومة، تفضل راسلنا. شكراً على ثقتك بنا ❤️';
+  const waUrl=waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg):'';
   const options=Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+STATUS[k]+'</option>').join('');
   return '<article class="order" data-id="'+safe(o.id)+'"><h3>'+safe(o.customer_name)+' <span class="tag">'+safe(service)+'</span><span class="tag">'+safe(statusName(st))+'</span></h3>'+
    '<p><b>الهاتف:</b> '+safe(o.phone)+'</p><p><b>الكمية:</b> '+safe(o.quantity)+'</p><p><b>المقاس:</b> '+safe(o.size)+'</p><p><b>التفاصيل:</b> '+safe(o.details)+'</p><p class="muted"><b>التاريخ:</b> '+safe(date)+'</p>'+
-   '<div class="actions"><select class="statusSelect" aria-label="حالة الطلب">'+options+'</select><button class="saveStatus">حفظ الحالة</button><button class="whatsapp sendWhatsapp" data-url="'+safe(waUrl)+'">واتساب</button><button class="danger deleteOrder">حذف الطلب</button></div></article>';
+   '<div class="actions"><select class="statusSelect" aria-label="حالة الطلب">'+options+'</select><button class="saveStatus">حفظ الحالة</button><button class="whatsapp sendWhatsapp" data-url="'+safe(waUrl)+'" '+(waUrl?'':'disabled')+'>'+(waUrl?(st==='ready'?'إعلام الزبون بالجاهزية':'واتساب'):'لا يوجد رقم هاتف')+'</button><button class="danger deleteOrder">حذف الطلب</button></div></article>';
  }).join('');
 }
 
@@ -202,7 +206,7 @@ $('ordersList').addEventListener('click',async e=>{
  const card=e.target.closest('.order');if(!card)return;
  if(e.target.classList.contains('saveStatus'))await saveStatus(card);
  if(e.target.classList.contains('deleteOrder'))await deleteOrder(card);
- if(e.target.classList.contains('sendWhatsapp'))window.open(e.target.dataset.url,'_blank','noopener');
+ if(e.target.classList.contains('sendWhatsapp')&&e.target.dataset.url)window.open(e.target.dataset.url,'_blank','noopener');
 });
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);}})();
 </script>

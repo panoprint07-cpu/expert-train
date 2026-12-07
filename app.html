@@ -27,6 +27,44 @@ main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-item
 .empty{text-align:center;padding:28px;color:var(--muted)}.notice{padding:12px 14px;border-radius:12px;background:#fff8e7;color:#87621b;border:1px solid #f2dfae;font-size:12px;line-height:1.8;margin:12px 0}.success{color:var(--green)}.error{color:var(--red);font-size:13px;margin:8px 0}
 @media(max-width:850px){.layout{grid-template-columns:1fr;padding:14px}.side{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.navbtn{width:auto;min-width:max-content;margin:0;padding:9px}.navbtn .ico{width:26px;height:26px}.side-note{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.topbar{height:62px;padding:0 13px}.topbar .brand{font-size:17px}.top-actions button{padding:8px}.layout{padding:12px}.pagehead h1{font-size:21px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}.service-grid{grid-template-columns:1fr 1fr}.stat{padding:13px}.stat strong{font-size:23px}}
+
+/* Professional dashboard refinement */
+:root{--blue:#086fb2;--blue2:#e9f5ff;--navy:#061f35;--ink:#152f43;--muted:#71879a;--line:#dce9f2;--bg:#f2f7fb;--green:#0b936b;--shadow:0 10px 28px rgba(10,48,76,.065)}
+body{background:linear-gradient(180deg,#f5faff 0,#f3f7fb 340px);letter-spacing:.05px}
+.topbar{background:linear-gradient(110deg,#061f35 0%,#075b91 58%,#0788c8 100%);height:76px}
+.topbar:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#62d3ff,#fff,transparent)}
+.layout{max-width:1380px;grid-template-columns:245px minmax(0,1fr);gap:24px;padding-top:26px}
+.side{border:0;border-radius:20px;padding:14px;box-shadow:0 12px 34px rgba(8,48,76,.07)}
+.navbtn{transition:.2s ease;padding:14px 13px}.navbtn:hover{background:#f1f8fd;color:var(--blue);transform:translateX(-2px)}
+.navbtn.active{background:linear-gradient(100deg,#e5f4ff,#f3faff);box-shadow:inset -3px 0 #087fc1}
+.navbtn .ico{font-size:18px;width:34px;height:34px}
+.pagehead{align-items:center;margin:5px 0 22px}.pagehead h1{font-size:27px;letter-spacing:-.4px;color:#102f46}.pagehead p{font-size:13px}
+.btn{box-shadow:0 5px 12px rgba(8,127,193,.13);transition:.18s ease}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 17px rgba(8,127,193,.18)}
+.btn.ghost,.btn.secondary,.btn.danger{box-shadow:none}
+.cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:20px 0}
+.stat{position:relative;overflow:hidden;border:1px solid #e4edf4;border-radius:19px;padding:19px;min-height:112px}
+.stat:after{content:"";position:absolute;left:-19px;bottom:-28px;width:84px;height:84px;border-radius:50%;background:#eaf6ff}
+.stat strong{position:relative;z-index:1;font-size:29px}
+.stat small{position:relative;z-index:1}
+.panel{border:1px solid #e3edf4;border-radius:20px;padding:22px;box-shadow:0 12px 32px rgba(9,48,75,.045)}
+.panel h2{font-size:18px;color:#17374e}
+.quick-grid{gap:14px}.quick{cursor:pointer;text-align:right;border:1px solid #e2edf5;border-radius:17px;padding:19px;transition:.2s ease}.quick:hover{border-color:#9ed6f5;transform:translateY(-3px);box-shadow:0 10px 22px rgba(8,89,138,.08)}
+.quick .symbol{font-size:23px;width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#e0f3ff,#f3faff);display:grid;place-items:center}
+.quick b{font-size:14px;color:#173b55}.quick small{font-size:12px}
+.field input,.field select,.field textarea{border-color:#dce8f0;background:#fcfeff;border-radius:13px;padding:13px}
+.field label{color:#36546a}
+.pricebox{border-radius:17px;padding:19px;border-color:#cfe8f8;background:linear-gradient(115deg,#e7f5ff,#f8fcff)}
+.pricebox strong{font-size:29px}
+.table-wrap{border:1px solid #e5edf3;border-radius:14px}
+table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12px}tbody tr:hover{background:#f8fcff}
+.service-card{border-color:#e2edf5;border-radius:18px;padding:19px;transition:.2s ease}.service-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(8,89,138,.07);border-color:#b7def4}
+.service-card .symbol{background:linear-gradient(145deg,#dff2ff,#f2faff);width:48px;height:48px;border-radius:15px}
+.login{border-radius:26px;padding:34px;box-shadow:0 28px 90px #001c334d}.login .brand{font-size:30px}
+.notice{border-radius:14px}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:13px}.side{border-radius:15px}.navbtn.active{box-shadow:inset 0 -3px #087fc1}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{height:64px}.layout{padding:12px}.pagehead h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:98px;padding:14px}.stat strong{font-size:24px}.panel{padding:15px}.quick-grid{grid-template-columns:1fr 1fr}.quick{padding:14px}.service-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -55,8 +93,8 @@ main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-item
   </aside>
   <main>
    <section id="page-home" class="page">
-    <div class="pagehead"><div><h1>مرحباً بك في مركز PANORAMA PRINT</h1><p>كل تفاصيل عملك في مكان واحد. اختر من القائمة وابدأ تسيير طلباتك.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
-    <div class="cards"><div class="stat"><small>إجمالي الطلبيات</small><strong id="statOrders">—</strong></div><div class="stat"><small>طلبات اليوم</small><strong id="statToday">—</strong></div><div class="stat"><small>عدد العملاء</small><strong id="statClients">—</strong></div><div class="stat"><small>الخدمات المتاحة</small><strong id="statServices">—</strong></div></div>
+    <div class="pagehead"><div><h1>مركز إدارة PANORAMA PRINT</h1><p>كل تفاصيل عملك في مكان واحد. اختر من القائمة وابدأ تسيير طلباتك.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
+    <div class="cards"><div class="stat"><small>إجمالي الطلبيات</small><strong id="statOrders">—</strong></div><div class="stat"><small>طلبات اليوم</small><strong id="statToday">—</strong></div><div class="stat"><small>عدد العملاء</small><strong id="statClients">—</strong></div><div class="stat"><small>الخدمات المتاحة</small><strong id="statServices">—</strong></div><div class="stat"><small>قيمة الطلبيات المسجلة</small><strong id="statValue">—</strong></div></div>
     <div class="panel"><h2>ابدأ بسرعة</h2><div class="quick-grid">
      <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>إنشاء عرض سعر</b><small>أدخل الخدمة والكمية والسعر واحصل على المجموع فوراً.</small></button>
      <button class="quick" data-go="orders"><span class="symbol">📋</span><b>متابعة الطلبات</b><small>راجع الطلبيات المؤكدة المسجلة في قاعدة البيانات.</small></button>
@@ -132,6 +170,8 @@ function updateStats(){
  $('statOrders').textContent=orders.length;
  $('statToday').textContent=orders.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'})===today).length;
  $('statClients').textContent=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
+ const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/المجموع المتفق عليه:\\s*([\\d\\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
+ $('statValue').textContent=money(value);
 }
 function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();

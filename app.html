@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="description" content="نظام تسيير PANORAMA PRINT">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>PANORAMA PRINT | نظام التسيير</title>
+<title>PANORAMA PRINT | Gestion commerciale</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#087fc1;--blue2:#eaf6ff;--navy:#082b46;--ink:#183247;--muted:#70879a;--line:#e1edf5;--bg:#f4f8fc;--white:#fff;--green:#14966b;--red:#c64b5a;--shadow:0 12px 32px #12334b0d}
@@ -101,114 +101,114 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 <section id="loginView" class="login-wrap">
  <div class="login">
   <div class="brand">PANORAMA <span>PRINT</span></div>
-  <p>مركز التحكم الذكي في الطلبيات والعملاء والخدمات.</p>
+  <p>Gérez vos commandes, clients et services depuis un seul espace.</p>
   <form id="loginForm">
-   <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" value="Raoufzed71@gmail.com" required autocomplete="username"></div>
-   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"></div>
-   <div id="loginError" class="error"></div><button class="btn block" id="loginBtn">دخول إلى مساحة العمل</button>
+   <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" value="Raoufzed71@gmail.com" required autocomplete="username"></div>
+   <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" required autocomplete="current-password"></div>
+   <div id="loginError" class="error"></div><button class="btn block" id="loginBtn">Se connecter</button>
   </form>
-  <p class="muted">الدخول مخصص لحسابات الإدارة المصرّح بها فقط.</p>
+  <p class="muted">Accès réservé aux comptes administrateur autorisés.</p>
  </div>
 </section>
 <div id="printArea"></div>
 <div id="appView" class="app hidden">
- <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ تثبيت التطبيق</button><button id="logoutBtn">خروج</button></div></header>
+ <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ Installer l’application</button><button id="logoutBtn">Déconnexion</button></div></header>
  <div class="layout">
   <aside class="side">
-   <button class="navbtn active" data-page="home"><span class="ico">⌂</span> لوحة المؤشرات</button>
-   <button class="navbtn" data-page="quote"><span class="ico">✦</span> التسعير الذكي</button>
-   <button class="navbtn" data-page="orders"><span class="ico">▤</span> طلباتي</button>
-   <button class="navbtn" data-page="clients"><span class="ico">♙</span> العملاء</button>
-   <button class="navbtn" data-page="services"><span class="ico">▦</span> الخدمات</button>
-  <button class="navbtn" data-page="prices"><span class="ico">💰</span> أسعار الخدمات</button>
-  <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> المصاريف</button>
-  <button class="navbtn" data-page="stock"><span class="ico">📦</span> المخزون</button>
-   <div class="side-note">كل طلبية تبدأ بعرض سعر، ولا تُحفظ إلا بعد مراجعتك والضغط على تأكيد.</div>
+   <button class="navbtn active" data-page="home"><span class="ico">⌂</span> Tableau de bord</button>
+   <button class="navbtn" data-page="quote"><span class="ico">✦</span> Tarification</button>
+   <button class="navbtn" data-page="orders"><span class="ico">▤</span> Commandes</button>
+   <button class="navbtn" data-page="clients"><span class="ico">♙</span> Clients</button>
+   <button class="navbtn" data-page="services"><span class="ico">▦</span> Services</button>
+  <button class="navbtn" data-page="prices"><span class="ico">💰</span> أسعار Services</button>
+  <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
+  <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
+   <div class="side-note">Chaque commande commence par un devis et n’est enregistrée qu’après votre confirmation.</div>
   </aside>
   <main>
    <section id="page-home" class="page">
-    <div class="pagehead"><div><h1>مركز إدارة PANORAMA PRINT</h1><p>كل تفاصيل عملك في مكان واحد. اختر من القائمة وابدأ تسيير طلباتك.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
-    <div class="cards"><div class="stat"><small>إجمالي الطلبيات</small><strong id="statOrders">—</strong></div><div class="stat"><small>طلبات اليوم</small><strong id="statToday">—</strong></div><div class="stat"><small>عدد العملاء</small><strong id="statClients">—</strong></div><div class="stat"><small>الخدمات المتاحة</small><strong id="statServices">—</strong></div><div class="stat"><small>قيمة الطلبيات المسجلة</small><strong id="statValue">—</strong></div></div>
-    <div class="panel"><h2>ابدأ بسرعة</h2><div class="quick-grid">
-     <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>إنشاء عرض سعر</b><small>أدخل الخدمة والكمية والسعر واحصل على المجموع فوراً.</small></button>
-     <button class="quick" data-go="orders"><span class="symbol">📋</span><b>متابعة الطلبات</b><small>راجع الطلبيات المؤكدة المسجلة في قاعدة البيانات.</small></button>
-     <button class="quick" data-go="services"><span class="symbol">🎨</span><b>اكتشف الخدمات</b><small>جميع خدمات الطباعة والإشهار في مكان واحد.</small></button>
+    <div class="pagehead"><div><h1>Gestion PANORAMA PRINT</h1><p>Toutes vos activités au même endroit. Choisissez une rubrique pour commencer.</p></div><button class="btn" data-go="quote">＋ Nouvelle commande</button></div>
+    <div class="cards"><div class="stat"><small>Total des commandes</small><strong id="statOrders">—</strong></div><div class="stat"><small>Commandes du jour</small><strong id="statToday">—</strong></div><div class="stat"><small>عدد Clients</small><strong id="statClients">—</strong></div><div class="stat"><small>Services المتاحة</small><strong id="statServices">—</strong></div><div class="stat"><small>Valeur des commandes enregistrées</small><strong id="statValue">—</strong></div></div>
+    <div class="panel"><h2>Accès rapide</h2><div class="quick-grid">
+     <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>Créer un devis</b><small>Saisissez le service, la quantité et le prix pour calculer le total.</small></button>
+     <button class="quick" data-go="orders"><span class="symbol">📋</span><b>Suivi des commandes</b><small>Consultez les commandes confirmées et enregistrées.</small></button>
+     <button class="quick" data-go="services"><span class="symbol">🎨</span><b>اكتشف Services</b><small>Toutes les prestations d’impression et de publicité au même endroit.</small></button>
     </div></div>
-    <div class="panel"><div class="toolbar"><h2>آخر الطلبيات</h2><button class="btn secondary" data-go="orders">عرض الكل</button></div><div id="recentOrders" class="empty">جاري تحميل البيانات...</div></div>
+    <div class="panel"><div class="toolbar"><h2>Dernières commandes</h2><button class="btn secondary" data-go="orders">Tout afficher</button></div><div id="recentOrders" class="empty">Chargement des données…</div></div>
    </section>
    <section id="page-quote" class="page hidden">
-    <div class="pagehead"><div><h1>التسعير الذكي</h1><p>حضّر عرض السعر للزبون. الكمية الافتراضية هي 1 ويمكنك تغييرها.</p></div></div>
+    <div class="pagehead"><div><h1>Tarification</h1><p>Préparez un devis pour le client. La quantité par défaut est 1 et peut être modifiée.</p></div></div>
     <div class="panel">
      <form id="quoteForm">
       <div class="form-grid">
-       <div class="field"><label for="qName">اسم العميل *</label><input id="qName" required placeholder="اسم الزبون"></div>
-       <div class="field"><label for="qPhone">رقم الهاتف *</label><input id="qPhone" required inputmode="tel" placeholder="05 / 06 / 07"></div>
-       <div class="field"><label for="qService">الخدمة *</label><select id="qService" required><option value="">اختر الخدمة</option></select></div>
-       <div class="field"><label for="qQty">الكمية</label><input id="qQty" type="number" min="1" step="1" value="1" required></div>
-       <div class="field"><label for="qUnit">سعر الوحدة (دج)</label><input id="qUnit" type="number" min="0" step="0.01" value="0" required></div>
-       <div class="field"><label for="qSize">المقاس / الأبعاد</label><input id="qSize" placeholder="مثال: A4 أو 10×15 سم"></div>
-       <div class="field"><label for="qDiscount">التخفيض (دج)</label><input id="qDiscount" type="number" min="0" step="0.01" value="0"></div>
-       <div class="field"><label for="qAdvance">التسبيق المدفوع (دج)</label><input id="qAdvance" type="number" min="0" step="0.01" value="0"></div>
-       <div class="field"><label for="qValidity">صلاحية عرض السعر</label><select id="qValidity"><option value="7 أيام">7 أيام</option><option value="3 أيام">3 أيام</option><option value="15 يوماً">15 يوماً</option><option value="30 يوماً">30 يوماً</option></select></div>
-       <div class="field full"><label for="qDetails">تفاصيل الطلب</label><textarea id="qDetails" placeholder="الألوان، نوع الورق، التصميم، ملاحظات..."></textarea></div>
+       <div class="field"><label for="qName">Nom du client *</label><input id="qName" required placeholder="اسم الزبون"></div>
+       <div class="field"><label for="qPhone">Téléphone *</label><input id="qPhone" required inputmode="tel" placeholder="05 / 06 / 07"></div>
+       <div class="field"><label for="qService">Service *</label><select id="qService" required><option value="">Choisir un service</option></select></div>
+       <div class="field"><label for="qQty">Quantité</label><input id="qQty" type="number" min="1" step="1" value="1" required></div>
+       <div class="field"><label for="qUnit">Prix unitaire (DA)</label><input id="qUnit" type="number" min="0" step="0.01" value="0" required></div>
+       <div class="field"><label for="qSize">Format / Dimensions</label><input id="qSize" placeholder="مثال: A4 أو 10×15 سم"></div>
+       <div class="field"><label for="qDiscount">Remise (DA)</label><input id="qDiscount" type="number" min="0" step="0.01" value="0"></div>
+       <div class="field"><label for="qAdvance">Avance versée (DA)</label><input id="qAdvance" type="number" min="0" step="0.01" value="0"></div>
+       <div class="field"><label for="qValidity">Validité du devis</label><select id="qValidity"><option value="7 jours">7 jours</option><option value="3 jours">3 jours</option><option value="15 jours">15 jours</option><option value="30 jours">30 jours</option></select></div>
+       <div class="field full"><label for="qDetails">Détails de la commande</label><textarea id="qDetails" placeholder="الألوان، نوع الPapier، التصميم، Remarques..."></textarea></div>
       </div>
       <div class="money-grid">
-       <div class="money-cell"><small>المجموع قبل التخفيض</small><b id="quoteSubtotal">0 دج</b></div>
-       <div class="money-cell"><small>الصافي بعد التخفيض</small><b id="quoteTotal">0 دج</b></div>
-       <div class="money-cell"><small>المبلغ المتبقي</small><b id="quoteRemaining">0 دج</b></div>
+       <div class="money-cell"><small>Total avant remise</small><b id="quoteSubtotal">0 دج</b></div>
+       <div class="money-cell"><small>Net après remise</small><b id="quoteTotal">0 دج</b></div>
+       <div class="money-cell"><small>Reste à payer</small><b id="quoteRemaining">0 دج</b></div>
       </div>
-      <div class="notice">أدخل سعر الوحدة، ويمكنك إضافة تخفيض أو تسجيل التسبيق. زر الطباعة ينشئ عرض سعر مرتباً للزبون دون حفظ الطلبية؛ زر التأكيد يحفظها في سجل الطلبات.</div>
-      <div class="toolbar"><div class="quote-actions"><button type="button" class="btn secondary" id="printQuoteBtn">🖨 طباعة / PDF عرض السعر</button><button type="button" class="btn ghost" id="resetQuote">تفريغ الحقول</button></div><button class="btn green" id="confirmOrderBtn">✓ تأكيد الطلبية وحفظها</button></div>
+      <div class="notice">أدخل سعر Unité، ويمكنك إضافة تخفيض أو تسجيل التسبيق. زر الطباعة ينشئ عرض سعر مرتباً للزبون دون حفظ الطلبية؛ زر التأكيد يحفظها في سجل الطلبات.</div>
+      <div class="toolbar"><div class="quote-actions"><button type="button" class="btn secondary" id="printQuoteBtn">🖨 Imprimer / PDF le devis</button><button type="button" class="btn ghost" id="resetQuote">Effacer les champs</button></div><button class="btn green" id="confirmOrderBtn">✓ Confirmer et enregistrer la commande</button></div>
       <div id="quoteMessage" class="muted"></div>
      </form>
     </div>
    </section>
    <section id="page-orders" class="page hidden">
-    <div class="pagehead"><div><h1>طلباتي</h1><p>الطلبيات التي أكدت حفظها في قاعدة البيانات.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
-    <div class="panel"><div class="toolbar"><input id="orderSearch" type="search" placeholder="ابحث بالاسم أو الهاتف"><button class="btn secondary" id="refreshOrders">تحديث</button></div><div id="ordersTable" class="empty">جاري تحميل الطلبيات...</div></div>
+    <div class="pagehead"><div><h1>Commandes</h1><p>Commandes que vous avez confirmées et enregistrées.</p></div><button class="btn" data-go="quote">＋ Nouvelle commande</button></div>
+    <div class="panel"><div class="toolbar"><input id="orderSearch" type="search" placeholder="ابحث بالاسم أو Téléphone"><button class="btn secondary" id="refreshOrders">Actualiser</button></div><div id="ordersTable" class="empty">Chargement des commandes…</div></div>
    </section>
    <section id="page-clients" class="page hidden">
-    <div class="pagehead"><div><h1>العملاء</h1><p>قائمة العملاء المستخرجة من الطلبيات المسجلة.</p></div></div>
-    <div class="panel"><div id="clientsTable" class="empty">جاري تحميل العملاء...</div></div>
+    <div class="pagehead"><div><h1>Clients</h1><p>قائمة Clients المستخرجة من الطلبيات المسجلة.</p></div></div>
+    <div class="panel"><div id="clientsTable" class="empty">جاري تحميل Clients...</div></div>
    </section>
    <section id="page-services" class="page hidden">
-    <div class="pagehead"><div><h1>اكتشف خدماتنا</h1><p>مجموعة متكاملة من حلول الطباعة والإشهار والخدمات المكتبية.</p></div><button class="btn" data-go="quote">اطلب خدمة</button></div>
-    <div class="service-grid" id="serviceGrid"><div class="empty">جاري تحميل الخدمات...</div></div>
+    <div class="pagehead"><div><h1>Nos services</h1><p>مجموعة متكاملة من حلول الطباعة والإشهار وServices المكتبية.</p></div><button class="btn" data-go="quote">Demander un service</button></div>
+    <div class="service-grid" id="serviceGrid"><div class="empty">جاري تحميل Services...</div></div>
    </section>
    <section id="page-prices" class="page hidden">
-    <div class="pagehead"><div><h1>كتالوج الأسعار</h1><p>سجّل سعر كل خدمة مرة واحدة، وسيُملأ السعر تلقائياً عند إعداد عرض السعر.</p></div></div>
+    <div class="pagehead"><div><h1>Catalogue des tarifs</h1><p>Enregistrez le tarif de chaque service. Le prix sera ajouté automatiquement lors de la création d’un devis.</p></div></div>
     <div class="panel"><form id="priceForm" class="form-grid">
-     <div class="field"><label for="priceService">الخدمة</label><select id="priceService" required><option value="">اختر الخدمة</option></select></div>
-     <div class="field"><label for="priceValue">سعر الوحدة (دج)</label><input id="priceValue" type="number" min="0" step="0.01" required placeholder="مثال: 250"></div>
-     <div class="field full"><button class="btn" type="submit">حفظ السعر</button><div id="priceMessage" class="muted"></div></div>
+     <div class="field"><label for="priceService">Service</label><select id="priceService" required><option value="">Choisir un service</option></select></div>
+     <div class="field"><label for="priceValue">Prix unitaire (DA)</label><input id="priceValue" type="number" min="0" step="0.01" required placeholder="Ex. : 250"></div>
+     <div class="field full"><button class="btn" type="submit">Enregistrer le tarif</button><div id="priceMessage" class="muted"></div></div>
     </form></div>
-    <div class="panel"><h2>الأسعار المسجلة</h2><div id="pricesTable" class="empty">جاري التحميل...</div></div>
+    <div class="panel"><h2>Tarifs enregistrés</h2><div id="pricesTable" class="empty">Chargement…</div></div>
    </section>
    <section id="page-expenses" class="page hidden">
-    <div class="pagehead"><div><h1>المصاريف والمداخيل</h1><p>سجّل مصاريف المحل وتابع مجموع ما صُرف.</p></div></div>
-    <div class="cards"><div class="stat"><small>إجمالي المصاريف</small><strong id="expenseTotal">0 دج</strong></div><div class="stat"><small>الدفعات المستلمة</small><strong id="incomeTotal">0 دج</strong></div><div class="stat"><small>الصافي النقدي</small><strong id="cashNet">0 دج</strong></div><div class="stat"><small>عدد المصاريف</small><strong id="expenseCount">0</strong></div></div>
+    <div class="pagehead"><div><h1>Dépenses والمداخيل</h1><p>Enregistrez les dépenses et suivez les montants dépensés.</p></div></div>
+    <div class="cards"><div class="stat"><small>إجمالي Dépenses</small><strong id="expenseTotal">0 دج</strong></div><div class="stat"><small>Paiements reçus</small><strong id="incomeTotal">0 دج</strong></div><div class="stat"><small>Solde net</small><strong id="cashNet">0 دج</strong></div><div class="stat"><small>عدد Dépenses</small><strong id="expenseCount">0</strong></div></div>
     <div class="panel"><form id="expenseForm" class="form-grid">
-     <div class="field"><label for="expenseTitle">اسم المصروف</label><input id="expenseTitle" required placeholder="مثال: شراء ورق"></div>
-     <div class="field"><label for="expenseCategory">التصنيف</label><select id="expenseCategory"><option>مواد أولية</option><option>كراء</option><option>كهرباء وماء</option><option>صيانة</option><option>نقل وتوصيل</option><option>عام</option></select></div>
-     <div class="field"><label for="expenseAmount">المبلغ (دج)</label><input id="expenseAmount" type="number" min="1" step="0.01" required></div>
-     <div class="field"><label for="expenseDate">التاريخ</label><input id="expenseDate" type="date" required></div>
-     <div class="field full"><label for="expenseNotes">ملاحظات</label><input id="expenseNotes" placeholder="اختياري"></div>
-     <div class="field full"><button class="btn" type="submit">＋ تسجيل المصروف</button><div id="expenseMessage" class="muted"></div></div>
+     <div class="field"><label for="expenseTitle">Libellé de la dépense</label><input id="expenseTitle" required placeholder="مثال: شراء Papier"></div>
+     <div class="field"><label for="expenseCategory">Catégorie</label><select id="expenseCategory"><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div>
+     <div class="field"><label for="expenseAmount">Montant (DA)</label><input id="expenseAmount" type="number" min="1" step="0.01" required></div>
+     <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div>
+     <div class="field full"><label for="expenseNotes">Remarques</label><input id="expenseNotes" placeholder="Facultatif"></div>
+     <div class="field full"><button class="btn" type="submit">＋ Enregistrer la dépense</button><div id="expenseMessage" class="muted"></div></div>
     </form></div>
-    <div class="panel"><h2>سجل المصاريف</h2><div id="expensesTable" class="empty">جاري التحميل...</div></div>
+    <div class="panel"><h2>سجل Dépenses</h2><div id="expensesTable" class="empty">Chargement…</div></div>
    </section>
    <section id="page-stock" class="page hidden">
-    <div class="pagehead"><div><h1>المخزون</h1><p>تابع مواد الطباعة والفليكس والورق، وسجّل الدخول والخروج.</p></div></div>
+    <div class="pagehead"><div><h1>Stock</h1><p>تابع مواد الطباعة والفليكس والPapier، وسجّل الدخول والDéconnexion.</p></div></div>
     <div class="panel"><form id="stockForm" class="form-grid">
-     <div class="field"><label for="stockName">اسم المادة</label><input id="stockName" required placeholder="مثال: FLEX أبيض"></div>
-     <div class="field"><label for="stockCategory">التصنيف</label><select id="stockCategory"><option>DTF</option><option>UV DTF</option><option>FLEX</option><option>ورق</option><option>أحبار</option><option>أكياس تغليف</option><option>أخرى</option></select></div>
-     <div class="field"><label for="stockUnit">الوحدة</label><select id="stockUnit"><option>متر</option><option>ورقة</option><option>قطعة</option><option>رول</option><option>لتر</option></select></div>
-     <div class="field"><label for="stockQty">الكمية الحالية</label><input id="stockQty" type="number" min="0" step="0.01" value="0" required></div>
-     <div class="field"><label for="stockMin">حد التنبيه</label><input id="stockMin" type="number" min="0" step="0.01" value="0"></div>
-     <div class="field"><label for="stockCost">تكلفة الوحدة (دج)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div>
-     <div class="field full"><button class="btn" type="submit">＋ إضافة مادة للمخزون</button><div id="stockMessage" class="muted"></div></div>
+     <div class="field"><label for="stockName">Nom de l’article</label><input id="stockName" required placeholder="Ex. : FLEX blanc"></div>
+     <div class="field"><label for="stockCategory">Catégorie</label><select id="stockCategory"><option>DTF</option><option>UV DTF</option><option>FLEX</option><option>Papier</option><option>Encres</option><option>Pochettes de plastification</option><option>Autre</option></select></div>
+     <div class="field"><label for="stockUnit">Unité</label><select id="stockUnit"><option>Mètre</option><option>Papierة</option><option>Pièce</option><option>Rouleau</option><option>Litre</option></select></div>
+     <div class="field"><label for="stockQty">Quantité الحالية</label><input id="stockQty" type="number" min="0" step="0.01" value="0" required></div>
+     <div class="field"><label for="stockMin">Seuil d’alerte</label><input id="stockMin" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label for="stockCost">تكلفة Unité (دج)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field full"><button class="btn" type="submit">＋ Ajouter au stock</button><div id="stockMessage" class="muted"></div></div>
     </form></div>
-    <div class="panel"><h2>حالة المخزون</h2><div id="stockTable" class="empty">جاري التحميل...</div></div>
+    <div class="panel"><h2>حالة Stock</h2><div id="stockTable" class="empty">Chargement…</div></div>
    </section>
   </main>
  </div>
@@ -231,16 +231,16 @@ const serviceInfo={
 };
 let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],deferredInstall=null;
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' دج';}
+function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' DA';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
 function quoteNumbers(){const qty=Math.max(1,Number($('qQty').value||1));const unit=Math.max(0,Number($('qUnit').value||0));const subtotal=qty*unit;const discount=Math.min(subtotal,Math.max(0,Number($('qDiscount').value||0)));const total=subtotal-discount;const advance=Math.min(total,Math.max(0,Number($('qAdvance').value||0)));return {qty,unit,subtotal,discount,total,advance,remaining:total-advance};}
 function calculate(){const n=quoteNumbers();$('quoteSubtotal').textContent=money(n.subtotal);$('quoteTotal').textContent=money(n.total);$('quoteRemaining').textContent=money(n.remaining);}
 function fillServices(){
  const active=services.filter(s=>s.active!==false);
- $('priceService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
- $('qService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
- $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','خدمة من خدمات PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">لا توجد خدمات مفعّلة حالياً.</div>';
+ $('priceService').innerHTML='<option value="">Choisir un service</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ $('qService').innerHTML='<option value="">Choisir un service</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','خدمة من خدمات PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">Aucun service actif pour le moment.</div>';
  $('statServices').textContent=active.length;
  renderPrices();
 }
@@ -249,30 +249,30 @@ function updateStats(){
  $('statOrders').textContent=orders.length;
  $('statToday').textContent=orders.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'})===today).length;
  $('statClients').textContent=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
- const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/المجموع الصافي:\s*([\d\s.,]+)/)||String(o.details||'').match(/المجموع المتفق عليه:\s*([\d\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
+ const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/Total الصافي:\s*([\d\s.,]+)/)||String(o.details||'').match(/Total المتفق عليه:\s*([\d\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
  $('statValue').textContent=money(value);
 }
 function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();
  const filtered=orders.filter(o=>[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
- if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">لا توجد طلبيات مطابقة.</div>';return;}
- $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>الكمية</th><th>الحالة</th><th>المبلغ المدفوع</th><th>التفاصيل</th><th>التاريخ</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=orderStatuses.find(x=>x.order_id===String(o.id))?.status||'جديدة',paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'خدمة')+'</span></td><td>'+safe(o.quantity||1)+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'"><option '+(status==='جديدة'?'selected':'')+'>جديدة</option><option '+(status==='قيد الإنجاز'?'selected':'')+'>قيد الإنجاز</option><option '+(status==='جاهزة'?'selected':'')+'>جاهزة</option><option '+(status==='تم التسليم'?'selected':'')+'>تم التسليم</option><option '+(status==='ملغاة'?'selected':'')+'>ملغاة</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ دفع</button></td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
- document.querySelectorAll('.statusSelect').forEach(el=>el.addEventListener('change',async()=>{const {error}=await db.from('order_status').upsert({order_id:el.dataset.order,status:el.value,updated_at:new Date().toISOString()},{onConflict:'order_id'});if(error)alert('تعذر تحديث الحالة. شغّل ملف SQL أولاً: '+error.message);}));
- document.querySelectorAll('.payOrderBtn').forEach(el=>el.addEventListener('click',async()=>{const amount=prompt('أدخل مبلغ الدفعة للزبون '+el.dataset.name+' (دج):');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const {error}=await db.from('order_payments').insert({order_id:el.dataset.order,amount:Number(amount),note:'دفعة مسجلة من لوحة التسيير'});if(error){alert('تعذر تسجيل الدفعة: '+error.message);return;}await loadData();}));
+ if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">Aucune commande correspondante.</div>';return;}
+ $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Statut</th><th>Montant payé</th><th>Détails</th><th>Date</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=orderStatuses.find(x=>x.order_id===String(o.id))?.status||'Nouvelle',paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'خدمة')+'</span></td><td>'+safe(o.quantity||1)+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'"><option '+(status==='Nouvelle'?'selected':'')+'>Nouvelle</option><option '+(status==='En cours'?'selected':'')+'>En cours</option><option '+(status==='Prête'?'selected':'')+'>Prête</option><option '+(status==='Livrée'?'selected':'')+'>Livrée</option><option '+(status==='Annulée'?'selected':'')+'>Annulée</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ Paiement</button></td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+ document.querySelectorAll('.statusSelect').forEach(el=>el.addEventListener('change',async()=>{const {error}=await db.from('order_status').upsert({order_id:el.dataset.order,status:el.value,updated_at:new Date().toISOString()},{onConflict:'order_id'});if(error)alert('تعذر Actualiser Statut. شغّل ملف SQL أولاً: '+error.message);}));
+ document.querySelectorAll('.payOrderBtn').forEach(el=>el.addEventListener('click',async()=>{const amount=prompt('Saisissez le montant du paiement pour '+el.dataset.name+' (DA) :');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const {error}=await db.from('order_payments').insert({order_id:el.dataset.order,amount:Number(amount),note:'Paiement enregistré depuis le tableau de gestion'});if(error){alert('Impossible d’enregistrer le paiement : '+error.message);return;}await loadData();}));
 }
 function renderClients(){
  const map=new Map();orders.forEach(o=>{const key=String(o.phone||'').trim()||String(o.customer_name||'');if(!map.has(key))map.set(key,o);});
- const rows=[...map.values()].sort((a,b)=>String(a.customer_name).localeCompare(String(b.customer_name),'ar'));
- $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>اسم العميل</th><th>الهاتف</th><th>عدد الطلبيات</th><th>آخر طلب</th></tr></thead><tbody>'+rows.map(o=>{const count=orders.filter(x=>String(x.phone||'').trim()===String(o.phone||'').trim()).length;return '<tr><td><b>'+safe(o.customer_name)+'</b></td><td>'+safe(o.phone)+'</td><td>'+count+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">ستظهر قائمة العملاء بعد تسجيل أول طلبية.</div>';
+ const rows=[...map.values()].sort((a,b)=>String(a.customer_name).localeCompare(String(b.customer_name),'fr'));
+ $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>اسم Client</th><th>Téléphone</th><th>Nombre de commandes</th><th>Dernière commande</th></tr></thead><tbody>'+rows.map(o=>{const count=orders.filter(x=>String(x.phone||'').trim()===String(o.phone||'').trim()).length;return '<tr><td><b>'+safe(o.customer_name)+'</b></td><td>'+safe(o.phone)+'</td><td>'+count+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">ستظهر قائمة Clients بعد تسجيل أول طلبية.</div>';
 }
 function renderRecent(){
  const rows=orders.slice(0,5);
- $('recentOrders').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+safe(services.find(s=>String(s.id)===String(o.service_id))?.name||'—')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">أول طلبية مؤكدة ستظهر هنا. ابدأ بإنشاء عرض سعر.</div>';
+ $('recentOrders').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+safe(services.find(s=>String(s.id)===String(o.service_id))?.name||'—')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">أول طلبية مؤكدة ستظهر هنا. ابدأ بCréer un devis.</div>';
 }
 async function loadData(){
- $('recentOrders').textContent='جاري تحميل البيانات...';
+ $('recentOrders').textContent='Chargement des données…';
  const [sr,orr,pr,er,ir,st,pa]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false}),db.from('service_prices').select('*'),db.from('business_expenses').select('*').order('expense_date',{ascending:false}),db.from('inventory_items').select('*').order('name'),db.from('order_status').select('*'),db.from('order_payments').select('*').order('payment_date',{ascending:false})]);
- if(sr.error){$('recentOrders').textContent='تعذر تحميل الخدمات: '+sr.error.message;return;}
+ if(sr.error){$('recentOrders').textContent='تعذر تحميل Services: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
  services=sr.data||[];orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=st.error?[]:(st.data||[]);payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderClients();renderRecent();renderExpenses();renderStock();
@@ -289,43 +289,43 @@ $('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('qQty').v
 function makeQuoteNo(){const d=new Date();return 'PP-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');}
 function printQuote(){
  const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),service=services.find(s=>String(s.id)===$('qService').value),n=quoteNumbers();
- if(!name||!phone||!service){$('quoteMessage').textContent='أدخل اسم العميل ورقم الهاتف واختر الخدمة قبل الطباعة.';return;}
+ if(!name||!phone||!service){$('quoteMessage').textContent='أدخل اسم Client Papierم Téléphone وChoisir un service قبل الطباعة.';return;}
  if(n.subtotal<=0){$('quoteMessage').textContent='أدخل سعراً صحيحاً قبل طباعة عرض السعر.';return;}
  const now=new Date(),no=makeQuoteNo(),size=$('qSize').value.trim(),details=$('qDetails').value.trim(),validity=$('qValidity').value;
- $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">الطباعة والإشهار والخدمات المكتبية</div><div class="print-sub">الهاتف: 0699137362</div></div><div class="print-meta"><b>عرض سعر رقم:</b> '+safe(no)+'<br><b>التاريخ:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>الصلاحية:</b> '+safe(validity)+'</div></div><h2 class="print-title">عرض سعر / DEVIS</h2><div class="print-client"><b>العميل:</b> '+safe(name)+'<br><b>الهاتف:</b> '+safe(phone)+'</div><table><thead><tr><th>الخدمة</th><th>المقاس</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody><tr><td>'+safe(service.name)+'</td><td>'+safe(size||'—')+'</td><td>'+n.qty+'</td><td>'+money(n.unit)+'</td><td>'+money(n.subtotal)+'</td></tr></tbody></table><div class="print-total"><div>المجموع: <b>'+money(n.subtotal)+'</b></div><div>التخفيض: <b>'+money(n.discount)+'</b></div><div class="grand">الصافي: '+money(n.total)+'</div><div>التسبيق: <b>'+money(n.advance)+'</b></div><div>المتبقي: <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>ملاحظات:</b> '+safe(details||'لا توجد')+'<br><br>هذا عرض سعر تقديري، ويصبح الطلب مؤكداً بعد موافقة العميل ودفع التسبيق المتفق عليه.</div><div class="print-foot">PANORAMA PRINT — شكراً لثقتكم بنا</div>';
+ $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">الطباعة والإشهار وServices المكتبية</div><div class="print-sub">Téléphone: 0699137362</div></div><div class="print-meta"><b>Devis n° :</b> '+safe(no)+'<br><b>Date:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>Validité :</b> '+safe(validity)+'</div></div><h2 class="print-title">DEVIS</h2><div class="print-client"><b>Client:</b> '+safe(name)+'<br><b>Téléphone:</b> '+safe(phone)+'</div><table><thead><tr><th>Service</th><th>Format</th><th>Quantité</th><th>سعر Unité</th><th>Total</th></tr></thead><tbody><tr><td>'+safe(service.name)+'</td><td>'+safe(size||'—')+'</td><td>'+n.qty+'</td><td>'+money(n.unit)+'</td><td>'+money(n.subtotal)+'</td></tr></tbody></table><div class="print-total"><div>Total: <b>'+money(n.subtotal)+'</b></div><div>Remise : <b>'+money(n.discount)+'</b></div><div class="grand">الصافي: '+money(n.total)+'</div><div>Avance : <b>'+money(n.advance)+'</b></div><div>Reste à payer : <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>Remarques:</b> '+safe(details||'Aucune')+'<br><br>هذا عرض سعر تقديري، ويصبح الطلب مؤكداً بعد موافقة Client ودفع التسبيق المتفق عليه.</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
  document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
 }
 $('printQuoteBtn').addEventListener('click',printQuote);
 $('quoteForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('confirmOrderBtn');btn.disabled=true;$('quoteMessage').textContent='جاري حفظ الطلبية...';
  const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),serviceId=$('qService').value,qty=Math.max(1,Number($('qQty').value||1)),unit=Math.max(0,Number($('qUnit').value||0)),total=qty*unit,size=$('qSize').value.trim(),extra=$('qDetails').value.trim();
- if(!serviceId){$('quoteMessage').textContent='اختر الخدمة أولاً.';btn.disabled=false;return;}
+ if(!serviceId){$('quoteMessage').textContent='Choisir un service أولاً.';btn.disabled=false;return;}
  const service=services.find(s=>String(s.id)===String(serviceId));
  const discount=Math.min(total,Math.max(0,Number($('qDiscount').value||0))),net=total-discount,advance=Math.min(net,Math.max(0,Number($('qAdvance').value||0))),remaining=net-advance;
- const detailLines=['سعر الوحدة: '+money(unit),'المجموع قبل التخفيض: '+money(total),'التخفيض: '+money(discount),'المجموع الصافي: '+money(net),'التسبيق: '+money(advance),'المتبقي: '+money(remaining),'صلاحية العرض: '+$('qValidity').value,size?'المقاس: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
+ const detailLines=['سعر Unité: '+money(unit),'Total avant remise: '+money(total),'Remise : '+money(discount),'Total الصافي: '+money(net),'Avance : '+money(advance),'Reste à payer : '+money(remaining),'صلاحية العرض: '+$('qValidity').value,size?'Format: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
  const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:service.id,quantity:qty,size:size||null,details:detailLines.join('\n')}]);
  btn.disabled=false;
- if(error){$('quoteMessage').innerHTML='<span class="error">تعذر حفظ الطلبية: '+safe(error.message)+'</span>';return;}
- $('quoteMessage').innerHTML='<span class="success">تم تأكيد الطلبية وحفظها بنجاح ✓</span>';
+ if(error){$('quoteMessage').innerHTML='<span class="error">Impossible d’enregistrer la commande : '+safe(error.message)+'</span>';return;}
+ $('quoteMessage').innerHTML='<span class="success">Commande confirmée et enregistrée avec succès ✓</span>';
  await loadData();$('quoteForm').reset();$('qQty').value=1;calculate();
 });
 function renderPrices(){
  const active=services.filter(s=>s.active!==false);
- $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>الخدمة</th><th>السعر الحالي</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">لا توجد خدمات.</div>';
+ $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>Service</th><th>Prix actuel</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Aucune خدمات.</div>';
 }
 function renderExpenses(){
  const total=expenses.reduce((s,x)=>s+Number(x.amount||0),0),income=payments.reduce((s,x)=>s+Number(x.amount||0),0);$('expenseTotal').textContent=money(total);$('incomeTotal').textContent=money(income);$('cashNet').textContent=money(income-total);$('expenseCount').textContent=expenses.length;
- $('expensesTable').innerHTML=expenses.length?'<div class="table-wrap"><table><thead><tr><th>المصروف</th><th>التصنيف</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>'+expenses.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد مصاريف مسجلة.</div>';
+ $('expensesTable').innerHTML=expenses.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+expenses.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune مصاريف مسجلة.</div>';
 }
 function renderStock(){
- $('stockTable').innerHTML=stockItems.length?'<div class="table-wrap"><table><thead><tr><th>المادة</th><th>التصنيف</th><th>الكمية</th><th>التنبيه عند</th><th>تكلفة الوحدة</th><th>الحالة</th><th>حركة</th></tr></thead><tbody>'+stockItems.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.quantity)+' '+safe(x.unit)+'</td><td>'+safe(x.min_quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(x.quantity)<=Number(x.min_quantity)?'<span class="pill" style="background:#fff0f1;color:#bd4050">المخزون منخفض</span>':'<span class="pill">متوفر</span>')+'</td><td><button class="btn secondary stockMoveBtn" data-id="'+safe(x.id)+'" data-type="دخول" style="padding:6px 8px">＋ دخول</button> <button class="btn danger stockMoveBtn" data-id="'+safe(x.id)+'" data-type="خروج" style="padding:6px 8px">− خروج</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لم تضف مواد إلى المخزون بعد.</div>';
- document.querySelectorAll('.stockMoveBtn').forEach(el=>el.addEventListener('click',async()=>{const item=stockItems.find(x=>String(x.id)===el.dataset.id);if(!item)return;const amount=prompt('كمية '+el.dataset.type+' لمادة '+item.name+' ('+item.unit+')');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const qty=Number(amount),next=Number(item.quantity)+(el.dataset.type==='دخول'?qty:-qty);if(next<0){alert('الكمية غير كافية في المخزون.');return;}const {error:moveError}=await db.from('stock_movements').insert({item_id:item.id,movement_type:el.dataset.type,quantity:qty,note:'حركة من لوحة التسيير'});if(moveError){alert('تعذر تسجيل الحركة: '+moveError.message+' — شغّل ملف SQL.');return;}const {error}=await db.from('inventory_items').update({quantity:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error){alert('سُجلت الحركة لكن تعذر تحديث الرصيد: '+error.message);return;}await loadData();}));
+ $('stockTable').innerHTML=stockItems.length?'<div class="table-wrap"><table><thead><tr><th>Article</th><th>Catégorie</th><th>Quantité</th><th>Alerte à</th><th>تكلفة Unité</th><th>Statut</th><th>Mouvement</th></tr></thead><tbody>'+stockItems.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.quantity)+' '+safe(x.unit)+'</td><td>'+safe(x.min_quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(x.quantity)<=Number(x.min_quantity)?'<span class="pill" style="background:#fff0f1;color:#bd4050">Stock منخفض</span>':'<span class="pill">Disponible</span>')+'</td><td><button class="btn secondary stockMoveBtn" data-id="'+safe(x.id)+'" data-type="دخول" style="padding:6px 8px">＋ Entrée</button> <button class="btn danger stockMoveBtn" data-id="'+safe(x.id)+'" data-type="Déconnexion" style="padding:6px 8px">− Déconnexion</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لم تضف مواد إلى Stock بعد.</div>';
+ document.querySelectorAll('.stockMoveBtn').forEach(el=>el.addEventListener('click',async()=>{const item=stockItems.find(x=>String(x.id)===el.dataset.id);if(!item)return;const amount=prompt('كمية '+el.dataset.type+' لمادة '+item.name+' ('+item.unit+')');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const qty=Number(amount),next=Number(item.quantity)+(el.dataset.type==='دخول'?qty:-qty);if(next<0){alert('Quantité غير كافية في Stock.');return;}const {error:moveError}=await db.from('stock_movements').insert({item_id:item.id,movement_type:el.dataset.type,quantity:qty,note:'Mouvement من لوحة التسيير'});if(moveError){alert('تعذر تسجيل الMouvement: '+moveError.message+' — شغّل ملف SQL.');return;}const {error}=await db.from('inventory_items').update({quantity:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error){alert('سُجلت الMouvement لكن تعذر Actualiser الرصيد: '+error.message);return;}await loadData();}));
 }
 $('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
-$('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر حفظ السعر: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم حفظ السعر بنجاح.';await loadData();});
+$('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر Enregistrer le tarif: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم Enregistrer le tarif بنجاح.';await loadData();});
 $('expenseDate').value=new Date().toISOString().slice(0,10);
-$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل المصروف.';await loadData();});
-$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة المادة.';await loadData();});
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
+$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
 $('qService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('qService').value);if(p)$('qUnit').value=Number(p.unit_price);calculate();});
 $('orderSearch').addEventListener('input',renderOrders);
 $('refreshOrders').addEventListener('click',loadData);

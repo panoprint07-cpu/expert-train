@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087fc1">
+<meta name="description" content="نظام تسيير PANORAMA PRINT">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>PANORAMA PRINT | نظام التسيير</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#087fc1;--blue2:#eaf6ff;--navy:#082b46;--ink:#183247;--muted:#70879a;--line:#e1edf5;--bg:#f4f8fc;--white:#fff;--green:#14966b;--red:#c64b5a;--shadow:0 12px 32px #12334b0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 10%,#d8f1ff,transparent 35%),linear-gradient(135deg,#082b46,#087fc1)}
+.login{width:min(440px,100%);background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 70px #001c3340}.brand{font-weight:1000;letter-spacing:1.5px;color:var(--blue);font-size:27px;direction:ltr;text-align:right}.brand span{color:#42b9ee}.login p{color:var(--muted);line-height:1.8}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;font-weight:800}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #087fc11c}.field textarea{min-height:90px;resize:vertical}
+.btn{padding:12px 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#eaf5fc;color:#086da8}.btn.green{background:var(--green)}.btn.ghost{background:#f0f5f8;color:#486174}.btn.danger{background:#fff0f1;color:var(--red)}.btn.block{width:100%}
+.app{min-height:100dvh}.topbar{height:70px;background:linear-gradient(110deg,#062b48,#087fc1);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1250px)/2));gap:15px;position:sticky;top:0;z-index:5;box-shadow:0 5px 20px #06304c20}.topbar .brand{color:white;font-size:21px}.topbar .brand span{color:#8be0ff}.top-actions{display:flex;align-items:center;gap:8px}.top-actions button{background:#ffffff20;color:white;border:1px solid #ffffff35;border-radius:10px;padding:9px 12px}
+.layout{max-width:1250px;margin:auto;padding:22px 18px 60px;display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px}.side{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;height:max-content;position:sticky;top:88px;box-shadow:var(--shadow)}.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:transparent;color:#536b7e;padding:13px 12px;border-radius:12px;font-weight:800;margin:3px 0}.navbtn .ico{width:30px;height:30px;display:grid;place-items:center;background:#eef7fd;border-radius:9px;font-size:17px}.navbtn.active{background:#eaf6ff;color:#087fc1}.navbtn.active .ico{background:#d6efff}.side-note{margin:16px 5px 4px;padding:13px;border-radius:14px;background:linear-gradient(140deg,#e9f7ff,#f7fcff);font-size:12px;line-height:1.8;color:#46718b}
+main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:3px 0 18px;flex-wrap:wrap}.pagehead h1{font-size:25px;margin:0 0 7px}.pagehead p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}.stat small{color:var(--muted);font-weight:700}.stat strong{display:block;font-size:27px;margin-top:9px;color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow);margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 15px}.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.quick{padding:17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#fff,#f6fbff);text-align:right}.quick b{display:block;margin:8px 0 5px}.quick small{color:var(--muted);line-height:1.6}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}.pricebox{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#e8f6ff,#f7fcff);border:1px solid #d4eafa;border-radius:15px;padding:16px;margin:10px 0}.pricebox strong{font-size:24px;color:#087fc1}.muted{color:var(--muted);font-size:12px;line-height:1.7}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-size:12px;background:#f8fbfd}td b{color:var(--ink)}.pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#eaf6ff;color:#087fc1;font-size:11px;font-weight:800}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.service-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(145deg,#fff,#f5fbff)}.service-card .symbol{width:42px;height:42px;border-radius:13px;background:#e6f5ff;display:grid;place-items:center;font-size:22px}.service-card h3{font-size:15px;margin:11px 0 6px}.service-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+.empty{text-align:center;padding:28px;color:var(--muted)}.notice{padding:12px 14px;border-radius:12px;background:#fff8e7;color:#87621b;border:1px solid #f2dfae;font-size:12px;line-height:1.8;margin:12px 0}.success{color:var(--green)}.error{color:var(--red);font-size:13px;margin:8px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:14px}.side{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.navbtn{width:auto;min-width:max-content;margin:0;padding:9px}.navbtn .ico{width:26px;height:26px}.side-note{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{height:62px;padding:0 13px}.topbar .brand{font-size:17px}.top-actions button{padding:8px}.layout{padding:12px}.pagehead h1{font-size:21px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}.service-grid{grid-template-columns:1fr 1fr}.stat{padding:13px}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login-wrap">
+ <div class="login">
+  <div class="brand">PANORAMA <span>PRINT</span></div>
+  <p>مركز التحكم الذكي في الطلبيات والعملاء والخدمات.</p>
+  <form id="loginForm">
+   <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" value="Raoufzed71@gmail.com" required autocomplete="username"></div>
+   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"></div>
+   <div id="loginError" class="error"></div><button class="btn block" id="loginBtn">دخول إلى مساحة العمل</button>
+  </form>
+  <p class="muted">الدخول مخصص لحسابات الإدارة المصرّح بها فقط.</p>
+ </div>
+</section>
+<div id="appView" class="app hidden">
+ <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ تثبيت التطبيق</button><button id="logoutBtn">خروج</button></div></header>
+ <div class="layout">
+  <aside class="side">
+   <button class="navbtn active" data-page="home"><span class="ico">⌂</span> لوحة المؤشرات</button>
+   <button class="navbtn" data-page="quote"><span class="ico">✦</span> التسعير الذكي</button>
+   <button class="navbtn" data-page="orders"><span class="ico">▤</span> طلباتي</button>
+   <button class="navbtn" data-page="clients"><span class="ico">♙</span> العملاء</button>
+   <button class="navbtn" data-page="services"><span class="ico">▦</span> الخدمات</button>
+   <div class="side-note">كل طلبية تبدأ بعرض سعر، ولا تُحفظ إلا بعد مراجعتك والضغط على تأكيد.</div>
+  </aside>
+  <main>
+   <section id="page-home" class="page">
+    <div class="pagehead"><div><h1>مرحباً بك في مركز PANORAMA PRINT</h1><p>كل تفاصيل عملك في مكان واحد. اختر من القائمة وابدأ تسيير طلباتك.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
+    <div class="cards"><div class="stat"><small>إجمالي الطلبيات</small><strong id="statOrders">—</strong></div><div class="stat"><small>طلبات اليوم</small><strong id="statToday">—</strong></div><div class="stat"><small>عدد العملاء</small><strong id="statClients">—</strong></div><div class="stat"><small>الخدمات المتاحة</small><strong id="statServices">—</strong></div></div>
+    <div class="panel"><h2>ابدأ بسرعة</h2><div class="quick-grid">
+     <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>إنشاء عرض سعر</b><small>أدخل الخدمة والكمية والسعر واحصل على المجموع فوراً.</small></button>
+     <button class="quick" data-go="orders"><span class="symbol">📋</span><b>متابعة الطلبات</b><small>راجع الطلبيات المؤكدة المسجلة في قاعدة البيانات.</small></button>
+     <button class="quick" data-go="services"><span class="symbol">🎨</span><b>اكتشف الخدمات</b><small>جميع خدمات الطباعة والإشهار في مكان واحد.</small></button>
+    </div></div>
+    <div class="panel"><div class="toolbar"><h2>آخر الطلبيات</h2><button class="btn secondary" data-go="orders">عرض الكل</button></div><div id="recentOrders" class="empty">جاري تحميل البيانات...</div></div>
+   </section>
+   <section id="page-quote" class="page hidden">
+    <div class="pagehead"><div><h1>التسعير الذكي</h1><p>حضّر عرض السعر للزبون. الكمية الافتراضية هي 1 ويمكنك تغييرها.</p></div></div>
+    <div class="panel">
+     <form id="quoteForm">
+      <div class="form-grid">
+       <div class="field"><label for="qName">اسم العميل *</label><input id="qName" required placeholder="اسم الزبون"></div>
+       <div class="field"><label for="qPhone">رقم الهاتف *</label><input id="qPhone" required inputmode="tel" placeholder="05 / 06 / 07"></div>
+       <div class="field"><label for="qService">الخدمة *</label><select id="qService" required><option value="">اختر الخدمة</option></select></div>
+       <div class="field"><label for="qQty">الكمية</label><input id="qQty" type="number" min="1" step="1" value="1" required></div>
+       <div class="field"><label for="qUnit">سعر الوحدة (دج)</label><input id="qUnit" type="number" min="0" step="0.01" value="0" required></div>
+       <div class="field"><label for="qSize">المقاس / الأبعاد</label><input id="qSize" placeholder="مثال: A4 أو 10×15 سم"></div>
+       <div class="field full"><label for="qDetails">تفاصيل الطلب</label><textarea id="qDetails" placeholder="الألوان، نوع الورق، التصميم، ملاحظات..."></textarea></div>
+      </div>
+      <div class="pricebox"><div><b>المجموع التقديري</b><div class="muted">سعر الوحدة × الكمية</div></div><strong id="quoteTotal">0 دج</strong></div>
+      <div class="notice">الأسعار هنا تدخلها أنت يدوياً في هذه النسخة. لا توجد أسعار افتراضية مفروضة. تأكد من السعر قبل تأكيد الطلبية.</div>
+      <div class="toolbar"><button type="button" class="btn ghost" id="resetQuote">تفريغ الحقول</button><button class="btn green" id="confirmOrderBtn">✓ تأكيد الطلبية وحفظها</button></div>
+      <div id="quoteMessage" class="muted"></div>
+     </form>
+    </div>
+   </section>
+   <section id="page-orders" class="page hidden">
+    <div class="pagehead"><div><h1>طلباتي</h1><p>الطلبيات التي أكدت حفظها في قاعدة البيانات.</p></div><button class="btn" data-go="quote">＋ طلبية جديدة</button></div>
+    <div class="panel"><div class="toolbar"><input id="orderSearch" type="search" placeholder="ابحث بالاسم أو الهاتف"><button class="btn secondary" id="refreshOrders">تحديث</button></div><div id="ordersTable" class="empty">جاري تحميل الطلبيات...</div></div>
+   </section>
+   <section id="page-clients" class="page hidden">
+    <div class="pagehead"><div><h1>العملاء</h1><p>قائمة العملاء المستخرجة من الطلبيات المسجلة.</p></div></div>
+    <div class="panel"><div id="clientsTable" class="empty">جاري تحميل العملاء...</div></div>
+   </section>
+   <section id="page-services" class="page hidden">
+    <div class="pagehead"><div><h1>اكتشف خدماتنا</h1><p>مجموعة متكاملة من حلول الطباعة والإشهار والخدمات المكتبية.</p></div><button class="btn" data-go="quote">اطلب خدمة</button></div>
+    <div class="service-grid" id="serviceGrid"><div class="empty">جاري تحميل الخدمات...</div></div>
+   </section>
+  </main>
+ </div>
+</div>
+<script>
+const SUPABASE_URL='https://vtyyrzexxlujzywlhcme.supabase.co';
+const SUPABASE_KEY='sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const serviceInfo={
+ 'فلوكاج الملابس':['👕','طباعة الأسماء والشعارات على الملابس'],
+ 'DTF طباعة':['🖨️','طباعة DTF للتصاميم على الأقمشة'],
+ 'طباعة DTF':['🖨️','طباعة DTF للتصاميم على الأقمشة'],
+ 'UV DTF':['✨','ملصقات ونقل التصاميم على الأسطح'],
+ 'إشهار الواجهات':['🏪','تصميم وطباعة وتركيب واجهات المحلات'],
+ 'بطاقات الأعمال':['💳','بطاقات تعريف احترافية للأعمال'],
+ 'تغليف الوثائق':['📄','تغليف وحماية الوثائق والمطبوعات'],
+ 'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
+ 'خدمات الكمبيوتر والمكتب':['💻','خدمات مكتبية وحاسوبية متنوعة']
+};
+let services=[],orders=[],deferredInstall=null;
+function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' دج';}
+function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function calculate(){const q=Math.max(1,Number($('qQty').value||1));const unit=Math.max(0,Number($('qUnit').value||0));$('quoteTotal').textContent=money(q*unit);}
+function fillServices(){
+ const active=services.filter(s=>s.active!==false);
+ $('qService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','خدمة من خدمات PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">لا توجد خدمات مفعّلة حالياً.</div>';
+ $('statServices').textContent=active.length;
+}
+function updateStats(){
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});
+ $('statOrders').textContent=orders.length;
+ $('statToday').textContent=orders.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'})===today).length;
+ $('statClients').textContent=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
+}
+function renderOrders(){
+ const term=$('orderSearch').value.trim().toLowerCase();
+ const filtered=orders.filter(o=>[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
+ if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">لا توجد طلبيات مطابقة.</div>';return;}
+ $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>الكمية</th><th>التفاصيل</th><th>التاريخ</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id));return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'خدمة')+'</span></td><td>'+safe(o.quantity||1)+'</td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function renderClients(){
+ const map=new Map();orders.forEach(o=>{const key=String(o.phone||'').trim()||String(o.customer_name||'');if(!map.has(key))map.set(key,o);});
+ const rows=[...map.values()].sort((a,b)=>String(a.customer_name).localeCompare(String(b.customer_name),'ar'));
+ $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>اسم العميل</th><th>الهاتف</th><th>عدد الطلبيات</th><th>آخر طلب</th></tr></thead><tbody>'+rows.map(o=>{const count=orders.filter(x=>String(x.phone||'').trim()===String(o.phone||'').trim()).length;return '<tr><td><b>'+safe(o.customer_name)+'</b></td><td>'+safe(o.phone)+'</td><td>'+count+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">ستظهر قائمة العملاء بعد تسجيل أول طلبية.</div>';
+}
+function renderRecent(){
+ const rows=orders.slice(0,5);
+ $('recentOrders').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+safe(services.find(s=>String(s.id)===String(o.service_id))?.name||'—')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">أول طلبية مؤكدة ستظهر هنا. ابدأ بإنشاء عرض سعر.</div>';
+}
+async function loadData(){
+ $('recentOrders').textContent='جاري تحميل البيانات...';
+ const [sr,orr]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false})]);
+ if(sr.error){$('recentOrders').textContent='تعذر تحميل الخدمات: '+sr.error.message;return;}
+ if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
+ services=sr.data||[];orders=orr.data||[];
+ fillServices();updateStats();renderOrders();renderClients();renderRecent();
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}showApp(true);await loadData();});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showApp(false);});
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+['qQty','qUnit'].forEach(id=>$(id).addEventListener('input',calculate));
+$('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('qQty').value=1;$('quoteTotal').textContent=money(0);$('quoteMessage').textContent='';});
+$('quoteForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('confirmOrderBtn');btn.disabled=true;$('quoteMessage').textContent='جاري حفظ الطلبية...';
+ const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),serviceId=$('qService').value,qty=Math.max(1,Number($('qQty').value||1)),unit=Math.max(0,Number($('qUnit').value||0)),total=qty*unit,size=$('qSize').value.trim(),extra=$('qDetails').value.trim();
+ if(!serviceId){$('quoteMessage').textContent='اختر الخدمة أولاً.';btn.disabled=false;return;}
+ const service=services.find(s=>String(s.id)===String(serviceId));
+ const detailLines=['سعر الوحدة: '+money(unit),'المجموع المتفق عليه: '+money(total),size?'المقاس: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
+ const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:service.id,quantity:qty,size:size||null,details:detailLines.join('\n')}]);
+ btn.disabled=false;
+ if(error){$('quoteMessage').innerHTML='<span class="error">تعذر حفظ الطلبية: '+safe(error.message)+'</span>';return;}
+ $('quoteMessage').innerHTML='<span class="success">تم تأكيد الطلبية وحفظها بنجاح ✓</span>';
+ await loadData();$('quoteForm').reset();$('qQty').value=1;calculate();
+});
+$('orderSearch').addEventListener('input',renderOrders);
+$('refreshOrders').addEventListener('click',loadData);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
+$('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA cache:',err))); }
+</script>
+</body>
+</html>

@@ -120,6 +120,9 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
    <button class="navbtn" data-page="orders"><span class="ico">▤</span> طلباتي</button>
    <button class="navbtn" data-page="clients"><span class="ico">♙</span> العملاء</button>
    <button class="navbtn" data-page="services"><span class="ico">▦</span> الخدمات</button>
+  <button class="navbtn" data-page="prices"><span class="ico">💰</span> أسعار الخدمات</button>
+  <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> المصاريف</button>
+  <button class="navbtn" data-page="stock"><span class="ico">📦</span> المخزون</button>
    <div class="side-note">كل طلبية تبدأ بعرض سعر، ولا تُحفظ إلا بعد مراجعتك والضغط على تأكيد.</div>
   </aside>
   <main>
@@ -172,6 +175,41 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
     <div class="pagehead"><div><h1>اكتشف خدماتنا</h1><p>مجموعة متكاملة من حلول الطباعة والإشهار والخدمات المكتبية.</p></div><button class="btn" data-go="quote">اطلب خدمة</button></div>
     <div class="service-grid" id="serviceGrid"><div class="empty">جاري تحميل الخدمات...</div></div>
    </section>
+   <section id="page-prices" class="page hidden">
+    <div class="pagehead"><div><h1>كتالوج الأسعار</h1><p>سجّل سعر كل خدمة مرة واحدة، وسيُملأ السعر تلقائياً عند إعداد عرض السعر.</p></div></div>
+    <div class="panel"><form id="priceForm" class="form-grid">
+     <div class="field"><label for="priceService">الخدمة</label><select id="priceService" required><option value="">اختر الخدمة</option></select></div>
+     <div class="field"><label for="priceValue">سعر الوحدة (دج)</label><input id="priceValue" type="number" min="0" step="0.01" required placeholder="مثال: 250"></div>
+     <div class="field full"><button class="btn" type="submit">حفظ السعر</button><div id="priceMessage" class="muted"></div></div>
+    </form></div>
+    <div class="panel"><h2>الأسعار المسجلة</h2><div id="pricesTable" class="empty">جاري التحميل...</div></div>
+   </section>
+   <section id="page-expenses" class="page hidden">
+    <div class="pagehead"><div><h1>المصاريف والمداخيل</h1><p>سجّل مصاريف المحل وتابع مجموع ما صُرف.</p></div></div>
+    <div class="cards"><div class="stat"><small>إجمالي المصاريف المسجلة</small><strong id="expenseTotal">0 دج</strong></div><div class="stat"><small>عدد العمليات</small><strong id="expenseCount">0</strong></div></div>
+    <div class="panel"><form id="expenseForm" class="form-grid">
+     <div class="field"><label for="expenseTitle">اسم المصروف</label><input id="expenseTitle" required placeholder="مثال: شراء ورق"></div>
+     <div class="field"><label for="expenseCategory">التصنيف</label><select id="expenseCategory"><option>مواد أولية</option><option>كراء</option><option>كهرباء وماء</option><option>صيانة</option><option>نقل وتوصيل</option><option>عام</option></select></div>
+     <div class="field"><label for="expenseAmount">المبلغ (دج)</label><input id="expenseAmount" type="number" min="1" step="0.01" required></div>
+     <div class="field"><label for="expenseDate">التاريخ</label><input id="expenseDate" type="date" required></div>
+     <div class="field full"><label for="expenseNotes">ملاحظات</label><input id="expenseNotes" placeholder="اختياري"></div>
+     <div class="field full"><button class="btn" type="submit">＋ تسجيل المصروف</button><div id="expenseMessage" class="muted"></div></div>
+    </form></div>
+    <div class="panel"><h2>سجل المصاريف</h2><div id="expensesTable" class="empty">جاري التحميل...</div></div>
+   </section>
+   <section id="page-stock" class="page hidden">
+    <div class="pagehead"><div><h1>المخزون</h1><p>تابع مواد الطباعة والفليكس والورق، وسجّل الدخول والخروج.</p></div></div>
+    <div class="panel"><form id="stockForm" class="form-grid">
+     <div class="field"><label for="stockName">اسم المادة</label><input id="stockName" required placeholder="مثال: FLEX أبيض"></div>
+     <div class="field"><label for="stockCategory">التصنيف</label><select id="stockCategory"><option>DTF</option><option>UV DTF</option><option>FLEX</option><option>ورق</option><option>أحبار</option><option>أكياس تغليف</option><option>أخرى</option></select></div>
+     <div class="field"><label for="stockUnit">الوحدة</label><select id="stockUnit"><option>متر</option><option>ورقة</option><option>قطعة</option><option>رول</option><option>لتر</option></select></div>
+     <div class="field"><label for="stockQty">الكمية الحالية</label><input id="stockQty" type="number" min="0" step="0.01" value="0" required></div>
+     <div class="field"><label for="stockMin">حد التنبيه</label><input id="stockMin" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label for="stockCost">تكلفة الوحدة (دج)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field full"><button class="btn" type="submit">＋ إضافة مادة للمخزون</button><div id="stockMessage" class="muted"></div></div>
+    </form></div>
+    <div class="panel"><h2>حالة المخزون</h2><div id="stockTable" class="empty">جاري التحميل...</div></div>
+   </section>
   </main>
  </div>
 </div>
@@ -191,7 +229,7 @@ const serviceInfo={
  'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
  'خدمات الكمبيوتر والمكتب':['💻','خدمات مكتبية وحاسوبية متنوعة']
 };
-let services=[],orders=[],deferredInstall=null;
+let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],deferredInstall=null;
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' دج';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
@@ -200,9 +238,11 @@ function quoteNumbers(){const qty=Math.max(1,Number($('qQty').value||1));const u
 function calculate(){const n=quoteNumbers();$('quoteSubtotal').textContent=money(n.subtotal);$('quoteTotal').textContent=money(n.total);$('quoteRemaining').textContent=money(n.remaining);}
 function fillServices(){
  const active=services.filter(s=>s.active!==false);
+ $('priceService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
  $('qService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
  $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','خدمة من خدمات PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">لا توجد خدمات مفعّلة حالياً.</div>';
  $('statServices').textContent=active.length;
+ renderPrices();
 }
 function updateStats(){
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});
@@ -216,7 +256,9 @@ function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();
  const filtered=orders.filter(o=>[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
  if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">لا توجد طلبيات مطابقة.</div>';return;}
- $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>الكمية</th><th>التفاصيل</th><th>التاريخ</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id));return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'خدمة')+'</span></td><td>'+safe(o.quantity||1)+'</td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+ $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>العميل</th><th>الخدمة</th><th>الكمية</th><th>الحالة</th><th>المبلغ المدفوع</th><th>التفاصيل</th><th>التاريخ</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=orderStatuses.find(x=>x.order_id===String(o.id))?.status||\'جديدة\',paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'خدمة')+'</span></td><td>'+safe(o.quantity||1)+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'"><option '+(status==='جديدة'?'selected':'')+'>جديدة</option><option '+(status==='قيد الإنجاز'?'selected':'')+'>قيد الإنجاز</option><option '+(status==='جاهزة'?'selected':'')+'>جاهزة</option><option '+(status==='تم التسليم'?'selected':'')+'>تم التسليم</option><option '+(status==='ملغاة'?'selected':'')+'>ملغاة</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ دفع</button></td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+ document.querySelectorAll('.statusSelect').forEach(el=>el.addEventListener('change',async()=>{const {error}=await db.from('order_status').upsert({order_id:el.dataset.order,status:el.value,updated_at:new Date().toISOString()},{onConflict:'order_id'});if(error)alert('تعذر تحديث الحالة. شغّل ملف SQL أولاً: '+error.message);}));
+ document.querySelectorAll('.payOrderBtn').forEach(el=>el.addEventListener('click',async()=>{const amount=prompt('أدخل مبلغ الدفعة للزبون '+el.dataset.name+' (دج):');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const {error}=await db.from('order_payments').insert({order_id:el.dataset.order,amount:Number(amount),note:'دفعة مسجلة من لوحة التسيير'});if(error){alert('تعذر تسجيل الدفعة: '+error.message);return;}await loadData();}));
 }
 function renderClients(){
  const map=new Map();orders.forEach(o=>{const key=String(o.phone||'').trim()||String(o.customer_name||'');if(!map.has(key))map.set(key,o);});
@@ -229,11 +271,14 @@ function renderRecent(){
 }
 async function loadData(){
  $('recentOrders').textContent='جاري تحميل البيانات...';
- const [sr,orr]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false})]);
+ const [sr,orr,pr,er,ir,st,pa]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false}),db.from('service_prices').select('*'),db.from('business_expenses').select('*').order('expense_date',{ascending:false}),db.from('inventory_items').select('*').order('name'),db.from('order_status').select('*'),db.from('order_payments').select('*').order('payment_date',{ascending:false})]);
  if(sr.error){$('recentOrders').textContent='تعذر تحميل الخدمات: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
- services=sr.data||[];orders=orr.data||[];
- fillServices();updateStats();renderOrders();renderClients();renderRecent();
+ services=sr.data||[];orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=st.error?[]:(st.data||[]);payments=pa.error?[]:(pa.data||[]);
+ fillServices();updateStats();renderOrders();renderClients();renderRecent();renderExpenses();renderStock();
+ if(pr.error)$('priceMessage').textContent='فعّل جدول الأسعار بتشغيل ملف SQL المرفق في Supabase.';
+ if(er.error)$('expenseMessage').textContent='فعّل جداول التسيير بتشغيل ملف SQL المرفق في Supabase.';
+ if(ir.error)$('stockMessage').textContent='فعّل جداول التسيير بتشغيل ملف SQL المرفق في Supabase.';
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}showApp(true);await loadData();});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showApp(false);});
@@ -264,6 +309,23 @@ $('quoteForm').addEventListener('submit',async e=>{
  $('quoteMessage').innerHTML='<span class="success">تم تأكيد الطلبية وحفظها بنجاح ✓</span>';
  await loadData();$('quoteForm').reset();$('qQty').value=1;calculate();
 });
+function renderPrices(){
+ const active=services.filter(s=>s.active!==false);
+ $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>الخدمة</th><th>السعر الحالي</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">لا توجد خدمات.</div>';
+}
+function renderExpenses(){
+ const total=expenses.reduce((s,x)=>s+Number(x.amount||0),0);$('expenseTotal').textContent=money(total);$('expenseCount').textContent=expenses.length;
+ $('expensesTable').innerHTML=expenses.length?'<div class="table-wrap"><table><thead><tr><th>المصروف</th><th>التصنيف</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>'+expenses.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد مصاريف مسجلة.</div>';
+}
+function renderStock(){
+ $('stockTable').innerHTML=stockItems.length?'<div class="table-wrap"><table><thead><tr><th>المادة</th><th>التصنيف</th><th>الكمية</th><th>التنبيه عند</th><th>تكلفة الوحدة</th><th>الحالة</th></tr></thead><tbody>'+stockItems.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.quantity)+' '+safe(x.unit)+'</td><td>'+safe(x.min_quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(x.quantity)<=Number(x.min_quantity)?'<span class="pill" style="background:#fff0f1;color:#bd4050">المخزون منخفض</span>':'<span class="pill">متوفر</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لم تضف مواد إلى المخزون بعد.</div>';
+}
+$('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
+$('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر حفظ السعر: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم حفظ السعر بنجاح.';await loadData();});
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل المصروف.';await loadData();});
+$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة المادة.';await loadData();});
+$('qService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('qService').value);if(p)$('qUnit').value=Number(p.unit_price);calculate();});
 $('orderSearch').addEventListener('input',renderOrders);
 $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});

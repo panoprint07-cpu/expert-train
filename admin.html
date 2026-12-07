@@ -184,9 +184,12 @@ async function deleteOrder(card){
  const id=card.dataset.id;
  if(!confirm('هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن الحذف.'))return;
  const btn=card.querySelector('.deleteOrder');btn.disabled=true;
+ // تنظيف السجلات المساعدة القديمة؛ حالة الطلب الأساسية أصبحت في orders.status.
+ await db.from('order_status').delete().eq('order_id',String(id));
+ await db.from('order_payments').delete().eq('order_id',String(id));
  const {error}=await db.from('orders').delete().eq('id',id);
  btn.disabled=false;
- if(error){$('message').textContent='تعذر حذف الطلب: '+error.message+' (قد تحتاج سياسة DELETE للمشرف)';return;}
+ if(error){$('message').textContent='تعذر حذف الطلب: '+error.message+' (تحقق من صلاحية DELETE على orders)';return;}
  $('message').textContent='تم حذف الطلب.';await loadOrders();
 }
 $('loginForm').addEventListener('submit',async e=>{

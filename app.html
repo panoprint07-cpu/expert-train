@@ -65,6 +65,36 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 @media(max-width:850px){.layout{grid-template-columns:1fr;gap:13px}.side{border-radius:15px}.navbtn.active{box-shadow:inset 0 -3px #087fc1}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.topbar{height:64px}.layout{padding:12px}.pagehead h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:98px;padding:14px}.stat strong{font-size:24px}.panel{padding:15px}.quick-grid{grid-template-columns:1fr 1fr}.quick{padding:14px}.service-grid{grid-template-columns:1fr 1fr}}
 
+
+/* Quotation, payment and print tools */
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff!important;color:#172f42!important}
+ body.print-mode>*:not(#printArea){display:none!important}
+ body.print-mode #printArea{display:block!important}
+ #printArea{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#182f42}
+ .print-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #087fc1;padding-bottom:18px;margin-bottom:24px}
+ .print-brand{font-size:25px;font-weight:900;color:#087fc1;direction:ltr;text-align:right}
+ .print-sub{color:#647b8d;font-size:12px;margin-top:5px}
+ .print-meta{text-align:left;font-size:12px;line-height:2}
+ .print-title{text-align:center;font-size:22px;margin:25px 0;color:#153b56}
+ .print-client{border:1px solid #dce8f0;border-radius:10px;padding:13px;margin:15px 0;line-height:2}
+ #printArea table{width:100%;border-collapse:collapse;min-width:0;margin:16px 0}
+ #printArea th,#printArea td{border:1px solid #dce8f0;padding:11px;font-size:12px}
+ #printArea th{background:#eef7fc!important}
+ .print-total{width:310px;max-width:100%;margin:18px 0 18px auto;border:1px solid #dce8f0;border-radius:10px;padding:13px;line-height:2}
+ .print-total .grand{font-size:19px;font-weight:900;color:#087fc1;border-top:1px solid #dce8f0;margin-top:6px;padding-top:8px}
+ .print-notes{white-space:pre-wrap;line-height:1.9;font-size:12px;margin-top:20px}
+ .print-foot{border-top:1px solid #dce8f0;padding-top:12px;margin-top:35px;text-align:center;color:#6b8090;font-size:11px}
+}
+#printArea{display:none}
+.quote-actions{display:flex;gap:10px;flex-wrap:wrap}
+.money-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.money-cell{background:#f6faff;border:1px solid #e1edf5;border-radius:13px;padding:13px}
+.money-cell small{display:block;color:#71879a;margin-bottom:6px}
+.money-cell b{font-size:18px;color:#16415f}
+@media(max-width:560px){.money-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -80,6 +110,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <p class="muted">الدخول مخصص لحسابات الإدارة المصرّح بها فقط.</p>
  </div>
 </section>
+<div id="printArea"></div>
 <div id="appView" class="app hidden">
  <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ تثبيت التطبيق</button><button id="logoutBtn">خروج</button></div></header>
  <div class="layout">
@@ -113,11 +144,18 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
        <div class="field"><label for="qQty">الكمية</label><input id="qQty" type="number" min="1" step="1" value="1" required></div>
        <div class="field"><label for="qUnit">سعر الوحدة (دج)</label><input id="qUnit" type="number" min="0" step="0.01" value="0" required></div>
        <div class="field"><label for="qSize">المقاس / الأبعاد</label><input id="qSize" placeholder="مثال: A4 أو 10×15 سم"></div>
+       <div class="field"><label for="qDiscount">التخفيض (دج)</label><input id="qDiscount" type="number" min="0" step="0.01" value="0"></div>
+       <div class="field"><label for="qAdvance">التسبيق المدفوع (دج)</label><input id="qAdvance" type="number" min="0" step="0.01" value="0"></div>
+       <div class="field"><label for="qValidity">صلاحية عرض السعر</label><select id="qValidity"><option value="7 أيام">7 أيام</option><option value="3 أيام">3 أيام</option><option value="15 يوماً">15 يوماً</option><option value="30 يوماً">30 يوماً</option></select></div>
        <div class="field full"><label for="qDetails">تفاصيل الطلب</label><textarea id="qDetails" placeholder="الألوان، نوع الورق، التصميم، ملاحظات..."></textarea></div>
       </div>
-      <div class="pricebox"><div><b>المجموع التقديري</b><div class="muted">سعر الوحدة × الكمية</div></div><strong id="quoteTotal">0 دج</strong></div>
-      <div class="notice">الأسعار هنا تدخلها أنت يدوياً في هذه النسخة. لا توجد أسعار افتراضية مفروضة. تأكد من السعر قبل تأكيد الطلبية.</div>
-      <div class="toolbar"><button type="button" class="btn ghost" id="resetQuote">تفريغ الحقول</button><button class="btn green" id="confirmOrderBtn">✓ تأكيد الطلبية وحفظها</button></div>
+      <div class="money-grid">
+       <div class="money-cell"><small>المجموع قبل التخفيض</small><b id="quoteSubtotal">0 دج</b></div>
+       <div class="money-cell"><small>الصافي بعد التخفيض</small><b id="quoteTotal">0 دج</b></div>
+       <div class="money-cell"><small>المبلغ المتبقي</small><b id="quoteRemaining">0 دج</b></div>
+      </div>
+      <div class="notice">أدخل سعر الوحدة، ويمكنك إضافة تخفيض أو تسجيل التسبيق. زر الطباعة ينشئ عرض سعر مرتباً للزبون دون حفظ الطلبية؛ زر التأكيد يحفظها في سجل الطلبات.</div>
+      <div class="toolbar"><div class="quote-actions"><button type="button" class="btn secondary" id="printQuoteBtn">🖨 طباعة / PDF عرض السعر</button><button type="button" class="btn ghost" id="resetQuote">تفريغ الحقول</button></div><button class="btn green" id="confirmOrderBtn">✓ تأكيد الطلبية وحفظها</button></div>
       <div id="quoteMessage" class="muted"></div>
      </form>
     </div>
@@ -158,7 +196,8 @@ function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' دج';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
-function calculate(){const q=Math.max(1,Number($('qQty').value||1));const unit=Math.max(0,Number($('qUnit').value||0));$('quoteTotal').textContent=money(q*unit);}
+function quoteNumbers(){const qty=Math.max(1,Number($('qQty').value||1));const unit=Math.max(0,Number($('qUnit').value||0));const subtotal=qty*unit;const discount=Math.min(subtotal,Math.max(0,Number($('qDiscount').value||0)));const total=subtotal-discount;const advance=Math.min(total,Math.max(0,Number($('qAdvance').value||0)));return {qty,unit,subtotal,discount,total,advance,remaining:total-advance};}
+function calculate(){const n=quoteNumbers();$('quoteSubtotal').textContent=money(n.subtotal);$('quoteTotal').textContent=money(n.total);$('quoteRemaining').textContent=money(n.remaining);}
 function fillServices(){
  const active=services.filter(s=>s.active!==false);
  $('qService').innerHTML='<option value="">اختر الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
@@ -200,14 +239,25 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBt
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showApp(false);});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-['qQty','qUnit'].forEach(id=>$(id).addEventListener('input',calculate));
-$('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('qQty').value=1;$('quoteTotal').textContent=money(0);$('quoteMessage').textContent='';});
+['qQty','qUnit','qDiscount','qAdvance'].forEach(id=>$(id).addEventListener('input',calculate));
+$('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('qQty').value=1;$('qDiscount').value=0;$('qAdvance').value=0;calculate();$('quoteMessage').textContent='';});
+function makeQuoteNo(){const d=new Date();return 'PP-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');}
+function printQuote(){
+ const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),service=services.find(s=>String(s.id)===$('qService').value),n=quoteNumbers();
+ if(!name||!phone||!service){$('quoteMessage').textContent='أدخل اسم العميل ورقم الهاتف واختر الخدمة قبل الطباعة.';return;}
+ if(n.subtotal<=0){$('quoteMessage').textContent='أدخل سعراً صحيحاً قبل طباعة عرض السعر.';return;}
+ const now=new Date(),no=makeQuoteNo(),size=$('qSize').value.trim(),details=$('qDetails').value.trim(),validity=$('qValidity').value;
+ $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">الطباعة والإشهار والخدمات المكتبية</div><div class="print-sub">الهاتف: 0699137362</div></div><div class="print-meta"><b>عرض سعر رقم:</b> '+safe(no)+'<br><b>التاريخ:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>الصلاحية:</b> '+safe(validity)+'</div></div><h2 class="print-title">عرض سعر / DEVIS</h2><div class="print-client"><b>العميل:</b> '+safe(name)+'<br><b>الهاتف:</b> '+safe(phone)+'</div><table><thead><tr><th>الخدمة</th><th>المقاس</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody><tr><td>'+safe(service.name)+'</td><td>'+safe(size||'—')+'</td><td>'+n.qty+'</td><td>'+money(n.unit)+'</td><td>'+money(n.subtotal)+'</td></tr></tbody></table><div class="print-total"><div>المجموع: <b>'+money(n.subtotal)+'</b></div><div>التخفيض: <b>'+money(n.discount)+'</b></div><div class="grand">الصافي: '+money(n.total)+'</div><div>التسبيق: <b>'+money(n.advance)+'</b></div><div>المتبقي: <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>ملاحظات:</b> '+safe(details||'لا توجد')+'<br><br>هذا عرض سعر تقديري، ويصبح الطلب مؤكداً بعد موافقة العميل ودفع التسبيق المتفق عليه.</div><div class="print-foot">PANORAMA PRINT — شكراً لثقتكم بنا</div>';
+ document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
+}
+$('printQuoteBtn').addEventListener('click',printQuote);
 $('quoteForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('confirmOrderBtn');btn.disabled=true;$('quoteMessage').textContent='جاري حفظ الطلبية...';
  const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),serviceId=$('qService').value,qty=Math.max(1,Number($('qQty').value||1)),unit=Math.max(0,Number($('qUnit').value||0)),total=qty*unit,size=$('qSize').value.trim(),extra=$('qDetails').value.trim();
  if(!serviceId){$('quoteMessage').textContent='اختر الخدمة أولاً.';btn.disabled=false;return;}
  const service=services.find(s=>String(s.id)===String(serviceId));
- const detailLines=['سعر الوحدة: '+money(unit),'المجموع المتفق عليه: '+money(total),size?'المقاس: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
+ const discount=Math.min(total,Math.max(0,Number($('qDiscount').value||0))),net=total-discount,advance=Math.min(net,Math.max(0,Number($('qAdvance').value||0))),remaining=net-advance;
+ const detailLines=['سعر الوحدة: '+money(unit),'المجموع قبل التخفيض: '+money(total),'التخفيض: '+money(discount),'المجموع الصافي: '+money(net),'التسبيق: '+money(advance),'المتبقي: '+money(remaining),'صلاحية العرض: '+$('qValidity').value,size?'المقاس: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
  const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:service.id,quantity:qty,size:size||null,details:detailLines.join('\n')}]);
  btn.disabled=false;
  if(error){$('quoteMessage').innerHTML='<span class="error">تعذر حفظ الطلبية: '+safe(error.message)+'</span>';return;}

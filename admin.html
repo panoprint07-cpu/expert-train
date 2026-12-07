@@ -37,6 +37,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
 .actions select{width:auto;min-width:145px;margin:0}
 .empty{text-align:center;padding:25px;color:#a9c2d3}
+.viewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.viewTabs button{background:#1c4059;color:#d8efff}.viewTabs button.active{background:#078bd0;color:#fff}.viewTabs button span{display:inline-block;margin-right:5px;background:#ffffff22;padding:2px 7px;border-radius:20px}
 @media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.panel,.order{padding:14px}.actions select{width:100%}}
 </style>
 </head>
@@ -53,6 +54,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 <section id="dashboard" class="hidden">
 <div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
+<div class="viewTabs" role="tablist" aria-label="أقسام الطلبات">
+<button type="button" class="active" data-view="active">الطلبات الجارية <span id="activeCount">0</span></button>
+<button type="button" data-view="ready">الطلبات الجاهزة <span id="readyCount">0</span></button>
+<button type="button" data-view="archive">الأرشيف <span id="archiveCount">0</span></button>
+</div>
 <div class="stats">
 <div class="stat">كل الطلبات<strong id="totalCount">0</strong></div>
 <div class="stat">طلبات جديدة<strong id="newCount">0</strong></div>
@@ -87,6 +93,7 @@ const $=id=>document.getElementById(id);
 const ADMIN_WHATSAPP='213699137362';
 const STATUS={new:'جديد',confirmed:'مؤكد',in_progress:'قيد الإنجاز',ready:'جاهز',delivered:'تم التسليم',cancelled:'ملغي'};
 let allOrders=[];
+let currentView='active';
 let serviceMap=new Map();
 let hasStatusColumn=false;
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -100,20 +107,18 @@ function updateStats(){
  $('todayCount').textContent=allOrders.filter(o=>localDay(o.created_at)===today).length;
 }
 function renderOrders(){
- const term=$('searchInput').value.trim().toLowerCase();
- const filter=$('statusFilter').value;
- const rows=allOrders.filter(o=>{
-  const matchesText=[o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(term));
-  const st=o.status||'new';
-  return matchesText&&(filter==='all'||st===filter);
- });
- if(!rows.length){$('ordersList').innerHTML='<div class="panel empty">لا توجد طلبات تطابق البحث أو التصفية.</div>';return;}
+ const term=$('searchInput').value.trim().toLowerCase(), filter=$('statusFilter').value;
+ const active=['new','confirmed','in_progress'], archived=['delivered','cancelled'];
+ const inView=o=>{const st=o.status||'new';return currentView==='ready'?st==='ready':currentView==='archive'?archived.includes(st):active.includes(st);};
+ $('activeCount').textContent=allOrders.filter(o=>active.includes(o.status||'new')).length;
+ $('readyCount').textContent=allOrders.filter(o=>(o.status||'new')==='ready').length;
+ $('archiveCount').textContent=allOrders.filter(o=>archived.includes(o.status||'new')).length;
+ document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===currentView));
+ const rows=allOrders.filter(o=>inView(o)&&[o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(term))&&(filter==='all'||(o.status||'new')===filter));
+ if(!rows.length){const msg=currentView==='ready'?'لا توجد طلبات جاهزة حالياً.':currentView==='archive'?'الأرشيف فارغ حالياً.':'لا توجد طلبات جارية تطابق البحث أو التصفية.';$('ordersList').innerHTML='<div class="panel empty">'+msg+'</div>';return;}
  $('ordersList').innerHTML=rows.map(o=>{
-  const service=serviceMap.get(String(o.service_id))||'غير معروف';
-  const date=o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—';
-  const st=o.status||'new';
-  const phone=String(o.phone||'').replace(/\D/g,'');
-  const waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
+  const service=serviceMap.get(String(o.service_id))||'غير معروف', date=o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—', st=o.status||'new';
+  const phone=String(o.phone||'').replace(/\D/g,''), waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
   const msg='السلام عليكم '+(o.customer_name||'')+' 🌟\n\nطلبك راهو وصل وتأكد عندنا في PANORAMA PRINT 🖨️💙\n\nإذا عندك أي استفسار أو تحتاج أي معلومة، تفضل راسلنا، رانا في خدمتك بكل سرور.\n\nشكراً على ثقتك بنا ❤️';
   const waUrl='https://wa.me/'+(waPhone||ADMIN_WHATSAPP)+'?text='+encodeURIComponent(msg);
   const options=Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+STATUS[k]+'</option>').join('');
@@ -168,6 +173,7 @@ async function saveStatus(card){
  btn.disabled=false;
  if(error){$('message').textContent='لم يتم حفظ الحالة: '+error.message+' (قد تحتاج صلاحية UPDATE في سياسات قاعدة البيانات)';return;}
  $('message').textContent='تم تحديث حالة الطلب.';
+ currentView=status==='ready'?'ready':(status==='delivered'||status==='cancelled'?'archive':'active');
  await loadOrders();
 }
 async function deleteOrder(card){
@@ -186,6 +192,7 @@ $('loginForm').addEventListener('submit',async e=>{
  if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}
  showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);
 });
+document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>{currentView=x.dataset.view;renderOrders();}));
 $('refreshBtn').addEventListener('click',loadOrders);
 $('refreshVisitorsBtn').addEventListener('click',loadVisitorStats);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});

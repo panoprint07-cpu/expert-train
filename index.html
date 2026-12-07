@@ -1025,8 +1025,13 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
       throw new Error('تعذر قراءة الخدمات: ' + servicesError.message);
     }
 
+    const serviceAliases = {
+      'طباعة DTF': ['DTF طباعة', 'DTF'],
+      'DTF طباعة': ['طباعة DTF', 'DTF']
+    };
+    const requestedNames = [serviceName, ...(serviceAliases[serviceName] || [])].map(normalizeServiceName);
     const service = (services || []).find(item =>
-      normalizeServiceName(item.name) === normalizeServiceName(serviceName)
+      requestedNames.includes(normalizeServiceName(item.name))
     );
 
     if (!service) {
@@ -1039,9 +1044,10 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
         customer_name: name,
         phone: phone,
         service_id: service.id,
-        quantity: quantity ? Number(quantity) : null,
+        quantity: quantity ? Number(quantity) : 1,
         size: size || null,
-        details: details || null
+        details: details || null,
+        status: 'new'
       }]);
 
     if (orderError) {

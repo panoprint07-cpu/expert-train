@@ -99,6 +99,23 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 .home-logo{min-height:68vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 12px}
 .home-logo-main{font-size:clamp(42px,10vw,88px);font-weight:900;letter-spacing:.045em;line-height:1;color:#1769c2}
 .home-logo-sub{font-size:clamp(25px,5vw,44px);font-weight:800;letter-spacing:.42em;padding-left:.42em;color:#263b55;margin-top:12px}
+
+/* Vertical navigation and polished professional layout */
+@media(max-width:850px){
+ .layout{display:grid;grid-template-columns:1fr;gap:16px;padding:16px}
+ .side{position:relative;top:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:visible;padding:12px;border:1px solid #e1ebf3;border-radius:18px;background:linear-gradient(180deg,#fff,#fafdff);box-shadow:0 10px 28px rgba(8,48,76,.07)}
+ .navbtn{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;width:100%;min-width:0;margin:0;padding:11px 13px;border:1px solid transparent;border-radius:13px;font-size:14px}
+ .navbtn .ico{flex:0 0 34px;width:34px;height:34px;border-radius:10px}
+ .navbtn.active{border-color:#d8edfb;box-shadow:inset -3px 0 #087fc1,0 3px 10px rgba(8,89,138,.04)}
+ .side-note{display:block;margin:8px 2px 0;padding:12px 14px;border-radius:12px;background:#f1f8fd;color:#54758b}
+}
+@media(max-width:560px){
+ .layout{padding:12px;gap:13px}
+ .side{padding:10px;gap:5px}
+ .navbtn{padding:10px 11px;font-size:13px}
+ .navbtn .ico{width:32px;height:32px;flex-basis:32px}
+}
+
 </style>
 </head>
 <body>
@@ -355,7 +372,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=7');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=8');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

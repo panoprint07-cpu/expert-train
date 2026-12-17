@@ -245,7 +245,7 @@ function calculate(){const n=quoteNumbers();document.querySelectorAll('#quoteIte
 function fillServices(){
  const active=services.filter(s=>s.active!==false);
  $('priceService').innerHTML='<option value="">Choisir un service</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
- $('quoteItems').innerHTML='';addQuoteItem();
+ if(!$('quoteItems').children.length)addQuoteItem();else{const opts='<option value="">اختار الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');$('quoteItems').querySelectorAll('.qi-service').forEach(el=>{const selected=el.value;el.innerHTML=opts;el.value=selected;});}
  $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','Prestation PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">Aucun service actif pour le moment.</div>';
  $('statServices').textContent=active.length;
  renderPrices();
@@ -388,7 +388,7 @@ $('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=se
 $('expenseDate').value=new Date().toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
-$('qService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('qService').value);if(p)$('qUnit').value=Number(p.unit_price);calculate();});
+
 $('orderSearch').addEventListener('input',renderOrders);
 $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});

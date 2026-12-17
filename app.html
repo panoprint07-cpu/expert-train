@@ -66,6 +66,49 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 @media(max-width:560px){.topbar{height:64px}.layout{padding:12px}.pagehead h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:98px;padding:14px}.stat strong{font-size:24px}.panel{padding:15px}.quick-grid{grid-template-columns:1fr 1fr}.quick{padding:14px}.service-grid{grid-template-columns:1fr 1fr}}
 
 
+
+/* Distinct editorial quotation design */
+@media print{
+ .devis-sheet{direction:ltr;color:#243747;font-family:Arial,Tahoma,sans-serif;padding:4mm 2mm;min-height:265mm;position:relative}
+ .devis-top{display:flex;justify-content:space-between;align-items:center;border-bottom:0;padding:0 0 13mm}
+ .devis-brand{font-size:24px;font-weight:900;letter-spacing:1px;color:#173b50;direction:ltr}
+ .devis-brand b{color:#d47a36}
+ .devis-brand small{display:block;font-size:8px;letter-spacing:2px;color:#71818b;margin-top:5px}
+ .devis-label{background:#173b50;color:#fff;padding:10px 19px;text-align:center;min-width:112px;font-size:9px;letter-spacing:2px}
+ .devis-label strong{display:block;font-size:23px;letter-spacing:3px;margin:2px 0}
+ .devis-label small{display:block;font-size:9px;letter-spacing:.5px}
+ .devis-intro{display:flex;justify-content:space-between;align-items:flex-end;padding:8mm 0 9mm;border-bottom:1px solid #dbe2e4}
+ .devis-kicker{font-size:9px;font-weight:800;letter-spacing:2px;color:#d47a36}
+ .devis-intro h1{font-size:27px;line-height:1.18;color:#173b50;margin:8px 0}
+ .devis-intro h1 em{font-style:normal;color:#d47a36}
+ .devis-intro p{font-size:10px;color:#71818b;margin:0}
+ .devis-date{text-align:right;min-width:125px}
+ .devis-date b,.devis-date span{display:block;font-size:8px;letter-spacing:1.5px;color:#71818b}
+ .devis-date strong{display:block;font-size:15px;color:#173b50;margin:7px 0}
+ .devis-date span{background:#f8eee5;color:#a85b27;padding:7px 9px;letter-spacing:.5px}
+ .devis-client{margin:9mm 0 8mm;padding:5mm 6mm;border-left:4px solid #d47a36;background:#f6f7f5}
+ .devis-client span,.devis-client small{display:block;font-size:8px;letter-spacing:1.5px;color:#71818b}
+ .devis-client strong{display:block;font-size:15px;color:#173b50;margin:5px 0}
+ .devis-table-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:3mm;color:#173b50;font-size:9px;letter-spacing:1px}
+ .devis-table-title span{color:#d47a36;font-size:8px}
+ #printArea .devis-table{width:100%;border-collapse:collapse;min-width:0;margin:0}
+ #printArea .devis-table th{background:#173b50!important;color:#fff!important;border:0;padding:10px 8px;font-size:8px;letter-spacing:.5px}
+ #printArea .devis-table td{border-bottom:1px solid #e2e7e8;border-top:0;border-left:0;border-right:0;padding:11px 8px;font-size:10px;color:#344b59}
+ .devis-bottom{display:flex;justify-content:space-between;gap:12mm;margin-top:9mm;align-items:flex-start}
+ .devis-terms{flex:1;font-size:9px;color:#657781;line-height:1.7}
+ .devis-terms>b{font-size:9px;color:#173b50;letter-spacing:1px}
+ .devis-terms p{margin:4px 0}
+ .devis-note{margin-top:5mm;padding-top:3mm;border-top:1px solid #e2e7e8;white-space:pre-wrap}
+ .devis-summary{width:62mm;background:#f6f1eb;padding:5mm;color:#173b50}
+ .devis-summary span{display:block;font-size:8px;letter-spacing:1px;color:#8b6b54}
+ .devis-summary strong{display:block;font-size:20px;color:#d47a36;margin:7px 0}
+ .devis-summary small{display:block;font-size:9px;line-height:1.8;color:#536674}
+ .devis-sign{display:flex;justify-content:space-between;margin-top:13mm;padding-top:5mm;border-top:1px solid #dbe2e4;color:#173b50;font-size:9px}
+ .devis-sign small{display:block;color:#84929a;font-size:8px;margin-top:5px}
+ .devis-footer{position:absolute;bottom:0;left:2mm;right:2mm;border-top:2px solid #173b50;padding-top:4mm;text-align:center;color:#71818b;font-size:8px;letter-spacing:.5px}
+ .devis-footer span{color:#d47a36;padding:0 5px}
+}
+
 /* Quotation, payment and print tools */
 @media print{
  @page{size:A4;margin:14mm}
@@ -362,7 +405,12 @@ function printSavedOrder(docType){
  const details=String(order.details||'').split('\n').filter(line=>!/^SERVICES_JSON:|^MATERIAL_COST_DA:|^Total avant remise:|^Remise :|^Total Net :|^Avance :|^Reste à payer :|^صلاحية العرض:/i.test(line)).filter(line=>!/^.+\| الكمية:/.test(line)).join('\n').trim();
  const isInvoice=docType==='facture',title=isInvoice?'FACTURE':'DEVIS';
  const paymentBlock=isInvoice?'<div>Montant payé : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>':'<div>Avance : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>';
- $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone : 0699137362</div></div><div class="print-meta"><b>'+title+' n° :</b> '+safe(docNo)+'<br><b>Date :</b> '+safe(created.toLocaleDateString('fr-DZ'))+'</div></div><h2 class="print-title">'+title+'</h2><div class="print-client"><b>Client :</b> '+safe(order.customer_name||'—')+'<br><b>Téléphone :</b> '+safe(order.phone||'—')+'</div><table><thead><tr><th>Prestation</th><th>Format / Détails</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="print-total"><div>Total : <b>'+money(total)+'</b></div>'+paymentBlock+'</div><div class="print-notes"><b>Remarques :</b> '+safe(details||'Aucune')+(isInvoice?'<br><br>Arrêtée la présente facture au montant indiqué ci-dessus.':'<br><br>Ce devis est établi selon les prestations et quantités indiquées ci-dessus.')+'</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
+ if(isInvoice){
+ $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone : 0699137362</div></div><div class="print-meta"><b>FACTURE n° :</b> '+safe(docNo)+'<br><b>Date :</b> '+safe(created.toLocaleDateString('fr-DZ'))+'</div></div><h2 class="print-title">FACTURE</h2><div class="print-client"><b>Client :</b> '+safe(order.customer_name||'—')+'<br><b>Téléphone :</b> '+safe(order.phone||'—')+'</div><table><thead><tr><th>Prestation</th><th>Format / Détails</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="print-total"><div>Total : <b>'+money(total)+'</b></div>'+paymentBlock+'</div><div class="print-notes"><b>Remarques :</b> '+safe(details||'Aucune')+'<br><br>Arrêtée la présente facture au montant indiqué ci-dessus.</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
+ }else{
+ const validityLine=String(order.details||'').match(/صلاحية العرض:\s*([^\\n]+)/i),validity=validityLine?validityLine[1].trim():'7 jours';
+ $('printArea').innerHTML='<div class="devis-sheet"><div class="devis-top"><div class="devis-brand">PANORAMA <b>PRINT</b><small>IMPRESSION • PUBLICITÉ • CRÉATION</small></div><div class="devis-label">OFFRE<br><strong>DEVIS</strong><small>N° '+safe(docNo)+'</small></div></div><div class="devis-intro"><div><span class="devis-kicker">PROPOSITION COMMERCIALE</span><h1>Votre projet,<br><em>notre savoir-faire.</em></h1><p>Une offre claire, préparée spécialement pour vous.</p></div><div class="devis-date"><b>ÉMIS LE</b><strong>'+safe(created.toLocaleDateString('fr-DZ'))+'</strong><span>VALABLE '+safe(validity.toUpperCase())+'</span></div></div><div class="devis-client"><span>DESTINATAIRE</span><strong>'+safe(order.customer_name||'—')+'</strong><small>'+safe(order.phone||'—')+'</small></div><div class="devis-table-title"><b>DÉTAIL DE VOTRE OFFRE</b><span>PRIX EN DA</span></div><table class="devis-table"><thead><tr><th>PRESTATION</th><th>FORMAT / DÉTAILS</th><th>QTÉ</th><th>PRIX UNIT.</th><th>TOTAL</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="devis-bottom"><div class="devis-terms"><b>CONDITIONS DE L’OFFRE</b><p>• Offre valable '+safe(validity)+'.</p><p>• Toute modification des quantités ou prestations peut entraîner une révision du prix.</p><p>• La commande sera lancée après validation du devis.</p><div class="devis-note">'+safe(details||'Merci de nous avoir consultés pour votre projet.')+'</div></div><div class="devis-summary"><span>MONTANT PROPOSÉ</span><strong>'+money(total)+'</strong><small>Avance indicative : '+money(paid)+'</small><small>Solde estimé : '+money(remaining)+'</small></div></div><div class="devis-sign"><div><b>PANORAMA PRINT</b><small>Merci pour votre confiance.</small></div><div>ACCORD DU CLIENT<br><small>Nom, date et signature</small></div></div><div class="devis-footer">PANORAMA PRINT <span>•</span> 0699137362 <span>•</span> Votre partenaire impression & publicité</div></div>';
+ }
  closePrintChoice();document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
 }
 $('printOrderDevis').addEventListener('click',()=>printSavedOrder('devis'));
@@ -427,7 +475,7 @@ function printQuote(){
  if(n.items.some(x=>!Number.isFinite(x.qty)||x.qty<=0)){$('quoteMessage').textContent='الكمية لازم تكون أكبر من 0.';return;}if(n.subtotal<=0){$('quoteMessage').textContent='أدخل أسعار الخدمات قبل طباعة عرض السعر.';return;}
  const now=new Date(),no=makeQuoteNo(),details=$('qDetails').value.trim(),validity=$('qValidity').value;
  const itemRows=n.items.map(x=>'<tr><td>'+safe(x.serviceName)+'</td><td>'+safe(x.size||'—')+'</td><td>'+x.qty+'</td><td>'+money(x.unit)+'</td><td>'+money(x.subtotal)+'</td></tr>').join('');
- $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone: 0699137362</div></div><div class="print-meta"><b>Devis n° :</b> '+safe(no)+'<br><b>Date:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>Validité :</b> '+safe(validity)+'</div></div><h2 class="print-title">DEVIS</h2><div class="print-client"><b>Client:</b> '+safe(name)+'<br><b>Téléphone:</b> '+safe(phone)+'</div><table><thead><tr><th>Service</th><th>Format</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="print-total"><div>Total: <b>'+money(n.subtotal)+'</b></div><div>Remise : <b>'+money(n.discount)+'</b></div><div class="grand">Net : '+money(n.total)+'</div><div>Avance : <b>'+money(n.advance)+'</b></div><div>Reste à payer : <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>Remarques:</b> '+safe(details||'Aucune')+'<br><br>Ce devis est estimatif. La commande sera confirmée après l’accord du client et le versement de l’avance convenue.</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
+ $('printArea').innerHTML='<div class="devis-sheet"><div class="devis-top"><div class="devis-brand">PANORAMA <b>PRINT</b><small>IMPRESSION • PUBLICITÉ • CRÉATION</small></div><div class="devis-label">OFFRE<br><strong>DEVIS</strong><small>N° '+safe(no)+'</small></div></div><div class="devis-intro"><div><span class="devis-kicker">PROPOSITION COMMERCIALE</span><h1>Votre projet,<br><em>notre savoir-faire.</em></h1><p>Une offre claire, préparée spécialement pour vous.</p></div><div class="devis-date"><b>ÉMIS LE</b><strong>'+safe(now.toLocaleDateString('fr-DZ'))+'</strong><span>VALABLE '+safe(validity.toUpperCase())+'</span></div></div><div class="devis-client"><span>DESTINATAIRE</span><strong>'+safe(name)+'</strong><small>'+safe(phone)+'</small></div><div class="devis-table-title"><b>DÉTAIL DE VOTRE OFFRE</b><span>PRIX EN DA</span></div><table class="devis-table"><thead><tr><th>PRESTATION</th><th>FORMAT / DÉTAILS</th><th>QTÉ</th><th>PRIX UNIT.</th><th>TOTAL</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="devis-bottom"><div class="devis-terms"><b>CONDITIONS DE L’OFFRE</b><p>• Offre valable '+safe(validity)+'.</p><p>• Toute modification des quantités ou prestations peut entraîner une révision du prix.</p><p>• La commande sera lancée après validation du devis.</p><div class="devis-note">'+safe(details||'Merci de nous avoir consultés pour votre projet.')+'</div></div><div class="devis-summary"><span>MONTANT PROPOSÉ</span><strong>'+money(n.total)+'</strong><small>Remise : '+money(n.discount)+'</small><small>Avance indicative : '+money(n.advance)+'</small><small>Solde estimé : '+money(n.remaining)+'</small></div></div><div class="devis-sign"><div><b>PANORAMA PRINT</b><small>Merci pour votre confiance.</small></div><div>ACCORD DU CLIENT<br><small>Nom, date et signature</small></div></div><div class="devis-footer">PANORAMA PRINT <span>•</span> 0699137362 <span>•</span> Votre partenaire impression & publicité</div></div>';
  document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
 }
 $('printQuoteBtn').addEventListener('click',printQuote);
@@ -474,7 +522,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=22');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=23');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

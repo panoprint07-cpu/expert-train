@@ -88,6 +88,13 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
  .print-foot{border-top:1px solid #dce8f0;padding-top:12px;margin-top:35px;text-align:center;color:#6b8090;font-size:11px}
 }
 #printArea{display:none}
+.print-choice-backdrop{position:fixed;inset:0;background:#061f35a8;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+.print-choice-backdrop.open{display:flex}
+.print-choice{width:min(390px,100%);background:#fff;border-radius:20px;padding:23px;box-shadow:0 24px 70px #001c3350;text-align:center}
+.print-choice h3{margin:0 0 8px;color:#153b56;font-size:19px}
+.print-choice p{margin:0 0 18px;color:#71879a;font-size:13px}
+.print-choice-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.print-choice-actions button{padding:14px 10px;border-radius:12px;font-weight:800}
 .quote-actions{display:flex;gap:10px;flex-wrap:wrap}
 .money-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .money-cell{background:#f6faff;border:1px solid #e1edf5;border-radius:13px;padding:13px}
@@ -113,6 +120,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
  </div>
 </section>
 <div id="printArea"></div>
+<div id="printChoice" class="print-choice-backdrop" role="dialog" aria-modal="true" aria-labelledby="printChoiceTitle"><div class="print-choice"><h3 id="printChoiceTitle">Choisir le document</h3><p>Quel document souhaitez-vous imprimer pour cette commande ?</p><div class="print-choice-actions"><button type="button" class="btn secondary" id="printOrderDevis">📄 Devis</button><button type="button" class="btn" id="printOrderFacture">🧾 Facture</button></div><button type="button" class="btn ghost" id="closePrintChoice" style="width:100%;margin-top:10px">Annuler</button></div></div>
 <div id="appView" class="app hidden">
  <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ Installer l’application</button><button id="logoutBtn">Déconnexion</button></div></header>
  <div class="layout">
@@ -320,9 +328,10 @@ function renderOrders(){
  const filtered=orders.filter(o=>(o.status||'new')!=='delivered'&&[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
  
  if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">Aucune commande en cours.</div>';renderDelivered();return;}
- $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Statut</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Action</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=o.status||'new',statusLabels={new:'Nouvelle',confirmed:'Confirmée',in_progress:'En cours',ready:'Prête',delivered:'Livrée',cancelled:'Annulée'},paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+getOrderItems(o).map(x=>safe(x.serviceName)+' × '+safe(x.qty)+' ('+money(x.subtotal)+')').join('<br>')+'</span></td><td>'+safe(getOrderItems(o).reduce((sum,x)=>sum+Number(x.qty||0),0))+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'" data-phone="'+safe(o.phone||'')+'" data-customer="'+safe(o.customer_name||'')+'" data-previous="'+status+'"><option value="new" '+(status==='new'?'selected':'')+'>Nouvelle</option><option value="confirmed" '+(status==='confirmed'?'selected':'')+'>Confirmée</option><option value="in_progress" '+(status==='in_progress'?'selected':'')+'>En cours</option><option value="ready" '+(status==='ready'?'selected':'')+'>Prête</option><option value="delivered" '+(status==='delivered'?'selected':'')+'>Livrée</option><option value="cancelled" '+(status==='cancelled'?'selected':'')+'>Annulée</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ Paiement</button></td><td>'+safe(String(o.details||'—').replace(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i,'').trim()||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn danger deleteOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:7px 10px">Supprimer</button></td></tr>';}).join('')+'</tbody></table></div>';
+ $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Statut</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Action</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=o.status||'new',statusLabels={new:'Nouvelle',confirmed:'Confirmée',in_progress:'En cours',ready:'Prête',delivered:'Livrée',cancelled:'Annulée'},paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+getOrderItems(o).map(x=>safe(x.serviceName)+' × '+safe(x.qty)+' ('+money(x.subtotal)+')').join('<br>')+'</span></td><td>'+safe(getOrderItems(o).reduce((sum,x)=>sum+Number(x.qty||0),0))+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'" data-phone="'+safe(o.phone||'')+'" data-customer="'+safe(o.customer_name||'')+'" data-previous="'+status+'"><option value="new" '+(status==='new'?'selected':'')+'>Nouvelle</option><option value="confirmed" '+(status==='confirmed'?'selected':'')+'>Confirmée</option><option value="in_progress" '+(status==='in_progress'?'selected':'')+'>En cours</option><option value="ready" '+(status==='ready'?'selected':'')+'>Prête</option><option value="delivered" '+(status==='delivered'?'selected':'')+'>Livrée</option><option value="cancelled" '+(status==='cancelled'?'selected':'')+'>Annulée</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ Paiement</button></td><td>'+safe(String(o.details||'—').replace(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i,'').trim()||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn secondary printOrderBtn" data-order="'+safe(o.id)+'" style="padding:7px 10px;margin-bottom:6px">🖨 طباعة</button><br><button class="btn danger deleteOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:7px 10px">Supprimer</button></td></tr>';}).join('')+'</tbody></table></div>';
  document.querySelectorAll('.statusSelect').forEach(el=>el.addEventListener('change',async()=>{const previous=el.dataset.previous||'new',next=el.value,orderId=String(el.dataset.order||''),customer=el.dataset.customer||'',customerPhone=el.dataset.phone||'';if(!orderId){alert('تعذر تحديد رقم الطلبية.');el.value=previous;return;}if(next==='ready'&&previous!=='ready'){if(!customerPhone){alert('لا يوجد رقم هاتف لهذا الزبون.');el.value=previous;return;}let phone=String(customerPhone).replace(/[^0-9]/g,'');if(phone.startsWith('00213'))phone=phone.slice(2);else if(phone.startsWith('0'))phone='213'+phone.slice(1);if(phone.length<10){alert('رقم هاتف الزبون غير صالح: '+customerPhone);el.value=previous;return;}const message='سلام '+customer+'، طلبك لدى PANORAMA PRINT راهو واجد. مرحبا بك لاستلامه. شكراً على ثقتك بنا.';const waUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);const waWindow=window.open(waUrl,'_blank');if(!waWindow){alert('المتصفح منع فتح WhatsApp. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');}}el.disabled=true;const {error}=await db.from('orders').update({status:next}).eq('id',orderId);el.disabled=false;if(error){alert('تعذر تحديث حالة الطلبية: '+error.message);return;}await loadData();}));
  document.querySelectorAll('.payOrderBtn').forEach(el=>el.addEventListener('click',async()=>{const amount=prompt('Saisissez le montant du paiement pour '+el.dataset.name+' (DA) :');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const {error}=await db.from('order_payments').insert({order_id:el.dataset.order,amount:Number(amount),note:'Paiement enregistré depuis le tableau de gestion'});if(error){alert('Impossible d’enregistrer le paiement : '+error.message);return;}await loadData();}));
+ document.querySelectorAll('.printOrderBtn').forEach(el=>el.addEventListener('click',()=>{selectedPrintOrderId=String(el.dataset.order||'');$('printChoice').classList.add('open');}));
  document.querySelectorAll('.deleteOrderBtn').forEach(el=>el.addEventListener('click',async()=>{
   const orderId=el.dataset.order,customer=el.dataset.name;
   if(!confirm('Supprimer définitivement la commande de '+customer+' ? Cette action est irréversible.'))return;
@@ -337,6 +346,30 @@ function renderOrders(){
   await loadData();
  }));
 }
+let selectedPrintOrderId=null;
+function closePrintChoice(){$('printChoice').classList.remove('open');}
+function printSavedOrder(docType){
+ const order=orders.find(o=>String(o.id)===String(selectedPrintOrderId));
+ if(!order){alert('تعذر العثور على الطلبية. حدّث القائمة وحاول مجدداً.');closePrintChoice();return;}
+ const items=getOrderItems(order),total=getOrderTotal(order);
+ const paidFromPayments=payments.filter(p=>String(p.order_id)===String(order.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const advanceMatch=String(order.details||'').match(/Avance\s*:\s*([\d\s.,]+)/i);
+ const initialAdvance=advanceMatch?Number(advanceMatch[1].replace(/\s/g,'').replace(',','.'))||0:0;
+ const paid=paidFromPayments+initialAdvance,remaining=Math.max(0,total-paid);
+ const created=order.created_at?new Date(order.created_at):new Date();
+ const docNo='PP-'+(docType==='devis'?'DEV':'FAC')+'-'+String(order.id).slice(-8).toUpperCase();
+ const itemRows=items.map(x=>'<tr><td>'+safe(x.serviceName||'Service')+'</td><td>'+safe(x.size||'—')+'</td><td>'+safe(x.qty)+'</td><td>'+money(x.unit||0)+'</td><td>'+money(x.subtotal||0)+'</td></tr>').join('');
+ const details=String(order.details||'').split('\n').filter(line=>!/^SERVICES_JSON:|^MATERIAL_COST_DA:|^Total avant remise:|^Remise :|^Total Net :|^Avance :|^Reste à payer :|^صلاحية العرض:/i.test(line)).filter(line=>!/^.+\| الكمية:/.test(line)).join('\n').trim();
+ const isInvoice=docType==='facture',title=isInvoice?'FACTURE':'DEVIS';
+ const paymentBlock=isInvoice?'<div>Montant payé : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>':'<div>Avance : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>';
+ $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone : 0699137362</div></div><div class="print-meta"><b>'+title+' n° :</b> '+safe(docNo)+'<br><b>Date :</b> '+safe(created.toLocaleDateString('fr-DZ'))+'</div></div><h2 class="print-title">'+title+'</h2><div class="print-client"><b>Client :</b> '+safe(order.customer_name||'—')+'<br><b>Téléphone :</b> '+safe(order.phone||'—')+'</div><table><thead><tr><th>Prestation</th><th>Format / Détails</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="print-total"><div>Total : <b>'+money(total)+'</b></div>'+paymentBlock+'</div><div class="print-notes"><b>Remarques :</b> '+safe(details||'Aucune')+(isInvoice?'<br><br>Arrêtée la présente facture au montant indiqué ci-dessus.':'<br><br>Ce devis est établi selon les prestations et quantités indiquées ci-dessus.')+'</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
+ closePrintChoice();document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
+}
+$('printOrderDevis').addEventListener('click',()=>printSavedOrder('devis'));
+$('printOrderFacture').addEventListener('click',()=>printSavedOrder('facture'));
+$('closePrintChoice').addEventListener('click',closePrintChoice);
+$('printChoice').addEventListener('click',e=>{if(e.target===$('printChoice'))closePrintChoice();});
+
 function renderDelivered(){
  const rows=orders.filter(o=>(o.status||'new')==='delivered');
  $('deliveredOrdersValue').textContent=money(rows.reduce((sum,o)=>sum+getOrderTotal(o),0));
@@ -440,7 +473,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=20');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=21');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

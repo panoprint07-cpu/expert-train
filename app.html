@@ -145,10 +145,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
       <div class="form-grid">
        <div class="field"><label for="qName">Nom du client *</label><input id="qName" required placeholder="اسم الزبون"></div>
        <div class="field"><label for="qPhone">Téléphone *</label><input id="qPhone" required inputmode="tel" placeholder="05 / 06 / 07"></div>
-       <div class="field"><label for="qService">Service *</label><select id="qService" required><option value="">Choisir un service</option></select></div>
-       <div class="field"><label for="qQty">Quantité</label><input id="qQty" type="number" min="1" step="1" value="1" required></div>
-       <div class="field"><label for="qUnit">Prix unitaire (DA)</label><input id="qUnit" type="number" min="0" step="0.01" value="0" required></div>
-       <div class="field"><label for="qSize">Format / Dimensions</label><input id="qSize" placeholder="مثال: A4 أو 10×15 سم"></div>
+       <div class="field full"><label>الخدمات المطلوبة (لكل خدمة كمية وسعر خاص)</label><div id="quoteItems"></div><button type="button" class="btn secondary" id="addQuoteItem" style="margin-top:8px">＋ إضافة خدمة أخرى</button></div>
        <div class="field"><label for="qDiscount">Remise (DA)</label><input id="qDiscount" type="number" min="0" step="0.01" value="0"></div>
        <div class="field"><label for="qAdvance">Avance versée (DA)</label><input id="qAdvance" type="number" min="0" step="0.01" value="0"></div>
        <div class="field"><label for="qValidity">Validité du devis</label><select id="qValidity"><option value="7 jours">7 jours</option><option value="3 jours">3 jours</option><option value="15 jours">15 jours</option><option value="30 jours">30 jours</option></select></div>
@@ -236,12 +233,19 @@ function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' DA';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
-function quoteNumbers(){const qty=Math.max(1,Number($('qQty').value||1));const unit=Math.max(0,Number($('qUnit').value||0));const subtotal=qty*unit;const discount=Math.min(subtotal,Math.max(0,Number($('qDiscount').value||0)));const total=subtotal-discount;const advance=Math.min(total,Math.max(0,Number($('qAdvance').value||0)));return {qty,unit,subtotal,discount,total,advance,remaining:total-advance};}
-function calculate(){const n=quoteNumbers();$('quoteSubtotal').textContent=money(n.subtotal);$('quoteTotal').textContent=money(n.total);$('quoteRemaining').textContent=money(n.remaining);}
+function addQuoteItem(){
+ const active=services.filter(s=>s.active!==false),options='<option value="">اختار الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ const row=document.createElement('div');row.className='quote-item form-grid';row.style.cssText='border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;gap:0 10px';
+ row.innerHTML='<div class="field full"><label>الخدمة</label><select class="qi-service" required>'+options+'</select></div><div class="field"><label>الكمية</label><input class="qi-qty" type="number" min="1" step="1" value="1" required></div><div class="field"><label>السعر للوحدة (DA)</label><input class="qi-unit" type="number" min="0" step="0.01" value="0" required></div><div class="field"><label>المقاس / التفاصيل</label><input class="qi-size" placeholder="اختياري"></div><div class="field"><label>مجموع الخدمة</label><strong class="qi-total" style="padding:12px 0;color:var(--blue)">0 DA</strong></div><div class="field full"><button type="button" class="btn danger qi-remove">حذف هذه الخدمة</button></div>';
+ $('quoteItems').appendChild(row);calculate();
+}
+function getQuoteItems(){return [...document.querySelectorAll('#quoteItems .quote-item')].map(row=>{const service=services.find(s=>String(s.id)===row.querySelector('.qi-service').value),qty=Math.max(1,Number(row.querySelector('.qi-qty').value||1)),unit=Math.max(0,Number(row.querySelector('.qi-unit').value||0));return {serviceId:service?.id||null,serviceName:service?.name||'',qty,unit,size:row.querySelector('.qi-size').value.trim(),subtotal:qty*unit};});}
+function quoteNumbers(){const items=getQuoteItems(),qty=items.reduce((s,x)=>s+x.qty,0),subtotal=items.reduce((s,x)=>s+x.subtotal,0),discount=Math.min(subtotal,Math.max(0,Number($('qDiscount').value||0))),total=subtotal-discount,advance=Math.min(total,Math.max(0,Number($('qAdvance').value||0)));return {items,qty,subtotal,discount,total,advance,remaining:total-advance};}
+function calculate(){const n=quoteNumbers();document.querySelectorAll('#quoteItems .quote-item').forEach((row,i)=>{if(n.items[i])row.querySelector('.qi-total').textContent=money(n.items[i].subtotal);});$('quoteSubtotal').textContent=money(n.subtotal);$('quoteTotal').textContent=money(n.total);$('quoteRemaining').textContent=money(n.remaining);}
 function fillServices(){
  const active=services.filter(s=>s.active!==false);
  $('priceService').innerHTML='<option value="">Choisir un service</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
- $('qService').innerHTML='<option value="">Choisir un service</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ $('quoteItems').innerHTML='';addQuoteItem();
  $('serviceGrid').innerHTML=active.map(s=>{const info=serviceInfo[s.name]||['✦','Prestation PANORAMA PRINT'];return '<article class="service-card"><div class="symbol">'+info[0]+'</div><h3>'+safe(s.name)+'</h3><p>'+info[1]+'</p></article>';}).join('')||'<div class="empty">Aucun service actif pour le moment.</div>';
  $('statServices').textContent=active.length;
  renderPrices();
@@ -254,18 +258,23 @@ function updateStats(){
  const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/Total Net\s*:\s*([\d\s.,]+)/)||String(o.details||'').match(/Total الصافي:\s*([\d\s.,]+)/)||String(o.details||'').match(/Total المتفق عليه:\s*([\d\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
  $('statValue').textContent=money(value);
 }
+function getOrderItems(o){
+ const details=String(o.details||''),match=details.match(/SERVICES_JSON:([^\s]+)/);
+ if(match){try{return JSON.parse(decodeURIComponent(match[1]));}catch(err){}}
+ const service=services.find(s=>String(s.id)===String(o.service_id)),priceMatch=details.match(/Prix unitaire:\s*([\d\s.,]+)/i),unit=priceMatch?Number(priceMatch[1].replace(/\s/g,'').replace(',','.')):0;
+ return [{serviceId:o.service_id,serviceName:service?.name||'Service',qty:Number(o.quantity||1),unit,size:'',subtotal:unit*Number(o.quantity||1)}];
+}
 function getOrderTotal(o){
- const details=String(o.details||'');
- const m=details.match(/Total\s*Net\s*:?\s*([\d\s.,]+)/i)||details.match(/Total\s*الصافي\s*:?\s*([\d\s.,]+)/i)||details.match(/Total\s*المتفق عليه\s*:?\s*([\d\s.,]+)/i);
+ const details=String(o.details||''),m=details.match(/Total\s*Net\s*:?\s*([\d\s.,]+)/i)||details.match(/Total\s*الصافي\s*:?\s*([\d\s.,]+)/i)||details.match(/Total\s*المتفق عليه\s*:?\s*([\d\s.,]+)/i);
  if(m){const n=Number(m[1].replace(/\s/g,'').replace(',','.'));if(Number.isFinite(n))return n;}
- return 0;
+ return getOrderItems(o).reduce((sum,x)=>sum+Number(x.subtotal||0),0);
 }
 function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();
  const filtered=orders.filter(o=>(o.status||'new')!=='delivered'&&[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
  $('currentOrdersValue').textContent=money(filtered.reduce((sum,o)=>sum+getOrderTotal(o),0));
  if(!filtered.length){$('ordersTable').innerHTML='<div class="empty">Aucune commande en cours.</div>';renderDelivered();return;}
- $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Statut</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Action</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=o.status||'new',statusLabels={new:'Nouvelle',confirmed:'Confirmée',in_progress:'En cours',ready:'Prête',delivered:'Livrée',cancelled:'Annulée'},paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'Service')+'</span></td><td>'+safe(o.quantity||1)+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'" data-previous="'+status+'"><option value="new" '+(status==='new'?'selected':'')+'>Nouvelle</option><option value="confirmed" '+(status==='confirmed'?'selected':'')+'>Confirmée</option><option value="in_progress" '+(status==='in_progress'?'selected':'')+'>En cours</option><option value="ready" '+(status==='ready'?'selected':'')+'>Prête</option><option value="delivered" '+(status==='delivered'?'selected':'')+'>Livrée</option><option value="cancelled" '+(status==='cancelled'?'selected':'')+'>Annulée</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ Paiement</button></td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn danger deleteOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:7px 10px">Supprimer</button></td></tr>';}).join('')+'</tbody></table></div>';
+ $('ordersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Statut</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Action</th></tr></thead><tbody>'+filtered.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),status=o.status||'new',statusLabels={new:'Nouvelle',confirmed:'Confirmée',in_progress:'En cours',ready:'Prête',delivered:'Livrée',cancelled:'Annulée'},paid=payments.filter(p=>p.order_id===String(o.id)).reduce((s,p)=>s+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+getOrderItems(o).map(x=>safe(x.serviceName)+' × '+safe(x.qty)+' ('+money(x.subtotal)+')').join('<br>')+'</span></td><td>'+safe(o.quantity||1)+'</td><td><select class="statusSelect" data-order="'+safe(o.id)+'" data-previous="'+status+'"><option value="new" '+(status==='new'?'selected':'')+'>Nouvelle</option><option value="confirmed" '+(status==='confirmed'?'selected':'')+'>Confirmée</option><option value="in_progress" '+(status==='in_progress'?'selected':'')+'>En cours</option><option value="ready" '+(status==='ready'?'selected':'')+'>Prête</option><option value="delivered" '+(status==='delivered'?'selected':'')+'>Livrée</option><option value="cancelled" '+(status==='cancelled'?'selected':'')+'>Annulée</option></select></td><td>'+money(paid)+'<br><button class="btn secondary payOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:6px 9px;margin-top:5px">＋ Paiement</button></td><td>'+safe(o.details||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn danger deleteOrderBtn" data-order="'+safe(o.id)+'" data-name="'+safe(o.customer_name)+'" style="padding:7px 10px">Supprimer</button></td></tr>';}).join('')+'</tbody></table></div>';
  document.querySelectorAll('.statusSelect').forEach(el=>el.addEventListener('change',async()=>{const previous=el.dataset.previous||'new',next=el.value,order=orders.find(o=>String(o.id)===String(el.dataset.order));if(next==='ready'&&previous!=='ready'){if(!order?.phone){alert('لا يوجد رقم هاتف لهذا الزبون.');el.value=previous;return;}const phone=String(order.phone).replace(/[^0-9]/g,'').replace(/^0/,'213');if(phone.length<10){alert('رقم هاتف الزبون غير صالح: '+order.phone);el.value=previous;return;}const message='سلام '+(order.customer_name||'')+'، طلبك لدى PANORAMA PRINT راهو واجد. مرحبا بك لاستلامه. شكراً على ثقتك بنا.';const waUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);const waWindow=window.open(waUrl,'_blank');if(!waWindow){alert('المتصفح منع فتح WhatsApp. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');}}el.disabled=true;const {error}=await db.from('orders').update({status:next}).eq('id',el.dataset.order);el.disabled=false;if(error){alert('تعذر تحديث حالة الطلبية: '+error.message);return;}await loadData();}));
  document.querySelectorAll('.payOrderBtn').forEach(el=>el.addEventListener('click',async()=>{const amount=prompt('Saisissez le montant du paiement pour '+el.dataset.name+' (DA) :');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const {error}=await db.from('order_payments').insert({order_id:el.dataset.order,amount:Number(amount),note:'Paiement enregistré depuis le tableau de gestion'});if(error){alert('Impossible d’enregistrer le paiement : '+error.message);return;}await loadData();}));
  document.querySelectorAll('.deleteOrderBtn').forEach(el=>el.addEventListener('click',async()=>{
@@ -297,7 +306,7 @@ function renderRecent(){
  const recentOrdersEl=$('recentOrders');
  if(!recentOrdersEl)return;
  const rows=orders.slice(0,5);
- $('recentOrders').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+safe(services.find(s=>String(s.id)===String(o.service_id))?.name||'—')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Votre première commande confirmée apparaîtra ici. Commencez par créer un devis.</div>';
+ $('recentOrders').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+safe(getOrderItems(o).map(x=>x.serviceName).join('، ')||'—')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Votre première commande confirmée apparaîtra ici. Commencez par créer un devis.</div>';
 }
 async function loadData(){
  const recentOrdersEl=$('recentOrders');
@@ -325,30 +334,37 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBt
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showApp(false);});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-['qQty','qUnit','qDiscount','qAdvance'].forEach(id=>$(id).addEventListener('input',calculate));
-$('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('qQty').value=1;$('qDiscount').value=0;$('qAdvance').value=0;calculate();$('quoteMessage').textContent='';});
+['qDiscount','qAdvance'].forEach(id=>$(id).addEventListener('input',calculate));
+$('addQuoteItem').addEventListener('click',addQuoteItem);
+$('quoteItems').addEventListener('input',calculate);
+$('quoteItems').addEventListener('change',e=>{if(e.target.classList.contains('qi-service')){const p=prices.find(x=>String(x.service_id)===e.target.value);e.target.closest('.quote-item').querySelector('.qi-unit').value=p?Number(p.unit_price):0;}calculate();});
+$('quoteItems').addEventListener('click',e=>{if(e.target.classList.contains('qi-remove')){if($('quoteItems').querySelectorAll('.quote-item').length>1)e.target.closest('.quote-item').remove();else alert('لازم تبقى خدمة واحدة على الأقل.');calculate();}});
+$('resetQuote').addEventListener('click',()=>{$('quoteForm').reset();$('quoteItems').innerHTML='';addQuoteItem();$('qDiscount').value=0;$('qAdvance').value=0;calculate();$('quoteMessage').textContent='';});
 function makeQuoteNo(){const d=new Date();return 'PP-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');}
 function printQuote(){
- const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),service=services.find(s=>String(s.id)===$('qService').value),n=quoteNumbers();
- if(!name||!phone||!service){$('quoteMessage').textContent='أدخل Nom du client Papierم Téléphone وChoisir un service قبل الطباعة.';return;}
- if(n.subtotal<=0){$('quoteMessage').textContent='أدخل سعراً صحيحاً قبل طباعة عرض السعر.';return;}
- const now=new Date(),no=makeQuoteNo(),size=$('qSize').value.trim(),details=$('qDetails').value.trim(),validity=$('qValidity').value;
- $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone: 0699137362</div></div><div class="print-meta"><b>Devis n° :</b> '+safe(no)+'<br><b>Date:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>Validité :</b> '+safe(validity)+'</div></div><h2 class="print-title">DEVIS</h2><div class="print-client"><b>Client:</b> '+safe(name)+'<br><b>Téléphone:</b> '+safe(phone)+'</div><table><thead><tr><th>Service</th><th>Format</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody><tr><td>'+safe(service.name)+'</td><td>'+safe(size||'—')+'</td><td>'+n.qty+'</td><td>'+money(n.unit)+'</td><td>'+money(n.subtotal)+'</td></tr></tbody></table><div class="print-total"><div>Total: <b>'+money(n.subtotal)+'</b></div><div>Remise : <b>'+money(n.discount)+'</b></div><div class="grand">Net : '+money(n.total)+'</div><div>Avance : <b>'+money(n.advance)+'</b></div><div>Reste à payer : <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>Remarques:</b> '+safe(details||'Aucune')+'<br><br>Ce devis est estimatif. La commande sera confirmée après l’accord du client et le versement de l’avance convenue.</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
+ const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),n=quoteNumbers();
+ if(!name||!phone||!n.items.length||n.items.some(x=>!x.serviceId)){$('quoteMessage').textContent='أدخل معلومات الزبون واختار خدمة واحدة على الأقل.';return;}
+ if(n.subtotal<=0){$('quoteMessage').textContent='أدخل أسعار الخدمات قبل طباعة عرض السعر.';return;}
+ const now=new Date(),no=makeQuoteNo(),details=$('qDetails').value.trim(),validity=$('qValidity').value;
+ const itemRows=n.items.map(x=>'<tr><td>'+safe(x.serviceName)+'</td><td>'+safe(x.size||'—')+'</td><td>'+x.qty+'</td><td>'+money(x.unit)+'</td><td>'+money(x.subtotal)+'</td></tr>').join('');
+ $('printArea').innerHTML='<div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">Impression, publicité et services bureautiques</div><div class="print-sub">Téléphone: 0699137362</div></div><div class="print-meta"><b>Devis n° :</b> '+safe(no)+'<br><b>Date:</b> '+safe(now.toLocaleDateString('ar-DZ'))+'<br><b>Validité :</b> '+safe(validity)+'</div></div><h2 class="print-title">DEVIS</h2><div class="print-client"><b>Client:</b> '+safe(name)+'<br><b>Téléphone:</b> '+safe(phone)+'</div><table><thead><tr><th>Service</th><th>Format</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="print-total"><div>Total: <b>'+money(n.subtotal)+'</b></div><div>Remise : <b>'+money(n.discount)+'</b></div><div class="grand">Net : '+money(n.total)+'</div><div>Avance : <b>'+money(n.advance)+'</b></div><div>Reste à payer : <b>'+money(n.remaining)+'</b></div></div><div class="print-notes"><b>Remarques:</b> '+safe(details||'Aucune')+'<br><br>Ce devis est estimatif. La commande sera confirmée après l’accord du client et le versement de l’avance convenue.</div><div class="print-foot">PANORAMA PRINT — Merci de votre confiance</div>';
  document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
 }
 $('printQuoteBtn').addEventListener('click',printQuote);
 $('quoteForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('confirmOrderBtn');btn.disabled=true;$('quoteMessage').textContent='جاري حفظ الطلبية...';
- const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),serviceId=$('qService').value,qty=Math.max(1,Number($('qQty').value||1)),unit=Math.max(0,Number($('qUnit').value||0)),total=qty*unit,size=$('qSize').value.trim(),extra=$('qDetails').value.trim();
- if(!serviceId){$('quoteMessage').textContent='Choisir un service أولاً.';btn.disabled=false;return;}
- const service=services.find(s=>String(s.id)===String(serviceId));
- const discount=Math.min(total,Math.max(0,Number($('qDiscount').value||0))),net=total-discount,advance=Math.min(net,Math.max(0,Number($('qAdvance').value||0))),remaining=net-advance;
- const detailLines=['Prix unitaire: '+money(unit),'Total avant remise: '+money(total),'Remise : '+money(discount),'Total Net : '+money(net),'Avance : '+money(advance),'Reste à payer : '+money(remaining),'صلاحية العرض: '+$('qValidity').value,size?'Format: '+size:'',extra?'تفاصيل: '+extra:''].filter(Boolean);
- const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:service.id,quantity:qty,size:size||null,details:detailLines.join('\n'),status:'new'}]);
+ const name=$('qName').value.trim(),phone=$('qPhone').value.trim(),n=quoteNumbers(),extra=$('qDetails').value.trim();
+ if(!n.items.length||n.items.some(x=>!x.serviceId)){$('quoteMessage').textContent='اختار خدمة صحيحة في كل سطر.';btn.disabled=false;return;}
+ if(n.subtotal<=0){$('quoteMessage').textContent='أدخل سعراً صحيحاً لكل خدمة.';btn.disabled=false;return;}
+ const detailLines=n.items.map(x=>x.serviceName+' | الكمية: '+x.qty+' | سعر الوحدة: '+money(x.unit)+' | المجموع: '+money(x.subtotal)+(x.size?' | المقاس: '+x.size:''));
+ detailLines.push('Total avant remise: '+money(n.subtotal),'Remise : '+money(n.discount),'Total Net : '+money(n.total),'Avance : '+money(n.advance),'Reste à payer : '+money(n.remaining),'صلاحية العرض: '+$('qValidity').value);
+ if(extra)detailLines.push('تفاصيل إضافية: '+extra);
+ detailLines.push('SERVICES_JSON:'+encodeURIComponent(JSON.stringify(n.items)));
+ const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:n.items[0].serviceId,quantity:n.qty,details:detailLines.join('\n'),status:'new'}]);
  btn.disabled=false;
  if(error){$('quoteMessage').innerHTML='<span class="error">Impossible d’enregistrer la commande : '+safe(error.message)+'</span>';return;}
  $('quoteMessage').innerHTML='<span class="success">Commande confirmée et enregistrée avec succès ✓</span>';
- await loadData();$('quoteForm').reset();$('qQty').value=1;calculate();
+ await loadData();$('quoteForm').reset();$('quoteItems').innerHTML='';addQuoteItem();$('qDiscount').value=0;$('qAdvance').value=0;calculate();
 });
 function renderPrices(){
  const active=services.filter(s=>s.active!==false);

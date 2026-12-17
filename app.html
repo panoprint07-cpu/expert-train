@@ -200,7 +200,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
    <section id="page-profit" class="page hidden">
     <div class="pagehead"><div><h1>الأرباح — Bénéfice</h1><p>تابع تكلفة المواد والفائدة في كل طلبية تم تسليمها.</p></div></div>
     <div class="cards"><div class="stat"><small>مجموع مبيعات الطلبيات المسلّمة</small><strong id="profitSales">0 DA</strong></div><div class="stat"><small>تكلفة المواد المستعملة</small><strong id="profitMaterials">0 DA</strong></div><div class="stat"><small>المصاريف الأخرى</small><strong id="profitExpenses">0 DA</strong></div><div class="stat"><small>الربح الصافي</small><strong id="profitNet">0 DA</strong></div></div>
-    <div class="notice">دخل تكلفة المواد لكل طلبية في الخانة المخصصة. الفائدة لكل طلبية = سعر البيع − تكلفة المواد. لتفادي حساب المواد مرتين، مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.</div>
+    <div class="notice" id="profitCostNotice">دخل تكلفة المواد لكل طلبية. الفائدة لكل طلبية = سعر البيع − تكلفة المواد. مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.</div>
     <div class="panel"><h2>تفاصيل ربح الطلبيات المسلّمة</h2><div id="profitOrdersTable" class="empty">تحميل…</div></div>
    </section>
    <section id="page-stock" class="page hidden">
@@ -301,15 +301,17 @@ function renderProfit(){
  const rows=orders.filter(o=>(o.status||'new')==='delivered');
  const sales=rows.reduce((sum,o)=>sum+getOrderTotal(o),0);
  const materials=rows.reduce((sum,o)=>sum+getOrderMaterialCost(o),0);
+ const missing=rows.filter(o=>!String(o.details||'').match(/MATERIAL_COST_DA\\s*:\\s*[\\d.,]+/i)).length;
  const otherExpenses=expenses.filter(x=>!String(x.category||'').toLowerCase().includes('matières premières')).reduce((sum,x)=>sum+Number(x.amount||0),0);
  $('profitSales').textContent=money(sales);
  $('profitMaterials').textContent=money(materials);
  $('profitExpenses').textContent=money(otherExpenses);
- $('profitNet').textContent=money(sales-materials-otherExpenses);
+ $('profitNet').textContent=missing?'غير مكتمل':money(sales-materials-otherExpenses);
+ $('profitCostNotice').textContent=missing?'باقي '+missing+' طلبية ما دخلتش تكلفة موادها؛ الربح الصافي يظهر بعد إدخال تكلفة جميع الطلبيات. مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.':'تم إدخال تكلفة المواد لجميع الطلبيات. مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.';
  if(!rows.length){$('profitOrdersTable').innerHTML='<div class="empty">مازال ما كاين حتى طلبية مسلّمة.</div>';return;}
  $('profitOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>سعر الطلبية</th><th>تكلفة المواد (DA)</th><th>الفائدة (DA)</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>{
-  const total=getOrderTotal(o),cost=getOrderMaterialCost(o),profit=total-cost;
-  return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+cost+'" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(profit>=0?'var(--green)':'var(--red)')+'">'+money(profit)+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
+  const total=getOrderTotal(o),cost=getOrderMaterialCost(o),hasCost=!!String(o.details||'').match(/MATERIAL_COST_DA\\s*:\\s*[\\d.,]+/i),profit=total-cost;
+  return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+(hasCost?cost:'')+'" placeholder="أدخل التكلفة" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(hasCost?(profit>=0?'var(--green)':'var(--red)'):'var(--muted)')+'">'+(hasCost?money(profit):'أدخل التكلفة')+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
  }).join('')+'</tbody></table></div>';
  document.querySelectorAll('.materialCostInput').forEach(el=>el.addEventListener('change',()=>saveOrderMaterialCost(el.dataset.order,el.value)));
 }

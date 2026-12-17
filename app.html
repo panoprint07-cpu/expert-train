@@ -125,6 +125,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <button class="navbtn" data-page="prices"><span class="ico">💰</span> Tarifs des services</button>
   <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
   <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
+  <button class="navbtn" data-page="profit"><span class="ico">📈</span> الأرباح</button>
    <div class="side-note">Chaque commande commence par un devis et n’est enregistrée qu’après votre confirmation.</div>
   </aside>
   <main>
@@ -195,6 +196,12 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field full"><button class="btn" type="submit">＋ Enregistrer la dépense</button><div id="expenseMessage" class="muted"></div></div>
     </form></div>
     <div class="panel"><h2>Historique des dépenses</h2><div id="expensesTable" class="empty">Chargement…</div></div>
+   </section>
+   <section id="page-profit" class="page hidden">
+    <div class="pagehead"><div><h1>الأرباح — Bénéfice</h1><p>تابع تكلفة المواد والفائدة في كل طلبية تم تسليمها.</p></div></div>
+    <div class="cards"><div class="stat"><small>مجموع مبيعات الطلبيات المسلّمة</small><strong id="profitSales">0 DA</strong></div><div class="stat"><small>تكلفة المواد المستعملة</small><strong id="profitMaterials">0 DA</strong></div><div class="stat"><small>المصاريف الأخرى</small><strong id="profitExpenses">0 DA</strong></div><div class="stat"><small>الربح الصافي</small><strong id="profitNet">0 DA</strong></div></div>
+    <div class="notice">دخل تكلفة المواد لكل طلبية في الخانة المخصصة. الفائدة لكل طلبية = سعر البيع − تكلفة المواد. لتفادي حساب المواد مرتين، مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.</div>
+    <div class="panel"><h2>تفاصيل ربح الطلبيات المسلّمة</h2><div id="profitOrdersTable" class="empty">تحميل…</div></div>
    </section>
    <section id="page-stock" class="page hidden">
     <div class="pagehead"><div><h1>Stock</h1><p>Suivez les consommables d’impression, le flex et le papier, et enregistrez les entrées et sorties.</p></div></div>
@@ -269,6 +276,43 @@ function getOrderTotal(o){
  if(m){const n=Number(m[1].replace(/\s/g,'').replace(',','.'));if(Number.isFinite(n))return n;}
  return getOrderItems(o).reduce((sum,x)=>sum+Number(x.subtotal||0),0);
 }
+function getOrderMaterialCost(o){
+ const m=String(o.details||'').match(/MATERIAL_COST_DA\s*:\s*([\d.,]+)/i);
+ if(!m)return 0;
+ const n=Number(m[1].replace(',','.'));
+ return Number.isFinite(n)?n:0;
+}
+async function saveOrderMaterialCost(orderId,value){
+ const cost=Number(value);
+ if(!Number.isFinite(cost)||cost<0){alert('أدخل تكلفة صحيحة (0 أو أكثر).');renderProfit();return;}
+ const order=orders.find(o=>String(o.id)===String(orderId));
+ if(!order)return;
+ const oldDetails=String(order.details||'');
+ const marker=/MATERIAL_COST_DA\s*:\s*[\d.,]+/i;
+ const newMarker='MATERIAL_COST_DA:'+String(cost);
+ const newDetails=marker.test(oldDetails)?oldDetails.replace(marker,newMarker):(oldDetails?oldDetails+'\n':'')+newMarker;
+ const {error}=await db.from('orders').update({details:newDetails}).eq('id',orderId);
+ if(error){alert('تعذر حفظ تكلفة المواد: '+error.message);return;}
+ order.details=newDetails;
+ renderProfit();
+ renderDelivered();
+}
+function renderProfit(){
+ const rows=orders.filter(o=>(o.status||'new')==='delivered');
+ const sales=rows.reduce((sum,o)=>sum+getOrderTotal(o),0);
+ const materials=rows.reduce((sum,o)=>sum+getOrderMaterialCost(o),0);
+ const otherExpenses=expenses.filter(x=>!String(x.category||'').toLowerCase().includes('matières premières')).reduce((sum,x)=>sum+Number(x.amount||0),0);
+ $('profitSales').textContent=money(sales);
+ $('profitMaterials').textContent=money(materials);
+ $('profitExpenses').textContent=money(otherExpenses);
+ $('profitNet').textContent=money(sales-materials-otherExpenses);
+ if(!rows.length){$('profitOrdersTable').innerHTML='<div class="empty">مازال ما كاين حتى طلبية مسلّمة.</div>';return;}
+ $('profitOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>سعر الطلبية</th><th>تكلفة المواد (DA)</th><th>الفائدة (DA)</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>{
+  const total=getOrderTotal(o),cost=getOrderMaterialCost(o),profit=total-cost;
+  return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+cost+'" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(profit>=0?'var(--green)':'var(--red)')+'">'+money(profit)+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
+ }).join('')+'</tbody></table></div>';
+ document.querySelectorAll('.materialCostInput').forEach(el=>el.addEventListener('change',()=>saveOrderMaterialCost(el.dataset.order,el.value)));
+}
 function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();
  const filtered=orders.filter(o=>(o.status||'new')!=='delivered'&&[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
@@ -315,7 +359,7 @@ async function loadData(){
  if(sr.error){$('recentOrders').textContent='تعذر تحميل Services: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
  services=sr.data||[];orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
- fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();
+ fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
  if(ir.error)$('stockMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -394,7 +438,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=18');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=19');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

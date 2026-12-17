@@ -1,4 +1,4 @@
-const CACHE='panorama-print-app-v16';
+const CACHE='panorama-print-app-v17';
 const FILES=['./app.html','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install',event=>{

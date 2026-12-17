@@ -95,6 +95,10 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 .money-cell b{font-size:18px;color:#16415f}
 @media(max-width:560px){.money-grid{grid-template-columns:1fr 1fr}}
 
+
+.home-logo{min-height:68vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 12px}
+.home-logo-main{font-size:clamp(42px,10vw,88px);font-weight:900;letter-spacing:.045em;line-height:1;color:#1769c2}
+.home-logo-sub{font-size:clamp(25px,5vw,44px);font-weight:800;letter-spacing:.42em;padding-left:.42em;color:#263b55;margin-top:12px}
 </style>
 </head>
 <body>
@@ -127,14 +131,10 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   </aside>
   <main>
    <section id="page-home" class="page">
-    <div class="pagehead"><div><h1>Gestion PANORAMA PRINT</h1><p>Toutes vos activités au même endroit. Choisissez une rubrique pour commencer.</p></div><button class="btn" data-go="quote">＋ Nouvelle commande</button></div>
-    <div class="cards"><div class="stat"><small>Total des commandes</small><strong id="statOrders">—</strong></div><div class="stat"><small>Commandes du jour</small><strong id="statToday">—</strong></div><div class="stat"><small>Nombre de clients</small><strong id="statClients">—</strong></div><div class="stat"><small>Services disponibles</small><strong id="statServices">—</strong></div><div class="stat"><small>Valeur des commandes enregistrées</small><strong id="statValue">—</strong></div></div>
-    <div class="panel"><h2>Accès rapide</h2><div class="quick-grid">
-     <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>Créer un devis</b><small>Saisissez le service, la quantité et le prix pour calculer le total.</small></button>
-     <button class="quick" data-go="orders"><span class="symbol">📋</span><b>Suivi des commandes</b><small>Consultez les commandes confirmées et enregistrées.</small></button>
-     <button class="quick" data-go="services"><span class="symbol">🎨</span><b>Découvrir les services</b><small>Toutes les prestations d’impression et de publicité au même endroit.</small></button>
-    </div></div>
-    <div class="panel"><div class="toolbar"><h2>Dernières commandes</h2><button class="btn secondary" data-go="orders">Tout afficher</button></div><div id="recentOrders" class="empty">Chargement des données…</div></div>
+    <div class="home-logo" aria-label="PANORAMA PRINT">
+     <div class="home-logo-main">PANORAMA</div>
+     <div class="home-logo-sub">PRINT</div>
+    </div>
    </section>
    <section id="page-quote" class="page hidden">
     <div class="pagehead"><div><h1>Tarification</h1><p>Préparez un devis pour le client. La quantité par défaut est 1 et peut être modifiée.</p></div></div>
@@ -355,7 +355,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=6');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=7');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

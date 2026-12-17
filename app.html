@@ -186,7 +186,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
    </section>
    <section id="page-expenses" class="page hidden">
     <div class="pagehead"><div><h1>Dépenses et recettes</h1><p>Enregistrez les dépenses et suivez les montants dépensés.</p></div></div>
-    <div class="cards"><div class="stat"><small>Total des dépenses</small><strong id="expenseTotal">0 DA</strong></div><div class="stat"><small>Paiements reçus</small><strong id="incomeTotal">0 DA</strong></div><div class="stat"><small>Solde net</small><strong id="cashNet">0 DA</strong></div><div class="stat"><small>Nombre de dépenses</small><strong id="expenseCount">0</strong></div></div>
+    <div class="cards"><div class="stat"><small>مداخيل الطلبات المسلّمة</small><strong id="deliveredIncome">0 DA</strong></div><div class="stat"><small>مداخيل الطلبات الجارية والجديدة</small><strong id="currentIncome">0 DA</strong></div><div class="stat"><small>إجمالي المداخيل المقبوضة</small><strong id="incomeTotal">0 DA</strong></div><div class="stat"><small>Total des dépenses</small><strong id="expenseTotal">0 DA</strong></div><div class="stat"><small>Solde net</small><strong id="cashNet">0 DA</strong></div><div class="stat"><small>Nombre de dépenses</small><strong id="expenseCount">0</strong></div></div>
     <div class="panel"><form id="expenseForm" class="form-grid">
      <div class="field"><label for="expenseTitle">Libellé de la dépense</label><input id="expenseTitle" required placeholder="مثال: شراء Papier"></div>
      <div class="field"><label for="expenseCategory">Catégorie</label><select id="expenseCategory"><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div>
@@ -332,7 +332,12 @@ function renderPrices(){
  $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>Service</th><th>Prix actuel</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Aucun service.</div>';
 }
 function renderExpenses(){
- const total=expenses.reduce((s,x)=>s+Number(x.amount||0),0),income=payments.reduce((s,x)=>s+Number(x.amount||0),0);$('expenseTotal').textContent=money(total);$('incomeTotal').textContent=money(income);$('cashNet').textContent=money(income-total);$('expenseCount').textContent=expenses.length;
+ const total=expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+ const deliveredIds=new Set(orders.filter(o=>(o.status||'new')==='delivered').map(o=>String(o.id)));
+ const deliveredIncome=payments.filter(p=>deliveredIds.has(String(p.order_id))).reduce((s,p)=>s+Number(p.amount||0),0);
+ const currentIncome=payments.filter(p=>!deliveredIds.has(String(p.order_id))).reduce((s,p)=>s+Number(p.amount||0),0);
+ const income=deliveredIncome+currentIncome;
+ $('deliveredIncome').textContent=money(deliveredIncome);$('currentIncome').textContent=money(currentIncome);$('expenseTotal').textContent=money(total);$('incomeTotal').textContent=money(income);$('cashNet').textContent=money(income-total);$('expenseCount').textContent=expenses.length;
  $('expensesTable').innerHTML=expenses.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+expenses.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune dépense enregistrée.</div>';
 }
 function renderStock(){
@@ -350,7 +355,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=5');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=6');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

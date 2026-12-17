@@ -301,7 +301,7 @@ function renderProfit(){
  const rows=orders.filter(o=>(o.status||'new')==='delivered');
  const sales=rows.reduce((sum,o)=>sum+getOrderTotal(o),0);
  const materials=rows.reduce((sum,o)=>sum+getOrderMaterialCost(o),0);
- const missing=rows.filter(o=>!String(o.details||'').match(/MATERIAL_COST_DA\\s*:\\s*[\\d.,]+/i)).length;
+ const missing=rows.filter(o=>!String(o.details||'').match(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i)).length;
  const otherExpenses=expenses.filter(x=>!String(x.category||'').toLowerCase().includes('matières premières')).reduce((sum,x)=>sum+Number(x.amount||0),0);
  $('profitSales').textContent=money(sales);
  $('profitMaterials').textContent=money(materials);
@@ -310,7 +310,7 @@ function renderProfit(){
  $('profitCostNotice').textContent=missing?'باقي '+missing+' طلبية ما دخلتش تكلفة موادها؛ الربح الصافي يظهر بعد إدخال تكلفة جميع الطلبيات. مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.':'تم إدخال تكلفة المواد لجميع الطلبيات. مشتريات «Matières premières» لا تُطرح مرة ثانية ضمن المصاريف الأخرى.';
  if(!rows.length){$('profitOrdersTable').innerHTML='<div class="empty">مازال ما كاين حتى طلبية مسلّمة.</div>';return;}
  $('profitOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>سعر الطلبية</th><th>تكلفة المواد (DA)</th><th>الفائدة (DA)</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>{
-  const total=getOrderTotal(o),cost=getOrderMaterialCost(o),hasCost=!!String(o.details||'').match(/MATERIAL_COST_DA\\s*:\\s*[\\d.,]+/i),profit=total-cost;
+  const total=getOrderTotal(o),cost=getOrderMaterialCost(o),hasCost=!!String(o.details||'').match(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i),profit=total-cost;
   return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+(hasCost?cost:'')+'" placeholder="أدخل التكلفة" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(hasCost?(profit>=0?'var(--green)':'var(--red)'):'var(--muted)')+'">'+(hasCost?money(profit):'أدخل التكلفة')+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
  }).join('')+'</tbody></table></div>';
  document.querySelectorAll('.materialCostInput').forEach(el=>el.addEventListener('change',()=>saveOrderMaterialCost(el.dataset.order,el.value)));
@@ -440,7 +440,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=19');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=20');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

@@ -130,7 +130,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <main>
    <section id="page-home" class="page">
     <div class="pagehead"><div><h1>Gestion PANORAMA PRINT</h1><p>Toutes vos activités au même endroit. Choisissez une rubrique pour commencer.</p></div><button class="btn" data-go="quote">＋ Nouvelle commande</button></div>
-    <div class="cards"><div class="stat"><small>Total des commandes</small><strong id="statOrders">—</strong></div><div class="stat"><small>Commandes du jour</small><strong id="statToday">—</strong></div><div class="stat"><small>Nombre de clients</small><strong id="statClients">—</strong></div><div class="stat"><small>Services disponibles</small><strong id="statServices">—</strong></div><div class="stat"><small>Valeur des commandes enregistrées</small><strong id="statValue">—</strong></div></div>
+    <div class="cards"><div class="stat"><small>Total des commandes</small><strong id="statOrders">—</strong></div><div class="stat"><small>Commandes du jour</small><strong id="statToday">—</strong></div><div class="stat"><small>Nombre de clients</small><strong id="statClients">—</strong></div><div class="stat"><small>Services disponibles</small><strong id="statServices">—</strong></div><div class="stat"><small>Total des commandes livrées</small><strong id="statValue">—</strong></div></div>
     <div class="panel"><h2>Accès rapide</h2><div class="quick-grid">
      <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>Créer un devis</b><small>Saisissez le service, la quantité et le prix pour calculer le total.</small></button>
      <button class="quick" data-go="orders"><span class="symbol">📋</span><b>Suivi des commandes</b><small>Consultez les commandes confirmées et enregistrées.</small></button>
@@ -255,7 +255,7 @@ function updateStats(){
  $('statOrders').textContent=orders.length;
  $('statToday').textContent=orders.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'})===today).length;
  $('statClients').textContent=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
- const value=orders.reduce((sum,o)=>{const m=String(o.details||'').match(/Total Net\s*:\s*([\d\s.,]+)/)||String(o.details||'').match(/Total الصافي:\s*([\d\s.,]+)/)||String(o.details||'').match(/Total المتفق عليه:\s*([\d\s.,]+)/);if(!m)return sum;const n=Number(m[1].replace(/\s/g,'').replace(',','.'));return sum+(Number.isFinite(n)?n:0);},0);
+ const value=orders.filter(o=>(o.status||'new')==='delivered').reduce((sum,o)=>sum+getOrderTotal(o),0);
  $('statValue').textContent=money(value);
 }
 function getOrderItems(o){
@@ -394,7 +394,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=17');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=18');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

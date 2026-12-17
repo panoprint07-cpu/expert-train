@@ -374,7 +374,8 @@ function renderDelivered(){
  const rows=orders.filter(o=>(o.status||'new')==='delivered');
  $('deliveredOrdersValue').textContent=money(rows.reduce((sum,o)=>sum+getOrderTotal(o),0));
  if(!rows.length){$('deliveredOrdersTable').innerHTML='<div class="empty">لا توجد طلبات مسلّمة حالياً.</div>';return;}
- $('deliveredOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Montant payé</th><th>Détails</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),paid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'Service')+'</span></td><td>'+safe(getOrderItems(o).reduce((sum,x)=>sum+Number(x.qty||0),0))+'</td><td>'+money(paid)+'</td><td>'+safe(String(o.details||'—').replace(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i,'').trim()||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+ $('deliveredOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Document</th></tr></thead><tbody>'+rows.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),paid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'Service')+'</span></td><td>'+safe(getOrderItems(o).reduce((sum,x)=>sum+Number(x.qty||0),0))+'</td><td>'+money(paid)+'</td><td>'+safe(String(o.details||'—').replace(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i,'').trim()||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn secondary printOrderBtn" data-order="'+safe(o.id)+'" style="padding:7px 10px">🖨 طباعة</button></td></tr>';}).join('')+'</tbody></table></div>';
+ document.querySelectorAll('#deliveredOrdersTable .printOrderBtn').forEach(el=>el.addEventListener('click',()=>{selectedPrintOrderId=String(el.dataset.order||'');$('printChoice').classList.add('open');}));
 }
 function renderClients(){
  const map=new Map();orders.forEach(o=>{const key=String(o.phone||'').trim()||String(o.customer_name||'');if(!map.has(key))map.set(key,o);});
@@ -473,7 +474,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=21');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=22');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

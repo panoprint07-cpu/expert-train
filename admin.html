@@ -61,6 +61,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <header><div class="wrap"><h1>PANORAMA PRINT</h1><p>لوحة إدارة الطلبات</p></div></header>
 <main class="wrap">
 
+<section id="loginBox" class="panel login">
+<h2>تسجيل الدخول</h2>
+<form id="loginForm">
+<label>البريد الإلكتروني</label><input id="email" type="email" value="Raoufzed71@gmail.com" required>
+<label>كلمة المرور</label><input id="password" type="password" required>
+<p id="loginError" class="error"></p><button id="loginBtn" type="submit">دخول</button>
+</form>
+</section>
+<section id="dashboard" class="hidden">
 <nav class="management-nav" aria-label="القائمة الرئيسية">
 <button type="button" class="active" data-section="home">الرئيسية</button>
 <button type="button" data-section="orders">الطلبات</button>
@@ -98,16 +107,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <h2>التقارير</h2><div class="module-note">تقارير يومية وشهرية للمبيعات والمصاريف والأرباح والطلبات الأكثر طلباً، بعد ربط بيانات المالية والمخزون.</div>
 </section>
 
-<section id="loginBox" class="panel login">
-<h2>تسجيل الدخول</h2>
-<form id="loginForm">
-<label>البريد الإلكتروني</label><input id="email" type="email" value="Raoufzed71@gmail.com" required>
-<label>كلمة المرور</label><input id="password" type="password" required>
-<p id="loginError" class="error"></p><button id="loginBtn" type="submit">دخول</button>
-</form>
-</section>
-<section id="dashboard" class="hidden">
-<section id="ordersSection"><div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
+
+<section id="ordersSection" class="hidden-view"><div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
 <div class="viewTabs" role="tablist" aria-label="أقسام الطلبات">
 <button type="button" class="active" data-view="active">الطلبات الجارية <span id="activeCount">0</span></button>
 <button type="button" data-view="ready">الطلبات الجاهزة <span id="readyCount">0</span></button>

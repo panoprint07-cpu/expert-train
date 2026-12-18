@@ -55,6 +55,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hidden-view{display:none!important}
 @media(max-width:600px){.management-nav{margin:8px -2px}.management-home{grid-template-columns:1fr 1fr}.management-tile{padding:13px}.management-tile strong{font-size:14px}}
 
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.data-row{background:#10283b;border:1px solid #21465f;border-radius:11px;padding:13px;margin:9px 0;line-height:1.8}
+.data-row.low{border-color:#a87935}
+.data-row .actions{margin-top:8px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -74,6 +80,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" class="active" data-section="home">الرئيسية</button>
 <button type="button" data-section="orders">الطلبات</button>
 <button type="button" data-section="customers">الزبائن</button>
+<button type="button" data-section="pricing">التسعير</button>
 <button type="button" data-section="finance">المالية والأرباح</button>
 <button type="button" data-section="stock">المخزون</button>
 <button type="button" data-section="documents">الفواتير و Devis</button>
@@ -94,17 +101,57 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="panel"><label for="customerSearch">بحث عن زبون</label><input id="customerSearch" type="search" placeholder="الاسم أو رقم الهاتف..."></div>
 <div id="customersList"></div>
 </section>
+<section id="pricingSection" class="hidden-view">
+<div class="toolbar"><h2>تسعير الخدمات</h2><button class="secondary" id="loadPricingBtn">تحديث</button></div>
+<form class="panel" id="pricingForm">
+<label>اسم الخدمة</label><input id="priceService" required placeholder="مثال: فلوكاج الملابس">
+<div class="filters"><div><label>الوحدة</label><input id="priceUnit" value="قطعة" required></div><div><label>سعر البيع (دج)</label><input id="priceSale" type="number" min="0" step="0.01" required></div></div>
+<label>التكلفة التقديرية للوحدة (دج)</label><input id="priceCost" type="number" min="0" step="0.01" value="0" required>
+<button>حفظ السعر</button>
+</form><div id="pricingList"></div>
+</section>
 <section id="financeSection" class="hidden-view">
-<h2>المالية والأرباح</h2><div class="module-note">سيتم إضافة تسجيل المداخيل والمصاريف، تكلفة المواد، الأرباح الصافية، والديون. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</div>
+<div class="toolbar"><h2>المالية والأرباح</h2><button class="secondary" id="refreshFinanceBtn">تحديث الحسابات</button></div>
+<div class="stats"><div class="stat">المداخيل المسجلة<strong id="incomeTotal">0 دج</strong></div><div class="stat">المصاريف<strong id="expenseTotal">0 دج</strong></div><div class="stat">الرصيد الصافي<strong id="netTotal">0 دج</strong></div></div>
+<form class="panel" id="incomeForm"><h3>تسجيل مدخول / دفعة زبون</h3>
+<label>اسم الزبون</label><input id="incomeCustomer" placeholder="اسم الزبون">
+<label>المبلغ (دج)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required>
+<label>ملاحظة أو رقم الطلب</label><input id="incomeNote" placeholder="اختياري">
+<button>تسجيل المدخول</button></form>
+<form class="panel" id="expenseForm"><h3>تسجيل مصروف</h3>
+<div class="filters"><div><label>التصنيف</label><select id="expenseCategory"><option>مواد أولية</option><option>كراء</option><option>كهرباء وماء</option><option>نقل وتوصيل</option><option>صيانة</option><option>أخرى</option></select></div><div><label>التاريخ</label><input id="expenseDate" type="date" required></div></div>
+<label>تفاصيل المصروف</label><input id="expenseDescription" required placeholder="مثال: شراء ورق A4">
+<label>المبلغ (دج)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+<button>حفظ المصروف</button></form>
+<div class="panel"><h3>آخر الحركات المالية</h3><div id="financeList"></div></div>
 </section>
 <section id="stockSection" class="hidden-view">
-<h2>المخزون والمواد</h2><div class="module-note">سيشمل مخزون DTF وUV DTF وFlex والورق والحبر، مع حركات الدخول والخروج والتنبيه عند انخفاض الكمية. يتطلب إنشاء جداول المخزون أولاً.</div>
+<div class="toolbar"><h2>المخزون والمواد</h2><button class="secondary" id="refreshStockBtn">تحديث</button></div>
+<form class="panel" id="stockForm"><h3>إضافة مادة للمخزون</h3>
+<label>اسم المادة</label><input id="stockName" required placeholder="مثال: Flex أبيض / ورق A4">
+<div class="filters"><div><label>التصنيف</label><select id="stockCategory"><option>DTF</option><option>UV DTF</option><option>Flex</option><option>Vinyl</option><option>ورق</option><option>حبر</option><option>أخرى</option></select></div><div><label>اللون (اختياري)</label><input id="stockColor" placeholder="أبيض، أسود..."></div></div>
+<div class="filters"><div><label>الوحدة</label><select id="stockUnit"><option>متر</option><option>متر مربع</option><option>ورقة</option><option>مل</option><option>قطعة</option><option>علبة</option></select></div><div><label>الكمية الأولية</label><input id="stockQty" type="number" min="0" step="0.001" value="0" required></div></div>
+<div class="filters"><div><label>حد التنبيه</label><input id="stockMin" type="number" min="0" step="0.001" value="0"></div><div><label>تكلفة الوحدة (دج)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div></div>
+<button>إضافة للمخزون</button></form>
+<div id="stockList"></div>
 </section>
 <section id="documentsSection" class="hidden-view">
-<h2>الفواتير وعروض الأسعار</h2><div class="module-note">سيكون لكل طلب خيار مستقل: طباعة Devis أو Facture، مع ترقيم الوثائق وحفظها وإعادة طباعتها. سنربطه بالزبون والطلب دون إنشاء فاتورة مكررة.</div>
+<div class="toolbar"><h2>الفواتير وعروض الأسعار</h2><button class="secondary" id="refreshDocsBtn">تحديث</button></div>
+<form class="panel" id="documentForm"><h3>إنشاء وثيقة جديدة</h3>
+<label>نوع الوثيقة</label><select id="docType"><option value="devis">Devis — عرض سعر</option><option value="facture">Facture — فاتورة</option></select>
+<label>اسم الزبون</label><input id="docCustomer" required>
+<label>رقم الهاتف</label><input id="docPhone">
+<label>رقم الطلب (اختياري)</label><input id="docOrder">
+<label>وصف الخدمة / المنتج</label><input id="docDescription" required>
+<div class="filters"><div><label>الكمية</label><input id="docQty" type="number" min="0.001" step="0.001" value="1" required></div><div><label>سعر الوحدة (دج)</label><input id="docPrice" type="number" min="0" step="0.01" required></div></div>
+<label>ملاحظات</label><input id="docNotes">
+<button>حفظ الوثيقة</button></form><div id="documentsList"></div>
 </section>
 <section id="reportsSection" class="hidden-view">
-<h2>التقارير</h2><div class="module-note">تقارير يومية وشهرية للمبيعات والمصاريف والأرباح والطلبات الأكثر طلباً، بعد ربط بيانات المالية والمخزون.</div>
+<div class="toolbar"><h2>التقارير</h2><button class="secondary" id="refreshReportsBtn">تحديث التقرير</button></div>
+<div class="stats"><div class="stat">عدد الطلبات<strong id="reportOrders">0</strong></div><div class="stat">الوثائق<strong id="reportDocs">0</strong></div><div class="stat">مواد المخزون<strong id="reportStock">0</strong></div></div>
+<div class="module-note">صافي الحركة المالية هنا = المداخيل المسجلة ناقص المصاريف المسجلة. لا يشمل بعد تكلفة المواد المستهلكة في كل طلبية إلا بعد تسجيلها ضمن المصاريف أو ربطها بالطلب.</div>
+<div id="reportSummary" class="panel"></div>
 </section>
 
 
@@ -176,7 +223,7 @@ function renderCustomers(){
  $('customersList').innerHTML=rows.length?rows.map(x=>'<article class="customer-row"><strong>'+safe(x.name)+'</strong><p>الهاتف: '+safe(x.phone)+'</p><p>عدد الطلبات: '+x.orders+'</p><p class="muted">آخر طلب: '+safe(x.last?new Date(x.last).toLocaleDateString('ar-DZ'):'—')+'</p></article>').join(''):'<div class="panel empty">لا يوجد زبائن مطابقون للبحث.</div>';
 }
 function showManagementSection(name){
- ['home','orders','customers','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
+ ['home','orders','customers','pricing','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
  document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===name));
 }
 function renderOrders(){
@@ -265,12 +312,65 @@ async function deleteOrder(card){
  if(error){$('message').textContent='تعذر حذف الطلب: '+error.message+' (تحقق من صلاحية DELETE على orders)';return;}
  $('message').textContent='تم حذف الطلب.';await loadOrders();
 }
+
+const money=n=>Number(n||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' دج';
+const todayISO=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});
+async function tableRows(table,orderCol='created_at'){const r=await db.from(table).select('*').order(orderCol,{ascending:false});if(r.error)throw r.error;return r.data||[];}
+function setTodayInputs(){['expenseDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=todayISO();});}
+function errMsg(e){alert('تعذر إتمام العملية: '+(e?.message||e));}
+async function loadPricing(){
+ const rows=await tableRows('service_prices','service_name');
+ $('pricingList').innerHTML=rows.length?rows.map(x=>'<div class="data-row"><b>'+safe(x.service_name)+'</b><p>الوحدة: '+safe(x.unit)+' | البيع: '+money(x.sale_price)+' | التكلفة: '+money(x.estimated_cost)+'</p><button class="danger delPricing" data-id="'+x.id+'">حذف</button></div>').join(''):'<div class="panel empty">لا توجد أسعار محفوظة بعد.</div>';
+}
+async function loadStock(){
+ const rows=await tableRows('inventory_items','name');
+ $('stockList').innerHTML=rows.length?rows.map(x=>'<div class="data-row '+(Number(x.quantity)<=Number(x.min_quantity)?'low':'')+'"><b>'+safe(x.name)+'</b><p>'+safe(x.category)+' | '+safe(x.color||'بدون لون')+' | الكمية: <b>'+safe(x.quantity)+' '+safe(x.unit)+'</b></p><p>حد التنبيه: '+safe(x.min_quantity)+' | تكلفة الوحدة: '+money(x.unit_cost)+'</p><div class="actions"><button class="stockMove" data-id="'+x.id+'" data-type="in">إدخال كمية</button><button class="secondary stockMove" data-id="'+x.id+'" data-type="out">إخراج كمية</button><button class="danger stockDelete" data-id="'+x.id+'">حذف المادة</button></div></div>').join(''):'<div class="panel empty">المخزون فارغ. أضف أول مادة.</div>';
+}
+async function loadFinance(){
+ const [payments,expenses]=await Promise.all([tableRows('print_payments','payment_date'),tableRows('expenses','expense_date')]);
+ const income=payments.reduce((s,x)=>s+(x.payment_type==='refund'?-Number(x.amount):Number(x.amount)),0);
+ const costs=expenses.reduce((s,x)=>s+Number(x.amount),0);
+ $('incomeTotal').textContent=money(income);$('expenseTotal').textContent=money(costs);$('netTotal').textContent=money(income-costs);
+ const lines=[...payments.map(x=>({...x,_kind:x.payment_type==='refund'?'استرجاع':'مدخول',_date:x.payment_date,_amount:(x.payment_type==='refund'?-1:1)*Number(x.amount)})),...expenses.map(x=>({...x,_kind:'مصروف — '+x.category,_date:x.expense_date,_amount:-Number(x.amount)}))].sort((a,b)=>String(b._date).localeCompare(String(a._date))).slice(0,30);
+ $('financeList').innerHTML=lines.length?lines.map(x=>'<div class="data-row"><b>'+safe(x._kind)+'</b><p>'+safe(x.customer_name||x.description||x.note||'—')+' | '+safe(x._date)+'</p><strong>'+money(x._amount)+'</strong></div>').join(''):'<p class="empty">لا توجد حركات مالية.</p>';
+ return {income,costs,net:income-costs};
+}
+async function loadDocuments(){
+ const rows=await tableRows('print_documents','doc_date');
+ $('documentsList').innerHTML=rows.length?rows.map(x=>'<div class="data-row"><b>'+safe(x.doc_type==='devis'?'DEVIS':'FACTURE')+' #'+safe(x.doc_number)+'</b><p>'+safe(x.customer_name)+' | '+safe(x.description)+'</p><p>الكمية: '+safe(x.quantity)+' | الإجمالي: <b>'+money(x.total)+'</b> | '+safe(x.doc_date)+'</p><button class="printDoc" data-id="'+x.id+'">طباعة / إعادة طباعة</button></div>').join(''):'<div class="panel empty">لا توجد وثائق محفوظة.</div>';
+}
+async function loadReports(){
+ const [docs,stock,fin]=await Promise.all([tableRows('print_documents','doc_date'),tableRows('inventory_items','name'),loadFinance()]);
+ $('reportOrders').textContent=allOrders.length;$('reportDocs').textContent=docs.length;$('reportStock').textContent=stock.length;
+ $('reportSummary').innerHTML='<p>إجمالي الطلبات المسجلة: <b>'+allOrders.length+'</b></p><p>عدد عروض الأسعار: <b>'+docs.filter(x=>x.doc_type==='devis').length+'</b></p><p>عدد الفواتير: <b>'+docs.filter(x=>x.doc_type==='facture').length+'</b></p><p>صافي الحركة المالية: <b>'+money(fin.net)+'</b></p>';
+}
+async function printDocument(id){
+ const {data,error}=await db.from('print_documents').select('*').eq('id',id).single();if(error)throw error;
+ const x=data;const title=x.doc_type==='devis'?'DEVIS / عرض سعر':'FACTURE / فاتورة';
+ const html='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>'+safe(title)+'</title><style>body{font-family:Tahoma,Arial;padding:35px;color:#183044}header{border-bottom:3px solid #087fc1;padding-bottom:15px}h1{color:#087fc1}table{width:100%;border-collapse:collapse;margin-top:30px}td,th{border:1px solid #ccd8df;padding:12px;text-align:right}.total{font-size:22px;font-weight:bold;margin-top:25px}.muted{color:#617989}@media print{button{display:none}}</style><header><h1>PANORAMA PRINT</h1><p>'+title+' — رقم الوثيقة: '+safe(x.doc_number)+'</p></header><p>الزبون: <b>'+safe(x.customer_name)+'</b></p><p>الهاتف: '+safe(x.customer_phone||'—')+'</p><p>التاريخ: '+safe(x.doc_date)+'</p><table><tr><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr><tr><td>'+safe(x.description)+'</td><td>'+safe(x.quantity)+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.total)+'</td></tr></table><p class="total">المبلغ الإجمالي: '+money(x.total)+'</p><p>'+safe(x.notes||'')+'</p><p class="muted">شكراً لثقتكم في PANORAMA PRINT</p><script>window.onload=()=>window.print()<\/script></html>';
+ const w=window.open('','_blank');if(!w)throw new Error('اسمح بفتح النوافذ المنبثقة لإتمام الطباعة');w.document.write(html);w.document.close();
+}
+$('pricingForm').addEventListener('submit',async e=>{e.preventDefault();const row={service_name:$('priceService').value.trim(),unit:$('priceUnit').value.trim(),sale_price:Number($('priceSale').value),estimated_cost:Number($('priceCost').value)};const {error}=await db.from('service_prices').upsert(row,{onConflict:'owner_id,service_name'});if(error)return errMsg(error);e.target.reset();$('priceUnit').value='قطعة';$('priceCost').value=0;await loadPricing();});
+$('pricingList').addEventListener('click',async e=>{const b=e.target.closest('.delPricing');if(!b||!confirm('حذف هذا السعر؟'))return;const {error}=await db.from('service_prices').delete().eq('id',b.dataset.id);if(error)return errMsg(error);loadPricing();});
+$('stockForm').addEventListener('submit',async e=>{e.preventDefault();const qty=Number($('stockQty').value);const row={name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,color:$('stockColor').value.trim()||null,quantity:qty,min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)};const {data,error}=await db.from('inventory_items').insert(row).select('id').single();if(error)return errMsg(error);if(qty>0){const m=await db.from('inventory_movements').insert({item_id:data.id,movement_type:'in',quantity:qty,unit_cost:row.unit_cost,note:'رصيد أولي'});if(m.error)return errMsg(m.error);}e.target.reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;await loadStock();});
+$('stockList').addEventListener('click',async e=>{const m=e.target.closest('.stockMove'),d=e.target.closest('.stockDelete');if(m){const amount=Number(prompt('أدخل الكمية بالمقدار '+(m.dataset.type==='in'?'الذي تريد إدخاله':'الذي تريد إخراجه')+' (يمكن استعمال 0.5):'));if(!Number.isFinite(amount)||amount<=0)return;const {data:item,error}=await db.from('inventory_items').select('*').eq('id',m.dataset.id).single();if(error)return errMsg(error);if(m.dataset.type==='out'&&amount>Number(item.quantity))return alert('الكمية المطلوبة أكبر من المخزون المتوفر.');const next=m.dataset.type==='in'?Number(item.quantity)+amount:Number(item.quantity)-amount;const u=await db.from('inventory_items').update({quantity:next}).eq('id',item.id);if(u.error)return errMsg(u.error);const ins=await db.from('inventory_movements').insert({item_id:item.id,movement_type:m.dataset.type,quantity:amount,unit_cost:item.unit_cost,note:m.dataset.type==='in'?'إدخال مخزون':'استهلاك / إخراج'});if(ins.error)return errMsg(ins.error);await loadStock();}if(d&&confirm('حذف المادة وحركاتها؟')){const {error}=await db.from('inventory_items').delete().eq('id',d.dataset.id);if(error)return errMsg(error);loadStock();}});
+$('incomeForm').addEventListener('submit',async e=>{e.preventDefault();const row={customer_name:$('incomeCustomer').value.trim()||null,amount:Number($('incomeAmount').value),note:$('incomeNote').value.trim()||null,payment_type:'income'};const {error}=await db.from('print_payments').insert(row);if(error)return errMsg(error);e.target.reset();await loadFinance();});
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const row={expense_date:$('expenseDate').value,category:$('expenseCategory').value,description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value)};const {error}=await db.from('expenses').insert(row);if(error)return errMsg(error);e.target.reset();setTodayInputs();await loadFinance();});
+$('documentForm').addEventListener('submit',async e=>{e.preventDefault();const type=$('docType').value;const number=(type==='devis'?'DV':'FC')+'-'+todayISO().replaceAll('-','')+'-'+String(Date.now()).slice(-5);const qty=Number($('docQty').value),price=Number($('docPrice').value);const row={doc_type:type,doc_number:number,customer_name:$('docCustomer').value.trim(),customer_phone:$('docPhone').value.trim()||null,order_id:$('docOrder').value.trim()||null,description:$('docDescription').value.trim(),quantity:qty,unit_price:price,total:qty*price,notes:$('docNotes').value.trim()||null};const {error}=await db.from('print_documents').insert(row);if(error)return errMsg(error);e.target.reset();$('docQty').value=1;await loadDocuments();});
+$('documentsList').addEventListener('click',async e=>{const b=e.target.closest('.printDoc');if(b)try{await printDocument(b.dataset.id);}catch(err){errMsg(err);}});
+$('loadPricingBtn').addEventListener('click',()=>loadPricing().catch(errMsg));
+$('refreshFinanceBtn').addEventListener('click',()=>loadFinance().catch(errMsg));
+$('refreshStockBtn').addEventListener('click',()=>loadStock().catch(errMsg));
+$('refreshDocsBtn').addEventListener('click',()=>loadDocuments().catch(errMsg));
+$('refreshReportsBtn').addEventListener('click',()=>loadReports().catch(errMsg));
+async function loadManagementModules(){setTodayInputs();const results=await Promise.allSettled([loadPricing(),loadFinance(),loadStock(),loadDocuments()]);const failed=results.find(x=>x.status==='rejected');if(failed)console.warn('Management module setup required:',failed.reason);}
+
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';
  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
  $('loginBtn').disabled=false;
  if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}
- showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);
+ showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats(),loadManagementModules()]);
 });
 document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>{currentView=x.dataset.view;renderOrders();}));
 $('refreshBtn').addEventListener('click',loadOrders);
@@ -286,7 +386,7 @@ $('ordersList').addEventListener('click',async e=>{
  if(e.target.classList.contains('deleteOrder'))await deleteOrder(card);
  if(e.target.classList.contains('sendWhatsapp')&&e.target.dataset.url)window.open(e.target.dataset.url,'_blank','noopener');
 });
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats()]);}})();
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats(),loadManagementModules()]);}})();
 </script>
 </body>
 </html>

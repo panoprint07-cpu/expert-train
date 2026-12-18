@@ -39,11 +39,65 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .empty{text-align:center;padding:25px;color:#a9c2d3}
 .viewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.viewTabs button{background:#1c4059;color:#d8efff}.viewTabs button.active{background:#078bd0;color:#fff}.viewTabs button span{display:inline-block;margin-right:5px;background:#ffffff22;padding:2px 7px;border-radius:20px}
 @media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.panel,.order{padding:14px}.actions select{width:100%}}
+
+/* PANORAMA management upgrade */
+.management-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin:10px 0 18px;position:sticky;top:0;z-index:20;background:#071827}
+.management-nav button{white-space:nowrap;background:#15364e;border:1px solid #28516b;color:#dff4ff;padding:11px 15px}
+.management-nav button.active{background:#078bd0;color:#fff}
+.management-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 20px}
+.management-tile{background:linear-gradient(145deg,#102d43,#0c2234);border:1px solid #28516b;border-radius:15px;padding:17px;text-align:right;min-height:112px}
+.management-tile strong{display:block;font-size:16px;color:#effaff;margin-bottom:8px}
+.management-tile span{font-size:12px;color:#9fc5dc;line-height:1.7}
+.management-tile b{display:block;color:#52c5ff;font-size:24px;margin-top:7px}
+.module-note{border:1px solid #31536a;background:#10283b;border-radius:13px;padding:14px;line-height:1.8;color:#c8e3f4;margin:12px 0}
+.customer-row{background:#10283b;border:1px solid #21465f;border-radius:12px;padding:13px;margin:9px 0}
+.customer-row p{margin:5px 0;line-height:1.6}
+.hidden-view{display:none!important}
+@media(max-width:600px){.management-nav{margin:8px -2px}.management-home{grid-template-columns:1fr 1fr}.management-tile{padding:13px}.management-tile strong{font-size:14px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap"><h1>PANORAMA PRINT</h1><p>لوحة إدارة الطلبات</p></div></header>
 <main class="wrap">
+
+<nav class="management-nav" aria-label="القائمة الرئيسية">
+<button type="button" class="active" data-section="home">الرئيسية</button>
+<button type="button" data-section="orders">الطلبات</button>
+<button type="button" data-section="customers">الزبائن</button>
+<button type="button" data-section="finance">المالية والأرباح</button>
+<button type="button" data-section="stock">المخزون</button>
+<button type="button" data-section="documents">الفواتير و Devis</button>
+<button type="button" data-section="reports">التقارير</button>
+</nav>
+<section id="homeSection">
+<div class="toolbar"><h2>مركز التسيير</h2><span class="tag">PANORAMA PRINT</span></div>
+<div class="management-home">
+<div class="management-tile"><strong>إجمالي الطلبات</strong><span>كل الطلبات المسجلة في النظام</span><b id="homeTotal">0</b></div>
+<div class="management-tile"><strong>طلبات جديدة</strong><span>تحتاج إلى المعالجة</span><b id="homeNew">0</b></div>
+<div class="management-tile"><strong>طلبات جاهزة</strong><span>بانتظار الاستلام</span><b id="homeReady">0</b></div>
+<div class="management-tile"><strong>عدد الزبائن</strong><span>حسب أرقام الهاتف المسجلة</span><b id="homeCustomers">0</b></div>
+</div>
+<div class="module-note">تم ربط هذه المؤشرات بالطلبات الموجودة حالياً. الأقسام المالية والمخزون والفواتير سنربطها بقاعدة بيانات مستقلة قبل اعتمادها، حتى لا نخاطر ببياناتك أو نحسب أرباحاً غير حقيقية.</div>
+</section>
+<section id="customersSection" class="hidden-view">
+<div class="toolbar"><h2>ملف الزبائن</h2><span class="tag">مستخرج من الطلبات المسجلة</span></div>
+<div class="panel"><label for="customerSearch">بحث عن زبون</label><input id="customerSearch" type="search" placeholder="الاسم أو رقم الهاتف..."></div>
+<div id="customersList"></div>
+</section>
+<section id="financeSection" class="hidden-view">
+<h2>المالية والأرباح</h2><div class="module-note">سيتم إضافة تسجيل المداخيل والمصاريف، تكلفة المواد، الأرباح الصافية، والديون. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</div>
+</section>
+<section id="stockSection" class="hidden-view">
+<h2>المخزون والمواد</h2><div class="module-note">سيشمل مخزون DTF وUV DTF وFlex والورق والحبر، مع حركات الدخول والخروج والتنبيه عند انخفاض الكمية. يتطلب إنشاء جداول المخزون أولاً.</div>
+</section>
+<section id="documentsSection" class="hidden-view">
+<h2>الفواتير وعروض الأسعار</h2><div class="module-note">سيكون لكل طلب خيار مستقل: طباعة Devis أو Facture، مع ترقيم الوثائق وحفظها وإعادة طباعتها. سنربطه بالزبون والطلب دون إنشاء فاتورة مكررة.</div>
+</section>
+<section id="reportsSection" class="hidden-view">
+<h2>التقارير</h2><div class="module-note">تقارير يومية وشهرية للمبيعات والمصاريف والأرباح والطلبات الأكثر طلباً، بعد ربط بيانات المالية والمخزون.</div>
+</section>
+
 <section id="loginBox" class="panel login">
 <h2>تسجيل الدخول</h2>
 <form id="loginForm">
@@ -53,7 +107,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </form>
 </section>
 <section id="dashboard" class="hidden">
-<div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
+<section id="ordersSection"><div class="toolbar"><h2>الطلبات المسجلة</h2><div class="actions"><button id="refreshBtn" class="secondary">تحديث</button><button id="logoutBtn" class="secondary">خروج</button></div></div>
 <div class="viewTabs" role="tablist" aria-label="أقسام الطلبات">
 <button type="button" class="active" data-view="active">الطلبات الجارية <span id="activeCount">0</span></button>
 <button type="button" data-view="ready">الطلبات الجاهزة <span id="readyCount">0</span></button>
@@ -84,6 +138,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 <p id="message" class="muted"></p><div id="ordersList"></div>
 </section>
+</section>
 </main>
 <script>
 const SUPABASE_URL='https://vtyyrzexxlujzywlhcme.supabase.co';
@@ -105,6 +160,23 @@ function updateStats(){
  $('totalCount').textContent=allOrders.length;
  $('newCount').textContent=allOrders.filter(o=>(o.status||'new')==='new').length;
  $('todayCount').textContent=allOrders.filter(o=>localDay(o.created_at)===today).length;
+}
+function updateManagementHome(){
+ $('homeTotal').textContent=allOrders.length;
+ $('homeNew').textContent=allOrders.filter(o=>(o.status||'new')==='new').length;
+ $('homeReady').textContent=allOrders.filter(o=>(o.status||'new')==='ready').length;
+ $('homeCustomers').textContent=new Set(allOrders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
+}
+function renderCustomers(){
+ const term=($('customerSearch')?.value||'').trim().toLowerCase();
+ const map=new Map();
+ allOrders.forEach(o=>{const key=String(o.phone||'').trim()||('name:'+String(o.customer_name||''));if(!map.has(key))map.set(key,{name:o.customer_name||'—',phone:o.phone||'—',orders:0,last:o.created_at});const x=map.get(key);x.orders++;if(o.created_at&&(!x.last||o.created_at>x.last))x.last=o.created_at;});
+ const rows=[...map.values()].filter(x=>(x.name+' '+x.phone).toLowerCase().includes(term)).sort((a,b)=>b.orders-a.orders);
+ $('customersList').innerHTML=rows.length?rows.map(x=>'<article class="customer-row"><strong>'+safe(x.name)+'</strong><p>الهاتف: '+safe(x.phone)+'</p><p>عدد الطلبات: '+x.orders+'</p><p class="muted">آخر طلب: '+safe(x.last?new Date(x.last).toLocaleDateString('ar-DZ'):'—')+'</p></article>').join(''):'<div class="panel empty">لا يوجد زبائن مطابقون للبحث.</div>';
+}
+function showManagementSection(name){
+ ['home','orders','customers','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
+ document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===name));
 }
 function renderOrders(){
  const term=$('searchInput').value.trim().toLowerCase(), filter=$('statusFilter').value;
@@ -168,7 +240,7 @@ async function loadOrders(){
   $('schemaNotice').textContent='تنبيه: عمود حالة الطلب غير موجود حالياً. عرض الطلبات يعمل، لكن حفظ الحالة يحتاج إضافة عمود status في قاعدة البيانات.';
   $('schemaNotice').classList.remove('hidden');
  }else{$('schemaNotice').classList.add('hidden');}
- updateStats();renderOrders();$('message').textContent=allOrders.length?'':'لا توجد طلبات مسجلة حالياً.';
+ updateStats();renderOrders();$('message').textContent=allOrders.length?'':'لا توجد طلبات مسجلة حالياً.';updateManagementHome();renderCustomers();
 }
 async function saveStatus(card){
  const id=card.dataset.id;const status=card.querySelector('.statusSelect').value;
@@ -204,6 +276,8 @@ $('refreshBtn').addEventListener('click',loadOrders);
 $('refreshVisitorsBtn').addEventListener('click',loadVisitorStats);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});
 $('searchInput').addEventListener('input',renderOrders);
+$('customerSearch').addEventListener('input',renderCustomers);
+document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>showManagementSection(b.dataset.section)));
 $('statusFilter').addEventListener('change',renderOrders);
 $('ordersList').addEventListener('click',async e=>{
  const card=e.target.closest('.order');if(!card)return;

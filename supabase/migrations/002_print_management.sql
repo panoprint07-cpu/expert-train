@@ -37,7 +37,7 @@ create table if not exists public.expenses (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.order_payments (
+create table if not exists public.print_payments (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   order_id text,
@@ -81,14 +81,14 @@ create table if not exists public.service_prices (
 alter table public.inventory_items enable row level security;
 alter table public.inventory_movements enable row level security;
 alter table public.expenses enable row level security;
-alter table public.order_payments enable row level security;
+alter table public.print_payments enable row level security;
 alter table public.print_documents enable row level security;
 alter table public.service_prices enable row level security;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['inventory_items','inventory_movements','expenses','order_payments','print_documents','service_prices']
+  foreach t in array array['inventory_items','inventory_movements','expenses','print_payments','print_documents','service_prices']
   loop
     execute format('drop policy if exists %I on public.%I', t || '_owner_all', t);
     execute format('create policy %I on public.%I for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid())', t || '_owner_all', t);
@@ -98,6 +98,6 @@ end $$;
 create index if not exists inventory_items_owner_idx on public.inventory_items(owner_id);
 create index if not exists inventory_movements_item_idx on public.inventory_movements(owner_id,item_id,created_at desc);
 create index if not exists expenses_owner_date_idx on public.expenses(owner_id,expense_date desc);
-create index if not exists payments_owner_date_idx on public.order_payments(owner_id,payment_date desc);
+create index if not exists payments_owner_date_idx on public.print_payments(owner_id,payment_date desc);
 create index if not exists documents_owner_date_idx on public.print_documents(owner_id,doc_date desc);
 create index if not exists service_prices_owner_idx on public.service_prices(owner_id);

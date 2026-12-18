@@ -61,6 +61,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .data-row.low{border-color:#a87935}
 .data-row .actions{margin-top:8px}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+/* clean light workspace theme */
+body{background:#f1f5fb;color:#20384b}header{background:linear-gradient(120deg,#075b91,#078bc8);box-shadow:0 3px 14px #0b548022}.management-nav{background:#f1f5fb}.management-nav button{background:#fff;border:1px solid #d8e4ee;color:#36556b;box-shadow:0 2px 8px #153d5610}.management-nav button.active{background:#087fba;color:#fff}.panel,.stat,.order,.data-row,.customer-row{background:#fff;border:1px solid #e0e9f1;color:#294357;box-shadow:0 4px 14px #183b5510}.management-tile{background:linear-gradient(145deg,#fff,#f4faff);border:1px solid #dceaf4;box-shadow:0 4px 14px #183b550c}.management-tile strong{color:#23445b}.management-tile span,.muted{color:#71899a}.management-tile b,.stat strong{color:#087fba}.module-note{background:#f7fbff;border-color:#d9e9f4;color:#49677b}input,select{background:#fff;color:#213b4d;border-color:#d4e1eb}input::placeholder{color:#9aabb8}.secondary{background:#eaf3fa;color:#276080}.tag{background:#e6f4fc;color:#0879b5}.notice{background:#fff7df;color:#795b13;border-color:#eed58b}.empty{color:#71899a}
 </style>
 </head>
 <body>
@@ -80,6 +82,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" class="active" data-section="home">الرئيسية</button>
 <button type="button" data-section="orders">الطلبات</button>
 <button type="button" data-section="customers">الزبائن</button>
+<button type="button" data-section="services">الخدمات</button>
 <button type="button" data-section="pricing">التسعير</button>
 <button type="button" data-section="finance">المالية والأرباح</button>
 <button type="button" data-section="stock">المخزون</button>
@@ -100,6 +103,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="toolbar"><h2>ملف الزبائن</h2><span class="tag">مستخرج من الطلبات المسجلة</span></div>
 <div class="panel"><label for="customerSearch">بحث عن زبون</label><input id="customerSearch" type="search" placeholder="الاسم أو رقم الهاتف..."></div>
 <div id="customersList"></div>
+</section>
+<section id="servicesSection" class="hidden-view">
+<div class="toolbar"><h2>الخدمات المسجلة</h2><button class="secondary" id="refreshServicesBtn">تحديث</button></div><div id="servicesList"></div>
 </section>
 <section id="pricingSection" class="hidden-view">
 <div class="toolbar"><h2>تسعير الخدمات</h2><button class="secondary" id="loadPricingBtn">تحديث</button></div>
@@ -223,7 +229,7 @@ function renderCustomers(){
  $('customersList').innerHTML=rows.length?rows.map(x=>'<article class="customer-row"><strong>'+safe(x.name)+'</strong><p>الهاتف: '+safe(x.phone)+'</p><p>عدد الطلبات: '+x.orders+'</p><p class="muted">آخر طلب: '+safe(x.last?new Date(x.last).toLocaleDateString('ar-DZ'):'—')+'</p></article>').join(''):'<div class="panel empty">لا يوجد زبائن مطابقون للبحث.</div>';
 }
 function showManagementSection(name){
- ['home','orders','customers','pricing','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
+ ['home','orders','customers','services','pricing','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
  document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===name));
 }
 function renderOrders(){
@@ -318,6 +324,7 @@ const todayISO=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algie
 async function tableRows(table,orderCol='created_at'){const r=await db.from(table).select('*').order(orderCol,{ascending:false});if(r.error)throw r.error;return r.data||[];}
 function setTodayInputs(){['expenseDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=todayISO();});}
 function errMsg(e){alert('تعذر إتمام العملية: '+(e?.message||e));}
+async function loadServices(){const r=await db.from('services').select('*').order('name');if(r.error)throw r.error;const rows=r.data||[];$('servicesList').innerHTML=rows.length?rows.map(x=>'<div class="data-row"><b>'+safe(x.name)+'</b><p>الحالة: '+(x.active===false?'غير مفعّلة':'مفعّلة')+'</p></div>').join(''):'<div class="panel empty">لا توجد خدمات.</div>';}
 async function loadPricing(){
  const rows=await tableRows('service_prices','service_name');
  $('pricingList').innerHTML=rows.length?rows.map(x=>'<div class="data-row"><b>'+safe(x.service_name)+'</b><p>الوحدة: '+safe(x.unit)+' | البيع: '+money(x.sale_price)+' | التكلفة: '+money(x.estimated_cost)+'</p><button class="danger delPricing" data-id="'+x.id+'">حذف</button></div>').join(''):'<div class="panel empty">لا توجد أسعار محفوظة بعد.</div>';
@@ -359,11 +366,12 @@ $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const ro
 $('documentForm').addEventListener('submit',async e=>{e.preventDefault();const type=$('docType').value;const number=(type==='devis'?'DV':'FC')+'-'+todayISO().replaceAll('-','')+'-'+String(Date.now()).slice(-5);const qty=Number($('docQty').value),price=Number($('docPrice').value);const row={doc_type:type,doc_number:number,customer_name:$('docCustomer').value.trim(),customer_phone:$('docPhone').value.trim()||null,order_id:$('docOrder').value.trim()||null,description:$('docDescription').value.trim(),quantity:qty,unit_price:price,total:qty*price,notes:$('docNotes').value.trim()||null};const {error}=await db.from('print_documents').insert(row);if(error)return errMsg(error);e.target.reset();$('docQty').value=1;await loadDocuments();});
 $('documentsList').addEventListener('click',async e=>{const b=e.target.closest('.printDoc');if(b)try{await printDocument(b.dataset.id);}catch(err){errMsg(err);}});
 $('loadPricingBtn').addEventListener('click',()=>loadPricing().catch(errMsg));
+$('refreshServicesBtn').addEventListener('click',()=>loadServices().catch(errMsg));
 $('refreshFinanceBtn').addEventListener('click',()=>loadFinance().catch(errMsg));
 $('refreshStockBtn').addEventListener('click',()=>loadStock().catch(errMsg));
 $('refreshDocsBtn').addEventListener('click',()=>loadDocuments().catch(errMsg));
 $('refreshReportsBtn').addEventListener('click',()=>loadReports().catch(errMsg));
-async function loadManagementModules(){setTodayInputs();const results=await Promise.allSettled([loadPricing(),loadFinance(),loadStock(),loadDocuments()]);const failed=results.find(x=>x.status==='rejected');if(failed)console.warn('Management module setup required:',failed.reason);}
+async function loadManagementModules(){setTodayInputs();const results=await Promise.allSettled([loadServices(),loadPricing(),loadFinance(),loadStock(),loadDocuments()]);const failed=results.find(x=>x.status==='rejected');if(failed)console.warn('Management module setup required:',failed.reason);}
 
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';

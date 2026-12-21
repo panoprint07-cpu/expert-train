@@ -37,6 +37,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
 .actions select{width:auto;min-width:145px;margin:0}
 .empty{text-align:center;padding:25px;color:#a9c2d3}
+.order-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border-radius:10px;font-weight:bold}.order-notice.cancelled{background:#fff0f1;border:1px solid #f2c4ca;color:#a83243}.order-notice.overdue{background:#fff6e6;border:1px solid #f0d39a;color:#93610a}.order-notice button{font-size:12px;padding:8px 11px}
 .viewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.viewTabs button{background:#1c4059;color:#d8efff}.viewTabs button.active{background:#078bd0;color:#fff}.viewTabs button span{display:inline-block;margin-right:5px;background:#ffffff22;padding:2px 7px;border-radius:20px}
 @media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.panel,.order{padding:14px}.actions select{width:100%}}
 
@@ -232,6 +233,18 @@ function showManagementSection(name){
  ['home','orders','customers','services','pricing','finance','stock','documents','reports'].forEach(k=>{const el=$(k+'Section');if(el)el.classList.toggle('hidden-view',k!==name);});
  document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===name));
 }
+function isOverdue(o){
+ const st=o.status||'new';
+ if(['delivered','cancelled'].includes(st))return false;
+ const created=o.created_at?new Date(o.created_at).getTime():NaN;
+ return Number.isFinite(created) && Date.now()-created >= 4*24*60*60*1000;
+}
+function notificationFor(o){
+ const st=o.status||'new';
+ if(st==='cancelled')return {label:'ملغاة',kind:'cancelled',message:'السلام عليكم '+(o.customer_name||'')+'، نعلمكم بأنه تم إلغاء طلبكم لدى PANORAMA PRINT. إذا كان الإلغاء غير مقصود، يرجى التواصل معنا. شكراً لتفهمكم.'};
+ if(isOverdue(o))return {label:'متأخرة',kind:'overdue',message:'السلام عليكم '+(o.customer_name||'')+'، نعتذر منكم لأن طلبكم لدى PANORAMA PRINT تأخر عن الموعد المتوقع. نعتذر عن الإزعاج، وسنتواصل معكم لتوضيح المستجدات. شكراً على تفهمكم.'};
+ return null;
+}
 function renderOrders(){
  const term=$('searchInput').value.trim().toLowerCase(), filter=$('statusFilter').value;
  const active=['new','confirmed','in_progress'], archived=['delivered','cancelled'];
@@ -251,9 +264,13 @@ function renderOrders(){
    ? 'السلام عليكم '+(o.customer_name||'')+' 🌟\n\nشكراً على ثقتك في PANORAMA PRINT 💙 نتمنى تكون الخدمة عجبتك. مرحبا بيك ديما.'
    : 'السلام عليكم '+(o.customer_name||'')+' 🌟\n\nطلبك راهو وصل وتأكد عندنا في PANORAMA PRINT 🖨️💙\n\nإذا عندك أي استفسار أو تحتاج أي معلومة، تفضل راسلنا. شكراً على ثقتك بنا ❤️';
   const waUrl=waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg):'';
+  const notice=notificationFor(o);
+  const noticeUrl=notice&&waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(notice.message):'';
+  const noticeHtml=notice?'<div class="order-notice '+notice.kind+'"><span>🔔 '+notice.label+'</span><button type="button" class="whatsapp noticeWhatsapp" data-url="'+safe(noticeUrl)+'" '+(noticeUrl?'':'disabled')+'>'+(noticeUrl?'إرسال رسالة واتساب':'لا يوجد رقم هاتف')+'</button></div>':'';
   const options=Object.keys(STATUS).map(k=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+STATUS[k]+'</option>').join('');
   return '<article class="order" data-id="'+safe(o.id)+'"><h3>'+safe(o.customer_name)+' <span class="tag">'+safe(service)+'</span><span class="tag">'+safe(statusName(st))+'</span></h3>'+
    '<p><b>الهاتف:</b> '+safe(o.phone)+'</p><p><b>الكمية:</b> '+safe(o.quantity)+'</p><p><b>المقاس:</b> '+safe(o.size)+'</p><p><b>التفاصيل:</b> '+safe(o.details)+'</p><p class="muted"><b>التاريخ:</b> '+safe(date)+'</p>'+
+   noticeHtml+
    '<div class="actions"><select class="statusSelect" aria-label="حالة الطلب">'+options+'</select><button class="saveStatus">حفظ الحالة</button><button class="whatsapp sendWhatsapp" data-url="'+safe(waUrl)+'" '+(waUrl?'':'disabled')+'>'+(waUrl?(st==='ready'?'إعلام الزبون بالجاهزية':'واتساب'):'لا يوجد رقم هاتف')+'</button><button class="danger deleteOrder">حذف الطلب</button></div></article>';
  }).join('');
 }

@@ -424,7 +424,7 @@ $('ordersList').addEventListener('click',async e=>{
  const card=e.target.closest('.order');if(!card)return;
  if(e.target.classList.contains('saveStatus'))await saveStatus(card);
  if(e.target.classList.contains('deleteOrder'))await deleteOrder(card);
- if(e.target.classList.contains('sendWhatsapp')&&e.target.dataset.url)window.open(e.target.dataset.url,'_blank','noopener');
+ if((e.target.classList.contains('sendWhatsapp')||e.target.classList.contains('noticeWhatsapp'))&&e.target.dataset.url)window.open(e.target.dataset.url,'_blank','noopener');
 });
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats(),loadManagementModules()]);}})();
 </script>

@@ -411,8 +411,16 @@ $('loginForm').addEventListener('submit',async e=>{
  if(error){$('loginError').textContent='تعذر الدخول: '+error.message;return;}
  showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats(),loadManagementModules()]);
 });
-document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>{currentView=x.dataset.view;renderOrders();}));
- document.querySelectorAll('[data-notice-view]').forEach(x=>x.addEventListener('click',()=>{currentNoticeView=x.dataset.noticeView;renderOrders();}));
+document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>{
+ currentView=x.dataset.view;
+ if(currentView==='notifications')$('statusFilter').value='all';
+ renderOrders();
+}));
+ document.querySelectorAll('[data-notice-view]').forEach(x=>x.addEventListener('click',()=>{
+ currentNoticeView=x.dataset.noticeView;
+ $('statusFilter').value='all';
+ renderOrders();
+}));
 $('refreshBtn').addEventListener('click',loadOrders);
 $('refreshVisitorsBtn').addEventListener('click',loadVisitorStats);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});

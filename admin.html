@@ -38,7 +38,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions select{width:auto;min-width:145px;margin:0}
 .empty{text-align:center;padding:25px;color:#a9c2d3}
 .order-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border-radius:10px;font-weight:bold}.order-notice.cancelled{background:#fff0f1;border:1px solid #f2c4ca;color:#a83243}.order-notice.overdue{background:#fff6e6;border:1px solid #f0d39a;color:#93610a}.order-notice button{font-size:12px;padding:8px 11px}
-.viewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.viewTabs button{background:#1c4059;color:#d8efff}.viewTabs button.active{background:#078bd0;color:#fff}.viewTabs button span{display:inline-block;margin-right:5px;background:#ffffff22;padding:2px 7px;border-radius:20px}
+.viewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.viewTabs button{background:#1c4059;color:#d8efff}.viewTabs button.active{background:#078bd0;color:#fff}.viewTabs button span{display:inline-block;margin-right:5px;background:#ffffff22;padding:2px 7px;border-radius:20px}.viewTabs button.notificationsTab{background:#b42332;color:#fff}.viewTabs button.notificationsTab.active{background:#d92d3e}.noticeSubTabs{margin-top:-6px;padding:10px;background:#fff5f5;border:1px solid #f2c4ca;border-radius:12px}.noticeSubTabs button{background:#8f2632;color:#fff}.noticeSubTabs button.active{background:#d92d3e;color:#fff}.hidden-view{display:none!important}
 @media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.panel,.order{padding:14px}.actions select{width:100%}}
 
 /* PANORAMA management upgrade */
@@ -167,6 +167,11 @@ body{background:#f1f5fb;color:#20384b}header{background:linear-gradient(120deg,#
 <button type="button" class="active" data-view="active">الطلبات الجارية <span id="activeCount">0</span></button>
 <button type="button" data-view="ready">الطلبات الجاهزة <span id="readyCount">0</span></button>
 <button type="button" data-view="archive">الأرشيف <span id="archiveCount">0</span></button>
+<button type="button" class="notificationsTab" data-view="notifications">🔴 إشعارات <span id="notificationsCount">0</span></button>
+</div>
+<div id="noticeSubTabs" class="viewTabs noticeSubTabs hidden-view" role="tablist" aria-label="أنواع الإشعارات">
+<button type="button" class="active" data-notice-view="cancelled">ملغاة <span id="cancelledNoticeCount">0</span></button>
+<button type="button" data-notice-view="overdue">متأخرة <span id="overdueNoticeCount">0</span></button>
 </div>
 <div class="stats">
 <div class="stat">كل الطلبات<strong id="totalCount">0</strong></div>
@@ -204,6 +209,7 @@ const ADMIN_WHATSAPP='213699137362';
 const STATUS={new:'جديد',confirmed:'مؤكد',in_progress:'قيد الإنجاز',ready:'جاهز',delivered:'تم التسليم',cancelled:'ملغي'};
 let allOrders=[];
 let currentView='active';
+let currentNoticeView='cancelled';
 let serviceMap=new Map();
 let hasStatusColumn=false;
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -248,13 +254,21 @@ function notificationFor(o){
 function renderOrders(){
  const term=$('searchInput').value.trim().toLowerCase(), filter=$('statusFilter').value;
  const active=['new','confirmed','in_progress'], archived=['delivered','cancelled'];
- const inView=o=>{const st=o.status||'new';return currentView==='ready'?st==='ready':currentView==='archive'?archived.includes(st):active.includes(st);};
+ const noticeOrders=allOrders.filter(o=>!!notificationFor(o));
+ const cancelledNotices=allOrders.filter(o=>(o.status||'new')==='cancelled');
+ const overdueNotices=allOrders.filter(o=>isOverdue(o));
+ const inView=o=>{const st=o.status||'new';return currentView==='notifications'?!!notificationFor(o)&&notificationFor(o).kind===currentNoticeView:currentView==='ready'?st==='ready':currentView==='archive'?archived.includes(st):active.includes(st);};
  $('activeCount').textContent=allOrders.filter(o=>active.includes(o.status||'new')).length;
  $('readyCount').textContent=allOrders.filter(o=>(o.status||'new')==='ready').length;
  $('archiveCount').textContent=allOrders.filter(o=>archived.includes(o.status||'new')).length;
+ $('notificationsCount').textContent=noticeOrders.length;
+ $('cancelledNoticeCount').textContent=cancelledNotices.length;
+ $('overdueNoticeCount').textContent=overdueNotices.length;
+ $('noticeSubTabs').classList.toggle('hidden-view',currentView!=='notifications');
  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===currentView));
+ document.querySelectorAll('[data-notice-view]').forEach(x=>x.classList.toggle('active',x.dataset.noticeView===currentNoticeView));
  const rows=allOrders.filter(o=>inView(o)&&[o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(term))&&(filter==='all'||(o.status||'new')===filter));
- if(!rows.length){const msg=currentView==='ready'?'لا توجد طلبات جاهزة حالياً.':currentView==='archive'?'الأرشيف فارغ حالياً.':'لا توجد طلبات جارية تطابق البحث أو التصفية.';$('ordersList').innerHTML='<div class="panel empty">'+msg+'</div>';return;}
+ if(!rows.length){const msg=currentView==='notifications'?(currentNoticeView==='cancelled'?'لا توجد طلبات ملغاة حالياً.':'لا توجد طلبات متأخرة حالياً.'):currentView==='ready'?'لا توجد طلبات جاهزة حالياً.':currentView==='archive'?'الأرشيف فارغ حالياً.':'لا توجد طلبات جارية تطابق البحث أو التصفية.';$('ordersList').innerHTML='<div class="panel empty">'+msg+'</div>';return;}
  $('ordersList').innerHTML=rows.map(o=>{
   const service=serviceMap.get(String(o.service_id))||'غير معروف', date=o.created_at?new Date(o.created_at).toLocaleString('ar-DZ',{timeZone:'Africa/Algiers'}):'—', st=o.status||'new';
   const phone=String(o.phone||'').replace(/\D/g,''), waPhone=phone.startsWith('0')?'213'+phone.slice(1):phone;
@@ -398,6 +412,7 @@ $('loginForm').addEventListener('submit',async e=>{
  showDashboard(true);await Promise.all([loadOrders(),loadVisitorStats(),loadManagementModules()]);
 });
 document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>{currentView=x.dataset.view;renderOrders();}));
+ document.querySelectorAll('[data-notice-view]').forEach(x=>x.addEventListener('click',()=>{currentNoticeView=x.dataset.noticeView;renderOrders();}));
 $('refreshBtn').addEventListener('click',loadOrders);
 $('refreshVisitorsBtn').addEventListener('click',loadVisitorStats);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showDashboard(false);});

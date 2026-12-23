@@ -530,8 +530,8 @@ function whatsappPhone(value){
 }
 function orderCompletionMessage(order){
  const items=getOrderItems(order);
- const lines=items.map(x=>'• '+x.serviceName+' | الكمية: '+x.qty+' | سعر الوحدة: '+money(x.unit)+' | المجموع: '+money(x.subtotal)).join('\\n');
- return 'تفاصيل الطلبية:\\n'+(lines||'• الطلبية المسجلة')+'\\nالإجمالي: '+money(getOrderTotal(order));
+ const lines=items.map(x=>'• '+x.serviceName+' × '+x.qty+' = '+money(x.subtotal)).join('\\n');
+ return (lines||'تفاصيل الطلبية')+'\\nالإجمالي: '+money(getOrderTotal(order));
 }
 function openClientDetails(key){
  const clientGroups=new Map();

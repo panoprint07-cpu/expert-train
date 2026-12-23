@@ -257,6 +257,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <button class="navbtn" data-page="prices"><span class="ico">💰</span> Tarifs des services</button>
   <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
   <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
+  <button class="navbtn" data-page="reports"><span class="ico">📊</span> التقارير</button>
   <button class="navbtn" data-page="profit"><span class="ico">📈</span> الأرباح</button>
    <div class="side-note">Chaque commande commence par un devis et n’est enregistrée qu’après votre confirmation.</div>
   </aside>
@@ -352,6 +353,14 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field full"><button class="btn" type="submit">＋ Enregistrer la dépense</button><div id="expenseMessage" class="muted"></div></div>
     </form></div>
     <div class="panel"><h2>Historique des dépenses</h2><div class="toolbar"><input id="expenseSearch" type="search" placeholder="بحث عن مصروف..." aria-label="بحث عن مصروف"><select id="expenseFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div><div id="expensesTable" class="empty">Chargement…</div></div>
+   </section>
+   <section id="page-reports" class="page hidden">
+    <div class="pagehead"><div><h1>التقارير — Rapports</h1><p>تقارير النشاط حسب الفترة، مع إمكانية الطباعة أو الحفظ PDF.</p></div></div>
+    <div class="panel"><div class="form-grid">
+     <div class="field"><label for="reportStart">من تاريخ</label><input id="reportStart" type="date" required></div>
+     <div class="field"><label for="reportEnd">إلى تاريخ</label><input id="reportEnd" type="date" required></div>
+     <div class="field full"><div class="quote-actions"><button class="btn" type="button" id="generateReportBtn">عرض التقرير</button><button class="btn secondary" type="button" id="printReportBtn">طباعة / حفظ PDF</button></div><div class="muted" id="reportMessage">اختر الفترة ثم اضغط «عرض التقرير».</div></div>
+    </div></div><div id="reportPreview"></div>
    </section>
    <section id="page-profit" class="page hidden">
     <div class="pagehead"><div><h1>الأرباح — Bénéfice</h1><p>تابع تكلفة المواد والفائدة في كل طلبية تم تسليمها.</p></div></div>
@@ -728,6 +737,8 @@ function startOrderForService(serviceId){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('clientSearch').addEventListener('input',renderClients);
+$('generateReportBtn').addEventListener('click',renderReport);
+$('printReportBtn').addEventListener('click',printReport);
 $('expenseSearch').addEventListener('input',renderExpenses);
 $('expenseFilterCategory').addEventListener('change',renderExpenses);
 $('stockSearch').addEventListener('input',renderStock);
@@ -774,6 +785,26 @@ function renderPrices(){
  const active=services.filter(s=>s.active!==false);
  $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>Service</th><th>Prix actuel</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Aucun service.</div>';
 }
+function reportDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});}
+function buildReport(){
+ const start=$('reportStart').value,end=$('reportEnd').value;
+ if(!start||!end||start>end){$('reportMessage').textContent='حدد تاريخ بداية ونهاية صحيحين.';return null;}
+ const delivered=orders.filter(o=>(o.status||'new')==='delivered'&&reportDate(o.created_at)>=start&&reportDate(o.created_at)<=end);
+ const deliveredIds=new Set(orders.filter(o=>(o.status||'new')==='delivered').map(o=>String(o.id)));
+ const periodPayments=payments.filter(p=>deliveredIds.has(String(p.order_id))&&reportDate(p.payment_date)>=start&&reportDate(p.payment_date)<=end);
+ const received=periodPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const periodExpenses=expenses.filter(x=>String(x.expense_date||'')>=start&&String(x.expense_date||'')<=end);
+ const expenseTotal=periodExpenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const otherExpenses=periodExpenses.filter(x=>!String(x.category||'').toLowerCase().includes('matières premières')).reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const sales=delivered.reduce((sum,o)=>sum+getOrderTotal(o),0),materials=delivered.reduce((sum,o)=>sum+getOrderMaterialCost(o),0);
+ const missing=delivered.filter(o=>!String(o.details||'').match(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i)).length,profit=missing?null:sales-materials-otherExpenses;
+ const expenseRows=periodExpenses.slice().sort((a,b)=>String(b.expense_date).localeCompare(String(a.expense_date))).map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.expense_date)+'</td><td>'+money(x.amount)+'</td></tr>').join('');
+ const orderRows=delivered.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(o=>'<tr><td>'+safe(o.customer_name)+'</td><td>'+safe(reportDate(o.created_at))+'</td><td>'+money(getOrderTotal(o))+'</td></tr>').join('');
+ const html='<div class="panel report-screen"><div class="toolbar"><h2>ملخص الفترة</h2><span class="pill">'+safe(start)+' — '+safe(end)+'</span></div><div class="cards"><div class="stat"><small>الطلبيات المسلّمة</small><strong>'+delivered.length+'</strong></div><div class="stat"><small>المقبوض من الطلبيات المسلّمة</small><strong>'+money(received)+'</strong></div><div class="stat"><small>مجموع المصاريف</small><strong>'+money(expenseTotal)+'</strong></div><div class="stat"><small>الربح الصافي حسب معادلة التطبيق</small><strong>'+(profit===null?'غير مكتمل':money(profit))+'</strong></div></div><div class="notice">المقبوض محسوب من سجل الدفعات بتاريخ الدفع وللطلبات المسلّمة فقط. المبيعات تخص الطلبيات المسلّمة المنشأة خلال الفترة. '+(missing?'الربح غير مكتمل: توجد '+missing+' طلبية دون تكلفة مواد مسجلة.':'حُسب الربح وفق معادلة قسم الأرباح الحالية.')+'</div><div class="panel"><h2>الطلبيات المسلّمة</h2><div class="table-wrap"><table><thead><tr><th>الزبون</th><th>تاريخ الطلب</th><th>قيمة الطلبية</th></tr></thead><tbody>'+(orderRows||'<tr><td colspan="3">لا توجد طلبيات مسلّمة.</td></tr>')+'</tbody></table></div></div><div class="panel"><h2>المصاريف</h2><div class="table-wrap"><table><thead><tr><th>المصروف</th><th>الصنف</th><th>التاريخ</th><th>المبلغ</th></tr></thead><tbody>'+(expenseRows||'<tr><td colspan="4">لا توجد مصاريف.</td></tr>')+'</tbody></table></div></div></div>';
+ return {html,start,end};
+}
+function renderReport(){const r=buildReport();if(!r)return;$('reportPreview').innerHTML=r.html;$('reportMessage').textContent='تم إعداد التقرير من البيانات المسجلة.';return r;}
+function printReport(){const r=renderReport();if(!r)return;$('printArea').innerHTML='<div style="direction:rtl;font-family:Tahoma,Arial,sans-serif"><div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">تقرير النشاط التجاري</div></div><div class="print-meta"><b>الفترة:</b> '+safe(r.start)+' — '+safe(r.end)+'<br><b>تاريخ الطباعة:</b> '+safe(new Date().toLocaleDateString('fr-DZ'))+'</div></div>'+r.html+'<div class="print-foot">PANORAMA PRINT — تقرير مستخرج من البيانات المسجلة</div></div>';document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);}
 function renderExpenses(){
  const total=expenses.reduce((s,x)=>s+Number(x.amount||0),0);
  const deliveredIds=new Set(orders.filter(o=>(o.status||'new')==='delivered').map(o=>String(o.id)));
@@ -795,6 +826,7 @@ function renderStock(){
 }
 $('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
 $('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر Enregistrer le tarif: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم Enregistrer le tarif بنجاح.';await loadData();});
+const reportToday=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('reportStart').value=reportToday.slice(0,7)+'-01';$('reportEnd').value=reportToday;
 $('expenseDate').value=new Date().toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
@@ -826,7 +858,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=34');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=35');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

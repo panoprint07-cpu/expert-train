@@ -351,7 +351,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field full"><label for="expenseNotes">Remarques</label><input id="expenseNotes" placeholder="Facultatif"></div>
      <div class="field full"><button class="btn" type="submit">＋ Enregistrer la dépense</button><div id="expenseMessage" class="muted"></div></div>
     </form></div>
-    <div class="panel"><h2>Historique des dépenses</h2><div id="expensesTable" class="empty">Chargement…</div></div>
+    <div class="panel"><h2>Historique des dépenses</h2><div class="toolbar"><input id="expenseSearch" type="search" placeholder="بحث عن مصروف..." aria-label="بحث عن مصروف"><select id="expenseFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div><div id="expensesTable" class="empty">Chargement…</div></div>
    </section>
    <section id="page-profit" class="page hidden">
     <div class="pagehead"><div><h1>الأرباح — Bénéfice</h1><p>تابع تكلفة المواد والفائدة في كل طلبية تم تسليمها.</p></div></div>
@@ -370,7 +370,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field"><label for="stockCost">Coût unitaire (DA)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div>
      <div class="field full"><button class="btn" type="submit">＋ Ajouter au stock</button><div id="stockMessage" class="muted"></div></div>
     </form></div>
-    <div class="panel"><h2>État du stock</h2><div id="stockTable" class="empty">Chargement…</div></div>
+    <div class="panel"><div class="toolbar"><h2 style="margin:0">État du stock</h2><strong id="stockAlertCount" class="pill">0 مواد تحتاج تموين</strong></div><div class="toolbar"><input id="stockSearch" type="search" placeholder="بحث عن مادة..." aria-label="بحث عن مادة"><select id="stockFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>DTF</option><option>UV DTF</option><option>FLEX</option><option>Papier</option><option>Encres</option><option>Pochettes de plastification</option><option>Autre</option></select></div><div id="stockTable" class="empty">Chargement…</div></div>
    </section>
   </main>
  </div>
@@ -723,6 +723,10 @@ function startOrderForService(serviceId){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('clientSearch').addEventListener('input',renderClients);
+$('expenseSearch').addEventListener('input',renderExpenses);
+$('expenseFilterCategory').addEventListener('change',renderExpenses);
+$('stockSearch').addEventListener('input',renderStock);
+$('stockFilterCategory').addEventListener('change',renderStock);
 $('serviceGrid').addEventListener('click',e=>{const card=e.target.closest('[data-service-id]');if(card)startOrderForService(card.dataset.serviceId);});
 $('serviceGrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-service-id]')){e.preventDefault();startOrderForService(e.target.dataset.serviceId);}});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
@@ -772,10 +776,16 @@ function renderExpenses(){
  const currentIncome=payments.filter(p=>!deliveredIds.has(String(p.order_id))).reduce((s,p)=>s+Number(p.amount||0),0);
  const income=deliveredIncome+currentIncome;
  $('deliveredIncome').textContent=money(deliveredIncome);$('currentIncome').textContent=money(currentIncome);$('expenseTotal').textContent=money(total);$('incomeTotal').textContent=money(income);$('cashNet').textContent=money(income-total);$('expenseCount').textContent=expenses.length;
- $('expensesTable').innerHTML=expenses.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+expenses.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune dépense enregistrée.</div>';
+ const term=($('expenseSearch')?.value||'').trim().toLowerCase(),category=$('expenseFilterCategory')?.value||'';
+ const filtered=expenses.filter(x=>(!category||String(x.category||'')===category)&&(!term||(String(x.title||'').toLowerCase().includes(term)||String(x.notes||'').toLowerCase().includes(term))));
+ $('expensesTable').innerHTML=filtered.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':('<div class="empty">'+(expenses.length?'ما لقيناش مصاريف تطابق البحث.':'Aucune dépense enregistrée.')+'</div>');
 }
 function renderStock(){
- $('stockTable').innerHTML=stockItems.length?'<div class="table-wrap"><table><thead><tr><th>Article</th><th>Catégorie</th><th>Quantité</th><th>Alerte à</th><th>Coût unitaire</th><th>Statut</th><th>Mouvement</th></tr></thead><tbody>'+stockItems.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.quantity)+' '+safe(x.unit)+'</td><td>'+safe(x.min_quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(x.quantity)<=Number(x.min_quantity)?'<span class="pill" style="background:#fff0f1;color:#bd4050">Stock faible</span>':'<span class="pill">Disponible</span>')+'</td><td><button class="btn secondary stockMoveBtn" data-id="'+safe(x.id)+'" data-type="دخول" style="padding:6px 8px">＋ Entrée</button> <button class="btn danger stockMoveBtn" data-id="'+safe(x.id)+'" data-type="Déconnexion" style="padding:6px 8px">− Déconnexion</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucun article ajouté au stock pour le moment.</div>';
+ const low=stockItems.filter(x=>Number(x.quantity)<=Number(x.min_quantity));
+ $('stockAlertCount').textContent=low.length+' مواد تحتاج تموين';
+ const term=($('stockSearch')?.value||'').trim().toLowerCase(),category=$('stockFilterCategory')?.value||'';
+ const filtered=stockItems.filter(x=>(!category||String(x.category||'')===category)&&(!term||(String(x.name||'').toLowerCase().includes(term)||String(x.category||'').toLowerCase().includes(term))));
+ $('stockTable').innerHTML=filtered.length?'<div class="table-wrap"><table><thead><tr><th>Article</th><th>Catégorie</th><th>Quantité</th><th>Alerte à</th><th>Coût unitaire</th><th>Statut</th><th>Mouvement</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.quantity)+' '+safe(x.unit)+'</td><td>'+safe(x.min_quantity)+'</td><td>'+money(x.unit_cost)+'</td><td>'+(Number(x.quantity)<=Number(x.min_quantity)?'<span class="pill" style="background:#fff0f1;color:#bd4050">Stock faible</span>':'<span class="pill">Disponible</span>')+'</td><td><button class="btn secondary stockMoveBtn" data-id="'+safe(x.id)+'" data-type="دخول" style="padding:6px 8px">＋ Entrée</button> <button class="btn danger stockMoveBtn" data-id="'+safe(x.id)+'" data-type="Déconnexion" style="padding:6px 8px">− Déconnexion</button></td></tr>').join('')+'</tbody></table></div>':('<div class="empty">'+(stockItems.length?'ما لقيناش مواد تطابق البحث.':'Aucun article ajouté au stock pour le moment.')+'</div>');
  document.querySelectorAll('.stockMoveBtn').forEach(el=>el.addEventListener('click',async()=>{const item=stockItems.find(x=>String(x.id)===el.dataset.id);if(!item)return;const amount=prompt('كمية '+el.dataset.type+' لمادة '+item.name+' ('+item.unit+')');if(!amount||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const qty=Number(amount),next=Number(item.quantity)+(el.dataset.type==='دخول'?qty:-qty);if(next<0){alert('Quantité غير كافية في Stock.');return;}const {error:moveError}=await db.from('stock_movements').insert({item_id:item.id,movement_type:el.dataset.type,quantity:qty,note:'Mouvement من لوحة التسيير'});if(moveError){alert('تعذر تسجيل الMouvement: '+moveError.message+' — شغّل ملف SQL.');return;}const {error}=await db.from('inventory_items').update({quantity:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error){alert('سُجلت الMouvement لكن تعذر Actualiser الرصيد: '+error.message);return;}await loadData();}));
 }
 $('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
@@ -811,7 +821,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=32');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=33');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

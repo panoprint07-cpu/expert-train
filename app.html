@@ -257,6 +257,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <button class="navbtn" data-page="prices"><span class="ico">💰</span> Tarifs des services</button>
   <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
   <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
+  <button class="navbtn" data-page="suppliers"><span class="ico">🚚</span> الموردون والمشتريات</button>
   <button class="navbtn" data-page="finance"><span class="ico">💹</span> الوضعية المالية</button>
   <button class="navbtn" data-page="reports"><span class="ico">📊</span> التقارير</button>
   <button class="navbtn" data-page="service-analytics"><span class="ico">📈</span> تحليل الخدمات</button>
@@ -361,6 +362,32 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
     </form></div>
     <div class="panel"><h2>Historique des dépenses</h2><div class="toolbar"><input id="expenseSearch" type="search" placeholder="بحث عن مصروف..." aria-label="بحث عن مصروف"><select id="expenseFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div><div id="expensesTable" class="empty">Chargement…</div></div>
    </section>
+   <section id="page-suppliers" class="page hidden">
+    <div class="pagehead"><div><h1>الموردون والمشتريات</h1><p>إدارة الموردين، تسجيل مشتريات المواد، ومتابعة الديون والمدفوعات.</p></div></div>
+    <div class="cards">
+     <div class="stat"><small>عدد الموردين</small><strong id="supplierCount">0</strong></div>
+     <div class="stat"><small>إجمالي المشتريات</small><strong id="supplierPurchasesTotal">0 DA</strong></div>
+     <div class="stat"><small>المدفوع للموردين</small><strong id="supplierPaidTotal">0 DA</strong></div>
+     <div class="stat"><small>ديون الموردين</small><strong id="supplierDebtTotal">0 DA</strong></div>
+    </div>
+    <div class="panel"><h2>إضافة مورد جديد</h2><form id="supplierForm" class="form-grid">
+     <div class="field"><label for="supplierName">اسم المورد</label><input id="supplierName" required></div>
+     <div class="field"><label for="supplierPhone">رقم الهاتف</label><input id="supplierPhone" inputmode="tel"></div>
+     <div class="field"><label for="supplierAddress">العنوان</label><input id="supplierAddress"></div>
+     <div class="field"><label for="supplierNotes">ملاحظات</label><input id="supplierNotes"></div>
+     <div class="field full"><button class="btn" type="submit">＋ حفظ المورد</button><div id="supplierMessage" class="muted"></div></div>
+    </form></div>
+    <div class="panel"><h2>تسجيل دفعة لمورد</h2><form id="supplierPaymentForm" class="form-grid">
+     <div class="field"><label for="supplierPaymentVendor">المورد</label><select id="supplierPaymentVendor" required><option value="">اختر المورد</option></select></div>
+     <div class="field"><label for="supplierPaymentAmount">المبلغ المدفوع (DA)</label><input id="supplierPaymentAmount" type="number" min="0.01" step="0.01" required></div>
+     <div class="field"><label for="supplierPaymentDate">التاريخ</label><input id="supplierPaymentDate" type="date" required></div>
+     <div class="field"><label for="supplierPaymentNotes">ملاحظات</label><input id="supplierPaymentNotes"></div>
+     <div class="field full"><button class="btn green" type="submit">تسجيل الدفعة</button><div id="supplierPaymentMessage" class="muted"></div></div>
+    </form></div>
+    <div class="panel"><h2>حسابات الموردين</h2><div id="suppliersTable" class="empty">تحميل…</div></div>
+    <div class="panel"><h2>سجل المشتريات والمدفوعات</h2><div id="supplierLedgerTable" class="empty">تحميل…</div></div>
+    <div class="notice" id="supplierSetupNotice">إذا ظهرت رسالة بأن الجداول غير موجودة، نفّذ ملف SQL المرفق مرة واحدة في Supabase SQL Editor لتفعيل هذه الصفحة.</div>
+   </section>
    <section id="page-finance" class="page hidden">
     <div class="pagehead"><div><h1>الوضعية المالية — Situation financière</h1><p>تابع حركة الأموال، المصاريف، والمبالغ المتبقية على الزبائن.</p></div><button class="btn secondary" type="button" id="printFinanceBtn">طباعة / حفظ PDF</button></div>
     <div class="panel"><div class="form-grid">
@@ -413,7 +440,8 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <p class="muted">سجّل شراء مادة موجودة في المخزون. سيتم تحديث الكمية والتكلفة وتسجيل المصروف ضمن Matières premières.</p>
      <form id="purchaseForm" class="form-grid">
       <div class="field"><label for="purchaseItem">المادة</label><select id="purchaseItem" required><option value="">اختر المادة</option></select></div>
-      <div class="field"><label for="purchaseSupplier">المورد</label><input id="purchaseSupplier" placeholder="اسم المورد (اختياري)"></div>
+      <div class="field"><label for="purchaseSupplier">المورد</label><select id="purchaseSupplier"><option value="">بدون مورد محدد</option></select></div>
+      <div class="field"><label for="purchasePaid">المبلغ المدفوع حالياً (DA)</label><input id="purchasePaid" type="number" min="0" step="0.01" value="0"></div>
       <div class="field"><label for="purchaseQty">الكمية المشتراة</label><input id="purchaseQty" type="number" min="0.01" step="0.01" required></div>
       <div class="field"><label for="purchaseTotal">المبلغ الإجمالي (DA)</label><input id="purchaseTotal" type="number" min="0.01" step="0.01" required></div>
       <div class="field"><label for="purchaseDate">تاريخ الشراء</label><input id="purchaseDate" type="date" required></div>
@@ -460,7 +488,7 @@ const serviceInfo={
  'تريكو سامبل':['👕','توفير وطباعة التصاميم على تريكو سامبل'],
  'خدمات الكمبيوتر والمكتب':['💻','خدمات مكتبية وحاسوبية متنوعة']
 };
-let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],deferredInstall=null;
+let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],suppliers=[],supplierPurchases=[],supplierPayments=[],deferredInstall=null;
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' DA';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
@@ -731,7 +759,7 @@ function renderRecent(){
 async function loadData(){
  const recentOrdersEl=$('recentOrders');
  if(recentOrdersEl)recentOrdersEl.textContent='Chargement des données…';
- const [sr,orr,pr,er,ir,pa]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false}),db.from('service_prices').select('*'),db.from('business_expenses').select('*').order('expense_date',{ascending:false}),db.from('inventory_items').select('*').order('name'),db.from('order_payments').select('*').order('payment_date',{ascending:false})]);
+ const [sr,orr,pr,er,ir,pa,sup,sp,spay]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false}),db.from('service_prices').select('*'),db.from('business_expenses').select('*').order('expense_date',{ascending:false}),db.from('inventory_items').select('*').order('name'),db.from('order_payments').select('*').order('payment_date',{ascending:false}),db.from('suppliers').select('*').order('name'),db.from('supplier_purchases').select('*').order('purchase_date',{ascending:false}),db.from('supplier_payments').select('*').order('payment_date',{ascending:false})]);
  if(sr.error){$('recentOrders').textContent='تعذر تحميل Services: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
  services=sr.data||[];
@@ -756,8 +784,8 @@ async function loadData(){
    services.push({id:localIds[name],name,active:true,_localOnly:true});
   }
  }
- orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
- fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderFinanceDashboard();renderStock();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
+ orders=orr.data||[];suppliers=sup.error?[]:(sup.data||[]);supplierPurchases=sp.error?[]:(sp.data||[]);supplierPayments=spay.error?[]:(spay.data||[]);prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
+ fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderFinanceDashboard();renderStock();renderSuppliers();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
  if(ir.error)$('stockMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -950,6 +978,28 @@ function renderSmartAlerts(){
  alerts.sort((a,b)=>a.priority-b.priority);
  $('smartAlertsList').innerHTML=alerts.length?'<div class="table-wrap"><table><thead><tr><th>التنبيه</th><th>التفاصيل</th><th>القيمة</th><th>الإجراء</th></tr></thead><tbody>'+alerts.slice(0,30).map(a=>'<tr><td><b>'+safe(a.title)+'</b></td><td>'+safe(a.detail)+'</td><td>'+(a.kind==='client'?money(a.value):'—')+'</td><td><button type="button" class="btn secondary smartAlertAction" data-kind="'+a.kind+'" style="padding:7px 10px">'+(a.kind==='stock'?'فتح المخزون':a.kind==='client'?'فتح الزبائن':'فتح الطلبيات')+'</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">ممتاز! لا توجد تنبيهات حالياً حسب البيانات المسجلة.</div>';
 }
+function supplierPaid(id){
+ return supplierPayments.filter(p=>String(p.supplier_id)===String(id)).reduce((n,p)=>n+Number(p.amount||0),0);
+}
+function supplierPurchased(id){
+ return supplierPurchases.filter(p=>String(p.supplier_id)===String(id)).reduce((n,p)=>n+Number(p.total_amount||0),0);
+}
+function renderSuppliers(){
+ const opts='<option value="">اختر المورد</option>'+suppliers.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+'</option>').join('');
+ ['supplierPaymentVendor','purchaseSupplier'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=(id==='purchaseSupplier'?'<option value="">بدون مورد محدد</option>':opts)+suppliers.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+'</option>').join('');if(suppliers.some(x=>String(x.id)===String(old)))el.value=old;});
+ const purchased=supplierPurchases.reduce((n,p)=>n+Number(p.total_amount||0),0);
+ const paid=supplierPayments.reduce((n,p)=>n+Number(p.amount||0),0)+supplierPurchases.reduce((n,p)=>n+Number(p.paid_amount||0),0);
+ const debt=Math.max(0,purchased-paid);
+ $('supplierCount').textContent=suppliers.length;$('supplierPurchasesTotal').textContent=money(purchased);$('supplierPaidTotal').textContent=money(paid);$('supplierDebtTotal').textContent=money(debt);
+ $('suppliersTable').innerHTML=suppliers.length?'<div class="table-wrap"><table><thead><tr><th>المورد</th><th>الهاتف</th><th>إجمالي المشتريات</th><th>المدفوع</th><th>الدين المتبقي</th></tr></thead><tbody>'+suppliers.map(v=>{const total=supplierPurchased(v.id),settled=supplierPayments.filter(p=>String(p.supplier_id)===String(v.id)).reduce((n,p)=>n+Number(p.amount||0),0)+supplierPurchases.filter(p=>String(p.supplier_id)===String(v.id)).reduce((n,p)=>n+Number(p.paid_amount||0),0);return '<tr><td><b>'+safe(v.name)+'</b><br><small>'+safe(v.address||'')+'</small></td><td>'+safe(v.phone||'—')+'</td><td>'+money(total)+'</td><td>'+money(settled)+'</td><td><b>'+money(Math.max(0,total-settled))+'</b></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">لا يوجد موردون بعد. أضف أول مورد من النموذج أعلاه.</div>';
+ const purchaseRows=supplierPurchases.map(p=>({date:p.purchase_date,type:'شراء',supplier:suppliers.find(v=>String(v.id)===String(p.supplier_id))?.name||'مورد غير محدد',amount:Number(p.total_amount||0),paid:Number(p.paid_amount||0),detail:(p.item_name||'')+' — كمية '+(p.quantity||0)}));
+ const paymentRows=supplierPayments.map(p=>({date:p.payment_date,type:'دفعة',supplier:suppliers.find(v=>String(v.id)===String(p.supplier_id))?.name||'مورد',amount:Number(p.amount||0),paid:Number(p.amount||0),detail:p.notes||'تسديد للمورد'}));
+ const ledger=[...purchaseRows,...paymentRows].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ $('supplierLedgerTable').innerHTML=ledger.length?'<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المورد</th><th>التفاصيل</th><th>المبلغ</th><th>المدفوع عند الشراء</th></tr></thead><tbody>'+ledger.map(x=>'<tr><td>'+safe(x.date)+'</td><td>'+safe(x.type)+'</td><td>'+safe(x.supplier)+'</td><td>'+safe(x.detail)+'</td><td>'+money(x.amount)+'</td><td>'+money(x.paid)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد مشتريات أو دفعات مسجلة بعد.</div>';
+ const missing=[sup.error,sp.error,spay.error].find(Boolean);
+ if(missing)$('supplierSetupNotice').textContent='قاعدة بيانات الموردين غير مفعّلة بعد. نفّذ ملف SQL الموجود في المستودع داخل Supabase SQL Editor. تفاصيل الخطأ: '+missing.message;
+ else $('supplierSetupNotice').textContent='تم تحميل بيانات الموردين والمشتريات.';
+}
 function renderStock(){
  const purchaseSelect=$('purchaseItem');
  if(purchaseSelect){
@@ -979,22 +1029,30 @@ $('purchaseTotal').addEventListener('input',updatePurchaseUnitCost);
 $('purchaseForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const item=stockItems.find(x=>String(x.id)===$('purchaseItem').value);
- const qty=Number($('purchaseQty').value),total=Number($('purchaseTotal').value),date=$('purchaseDate').value;
- if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(total)||total<=0||!date){$('purchaseMessage').textContent='تحقق من المادة والكمية والمبلغ والتاريخ.';return;}
- const oldQty=Number(item.quantity||0),oldCost=Number(item.unit_cost||0),newQty=oldQty+qty;
- const newUnitCost=((oldQty*oldCost)+total)/newQty;
- const supplier=$('purchaseSupplier').value.trim(),notes=$('purchaseNotes').value.trim();
- const detail=['المورد: '+(supplier||'غير محدد'),'الكمية: '+qty+' '+(item.unit||''),'تكلفة الوحدة: '+(total/qty).toFixed(2)+' DA',notes].filter(Boolean).join(' | ');
- $('purchaseSubmit').disabled=true;$('purchaseMessage').textContent='جارٍ تسجيل الشراء…';
- const expenseResult=await db.from('business_expenses').insert({title:'شراء مواد — '+item.name,category:'Matières premières',amount:total,expense_date:date,notes:detail});
- if(expenseResult.error){$('purchaseMessage').textContent='تعذر تسجيل المصروف، لم يتغير المخزون: '+expenseResult.error.message;$('purchaseSubmit').disabled=false;return;}
- const movementResult=await db.from('stock_movements').insert({item_id:item.id,movement_type:'دخول',quantity:qty,note:'شراء مواد | '+detail});
- if(movementResult.error){$('purchaseMessage').textContent='تسجل المصروف لكن تعذر تسجيل حركة المخزون. راجع المصاريف قبل إعادة المحاولة: '+movementResult.error.message;$('purchaseSubmit').disabled=false;await loadData();return;}
- const stockResult=await db.from('inventory_items').update({quantity:newQty,unit_cost:newUnitCost,updated_at:new Date().toISOString()}).eq('id',item.id);
- if(stockResult.error){$('purchaseMessage').textContent='تسجل المصروف وحركة الدخول، لكن تعذر تحديث رصيد المادة. لا تعاود تسجيل الشراء؛ صحح الرصيد يدوياً: '+stockResult.error.message;$('purchaseSubmit').disabled=false;await loadData();return;}
- $('purchaseForm').reset();$('purchaseDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('purchaseUnitCost').textContent='0 DA';
- $('purchaseMessage').textContent='تم تسجيل الشراء وتحديث المخزون بنجاح.';$('purchaseSubmit').disabled=false;
+ const qty=Number($('purchaseQty').value),total=Number($('purchaseTotal').value),paid=Number($('purchasePaid').value||0),date=$('purchaseDate').value;
+ const supplierId=$('purchaseSupplier').value||null;
+ if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(total)||total<=0||!Number.isFinite(paid)||paid<0||paid>total||!date){$('purchaseMessage').textContent='تحقق من المادة والكمية والمبلغ المدفوع والتاريخ. المدفوع لا يمكن أن يتجاوز المبلغ الإجمالي.';return;}
+ $('purchaseSubmit').disabled=true;$('purchaseMessage').textContent='جارٍ تسجيل الشراء وتحديث المخزون وحساب المورد…';
+ const {data,error}=await db.rpc('register_inventory_purchase',{p_item_id:item.id,p_supplier_id:supplierId,p_quantity:qty,p_total_amount:total,p_paid_amount:paid,p_purchase_date:date,p_notes:$('purchaseNotes').value.trim()||null});
+ if(error){$('purchaseMessage').textContent='لم يتم تسجيل العملية. فعّل قاعدة الموردين أولاً بتنفيذ ملف SQL في Supabase. '+error.message;$('purchaseSubmit').disabled=false;return;}
+ $('purchaseForm').reset();$('purchaseDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('purchasePaid').value=0;$('purchaseUnitCost').textContent='0 DA';
+ $('purchaseMessage').textContent='تم تسجيل الشراء وتحديث المخزون وحساب المورد بنجاح.';$('purchaseSubmit').disabled=false;
  await loadData();
+});
+
+$('supplierPaymentDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});
+$('supplierForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('supplierName').value.trim();if(!name)return;
+ const {error}=await db.from('suppliers').insert({name,phone:$('supplierPhone').value.trim()||null,address:$('supplierAddress').value.trim()||null,notes:$('supplierNotes').value.trim()||null});
+ if(error){$('supplierMessage').textContent='تعذر حفظ المورد: '+error.message;return;}
+ $('supplierForm').reset();$('supplierMessage').textContent='تمت إضافة المورد.';await loadData();
+});
+$('supplierPaymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const supplierId=$('supplierPaymentVendor').value,amount=Number($('supplierPaymentAmount').value),date=$('supplierPaymentDate').value;
+ if(!supplierId||!Number.isFinite(amount)||amount<=0||!date){$('supplierPaymentMessage').textContent='أدخل المورد والمبلغ والتاريخ بشكل صحيح.';return;}
+ const {error}=await db.from('supplier_payments').insert({supplier_id:supplierId,amount,payment_date:date,notes:$('supplierPaymentNotes').value.trim()||null});
+ if(error){$('supplierPaymentMessage').textContent='تعذر تسجيل الدفعة: '+error.message;return;}
+ $('supplierPaymentForm').reset();$('supplierPaymentDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('supplierPaymentMessage').textContent='تم تسجيل دفعة المورد.';await loadData();
 });
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
 
@@ -1037,7 +1095,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=40');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=41');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

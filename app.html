@@ -582,8 +582,12 @@ async function loadData(){
  const missingServices=extraServiceNames.filter(name=>!services.some(service=>String(service.name).trim()===name));
  if(missingServices.length){
   const {data:addedServices,error:serviceInsertError}=await db.from('services').insert(missingServices.map(name=>({name,active:true}))).select('id,name,active');
-  if(serviceInsertError){console.warn('تعذر إضافة الخدمات الجديدة:',serviceInsertError.message);}
-  else services=[...services,...(addedServices||[])];
+  if(serviceInsertError){
+   console.warn('تعذر إضافة الخدمات الجديدة إلى قاعدة البيانات:',serviceInsertError.message);
+   // إظهار الخدمات محلياً حتى لو كانت صلاحية INSERT على جدول services غير متاحة.
+   const localIds={'طباعة الصور':'local-panorama-photo-print','طباعة الستيكرز':'local-panorama-stickers'};
+   services=[...services,...missingServices.map(name=>({id:localIds[name],name,active:true,_localOnly:true}))];
+  }else services=[...services,...(addedServices||[])];
  }
  orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();
@@ -644,7 +648,9 @@ $('quoteForm').addEventListener('submit',async e=>{
  detailLines.unshift('الولاية: '+wilaya);
   if(extra)detailLines.push('تفاصيل إضافية: '+extra);
  detailLines.push('SERVICES_JSON:'+encodeURIComponent(JSON.stringify(n.items)));
- const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:n.items[0].serviceId,quantity:Math.max(1,Math.ceil(n.qty)),details:detailLines.join('\n'),status:'new'}]);
+ const firstService=services.find(s=>String(s.id)===String(n.items[0].serviceId));
+ const orderServiceId=firstService?._localOnly?(services.find(s=>!s._localOnly)?.id||null):n.items[0].serviceId;
+ const {error}=await db.from('orders').insert([{customer_name:name,phone:phone,service_id:orderServiceId,quantity:Math.max(1,Math.ceil(n.qty)),details:detailLines.join('\n'),status:'new'}]);
  btn.disabled=false;
  if(error){$('quoteMessage').innerHTML='<span class="error">Impossible d’enregistrer la commande : '+safe(error.message)+'</span>';return;}
  $('quoteMessage').innerHTML='<span class="success">Commande confirmée et enregistrée avec succès ✓</span>';
@@ -699,7 +705,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=26');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=27');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

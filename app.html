@@ -160,6 +160,19 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 @media(max-width:620px){.order-edit-dialog{padding:14px}.order-edit-item{grid-template-columns:1fr 1fr}.order-edit-item .edit-service{grid-column:1/-1}.order-edit-item .edit-size{grid-column:1/-1}}
 
 
+
+/* Client history and WhatsApp completion message */
+.client-details-backdrop{position:fixed;inset:0;z-index:45;background:#061f35b8;display:none;align-items:center;justify-content:center;padding:14px}
+.client-details-backdrop.open{display:flex}
+.client-details-dialog{width:min(720px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 24px 70px #001c3350}
+.client-details-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.client-details-head h2{margin:0;color:#153b56}
+.client-details-info{display:flex;flex-wrap:wrap;gap:12px 22px;background:#f4f9fc;border:1px solid var(--line);border-radius:12px;padding:13px;margin:14px 0}
+.client-order{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.client-order-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.client-order-lines{line-height:1.9;margin:9px 0;color:#36546a}
+@media(max-width:560px){.client-details-dialog{padding:14px}.client-details-info{display:grid;gap:8px}}
+
 </style>
 </head>
 <body>
@@ -283,6 +296,15 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
     <div class="panel"><h2>État du stock</h2><div id="stockTable" class="empty">Chargement…</div></div>
    </section>
   </main>
+ </div>
+</div>
+
+<div id="clientDetailsModal" class="client-details-backdrop" role="dialog" aria-modal="true" aria-labelledby="clientDetailsTitle">
+ <div class="client-details-dialog">
+  <div class="client-details-head"><h2 id="clientDetailsTitle">معلومات الزبون</h2><button type="button" class="btn ghost" id="closeClientDetails">إغلاق ✕</button></div>
+  <div id="clientDetailsInfo" class="client-details-info"></div>
+  <h3>جميع الطلبيات</h3>
+  <div id="clientDetailsOrders"></div>
  </div>
 </div>
 <script>
@@ -497,10 +519,49 @@ function renderDelivered(){
  $('deliveredOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Quantité</th><th>Montant payé</th><th>Détails</th><th>Date</th><th>Document</th></tr></thead><tbody>'+rows.map(o=>{const svc=services.find(s=>String(s.id)===String(o.service_id)),paid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);return '<tr class="order-row" data-order-row="'+safe(o.id)+'"><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td><span class="pill">'+safe(svc?.name||'Service')+'</span></td><td>'+safe(getOrderItems(o).reduce((sum,x)=>sum+Number(x.qty||0),0))+'</td><td>'+money(paid)+'</td><td>'+safe(String(o.details||'—').replace(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i,'').trim()||'—').replace(/\n/g,'<br>')+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td><button class="btn secondary printOrderBtn" data-order="'+safe(o.id)+'" style="padding:7px 10px">🖨 طباعة</button></td></tr>';}).join('')+'</tbody></table></div>';
  document.querySelectorAll('#deliveredOrdersTable .printOrderBtn').forEach(el=>el.addEventListener('click',()=>{selectedPrintOrderId=String(el.dataset.order||'');$('printChoice').classList.add('open');}));
 }
+function normalizeClientPhone(value){return String(value||'').replace(/[^\\d+]/g,'').replace(/^00/,'+');}
+function whatsappPhone(value){
+ let n=String(value||'').replace(/\\D/g,'');
+ if(n.startsWith('00'))n=n.slice(2);
+ if(n.startsWith('0'))n='213'+n.slice(1);
+ else if(n.startsWith('213')){}
+ else if(n.length===9)n='213'+n;
+ return n;
+}
+function orderCompletionMessage(order){
+ const items=getOrderItems(order),servicesText=items.map(x=>x.serviceName+(Number(x.qty||0)>1?' × '+x.qty:'')).join('، ')||'طلبكم';
+ return 'السلام عليكم '+(order.customer_name||'')+'،\\nنعلّموكم بلي الخدمة تاعكم في PANORAMA PRINT راهي كملت وأصبحت جاهزة للاستلام.\\nتفاصيل الطلبية: '+servicesText+'.\\nشكراً على ثقتكم بنا، ومرحبا بكم دائماً.\\nPANORAMA PRINT';
+}
+function openClientDetails(key){
+ const clientGroups=new Map();
+ orders.forEach(o=>{
+  const phone=normalizeClientPhone(o.phone),name=String(o.customer_name||'').trim();
+  const id=phone?'phone:'+phone:'name:'+name.toLocaleLowerCase();
+  if(!clientGroups.has(id))clientGroups.set(id,[]);
+  clientGroups.get(id).push(o);
+ });
+ const list=clientGroups.get(key)||[];
+ if(!list.length)return;
+ const first=list[0],phone=first.phone||'',name=first.customer_name||'Client';
+ $('clientDetailsTitle').textContent=name;
+ $('clientDetailsInfo').innerHTML='<div><b>الاسم:</b> '+safe(name)+'</div><div><b>الهاتف:</b> '+safe(phone||'—')+'</div><div><b>عدد الطلبيات:</b> '+list.length+'</div>';
+ $('clientDetailsOrders').innerHTML=list.map(o=>{
+  const items=getOrderItems(o),status=(o.status||'new')==='delivered'?'مسلّمة':(o.status||'new')==='ready'?'جاهزة':'قيد الإنجاز';
+  const details=items.map(x=>safe(x.serviceName)+' — '+safe(x.qty)+' × '+money(x.unit)).join('<br>');
+  return '<div class="client-order"><div class="client-order-head"><b>طلبية #'+safe(String(o.id).slice(-6))+'</b><span class="pill">'+status+'</span></div><div class="muted">'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</div><div class="client-order-lines">'+details+'</div><div><b>المبلغ:</b> '+money(getOrderTotal(o))+'</div><button type="button" class="btn green client-wa-order" data-order-wa="'+safe(o.id)+'" style="margin-top:10px;padding:9px 12px">واتساب — رسالة انتهاء العمل</button></div>';
+ }).join('');
+ $('clientDetailsModal').classList.add('open');
+}
 function renderClients(){
- const map=new Map();orders.forEach(o=>{const key=String(o.phone||'').trim()||String(o.customer_name||'');if(!map.has(key))map.set(key,o);});
- const rows=[...map.values()].sort((a,b)=>String(a.customer_name).localeCompare(String(b.customer_name),'fr'));
- $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Nom du client</th><th>Téléphone</th><th>Nombre de commandes</th><th>Dernière commande</th></tr></thead><tbody>'+rows.map(o=>{const count=orders.filter(x=>String(x.phone||'').trim()===String(o.phone||'').trim()).length;return '<tr><td><b>'+safe(o.customer_name)+'</b></td><td>'+safe(o.phone)+'</td><td>'+count+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">La liste des clients apparaîtra après l’enregistrement de la première commande.</div>';
+ const groups=new Map();
+ orders.forEach(o=>{
+  const phone=normalizeClientPhone(o.phone),name=String(o.customer_name||'').trim();
+  const key=phone?'phone:'+phone:'name:'+name.toLocaleLowerCase();
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(o);
+ });
+ const rows=[...groups.entries()].map(([key,list])=>({key,orders:list,latest:list[0]})).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'fr'));
+ $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>رقم الهاتف</th><th>عدد الطلبيات</th><th>آخر طلبية</th><th>التفاصيل</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+safe(c.latest.customer_name)+'</b></td><td>'+safe(c.latest.phone||'—')+'</td><td>'+c.orders.length+'</td><td>'+safe(c.latest.created_at?new Date(c.latest.created_at).toLocaleDateString('fr-DZ'):'—')+'</td><td><button type="button" class="btn secondary client-details-btn" data-client-key="'+safe(c.key)+'" style="padding:7px 10px">عرض الزبون</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">مازال ما كاين حتى زبون مسجل.</div>';
 }
 function renderRecent(){
  const recentOrdersEl=$('recentOrders');
@@ -608,6 +669,19 @@ $('closeOrderEdit').addEventListener('click',closeOrderEditor);
 $('cancelOrderEdit').addEventListener('click',closeOrderEditor);
 $('orderEditModal').addEventListener('click',e=>{if(e.target===$('orderEditModal'))closeOrderEditor();});
 $('orderEditForm').addEventListener('submit',saveOrderEditor);
+
+$('clientsTable').addEventListener('click',e=>{const btn=e.target.closest('.client-details-btn');if(btn)openClientDetails(btn.dataset.clientKey);});
+$('closeClientDetails').addEventListener('click',()=>$('clientDetailsModal').classList.remove('open'));
+$('clientDetailsModal').addEventListener('click',e=>{if(e.target===$('clientDetailsModal'))$('clientDetailsModal').classList.remove('open');});
+$('clientDetailsOrders').addEventListener('click',e=>{
+ const btn=e.target.closest('.client-wa-order');if(!btn)return;
+ const order=orders.find(o=>String(o.id)===String(btn.dataset.orderWa));if(!order)return;
+ const phone=whatsappPhone(order.phone);
+ if(!phone){alert('رقم الهاتف غير صالح أو غير مسجل لهذه الطلبية.');return;}
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(orderCompletionMessage(order));
+ window.open(url,'_blank','noopener,noreferrer');
+});
+
 $('addEditOrderItem').addEventListener('click',()=>{addEditOrderItem();calculateOrderEditor();});
 ['editDiscount','editAdvance'].forEach(id=>$(id).addEventListener('input',calculateOrderEditor));
 $('orderSearch').addEventListener('input',renderOrders);

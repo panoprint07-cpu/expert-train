@@ -275,6 +275,11 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
       <button class="dashboard-status" data-go="orders"><span class="status-dot status-delivered"></span><small>مسلّمة</small><strong id="dashDelivered">0</strong></button>
      </div>
     </div>
+    <div class="panel" id="smartAlertsPanel">
+     <div class="toolbar"><div><h2>مركز التنبيهات الذكي</h2><p class="muted">راقب التأخير، المبالغ المتبقية، وحالة المخزون.</p></div><button type="button" class="btn secondary" id="refreshSmartAlerts">تحديث التنبيهات</button></div>
+     <div class="cards" id="smartAlertSummary"></div>
+     <div id="smartAlertsList" class="empty">تحميل التنبيهات…</div>
+    </div>
     <div class="panel"><h2>Accès rapide</h2><div class="quick-grid">
      <button class="quick" data-go="quote"><span class="symbol">🧾</span><b>Créer un devis</b><small>Saisissez le service, la quantité et le prix pour calculer le total.</small></button>
      <button class="quick" data-go="orders"><span class="symbol">📋</span><b>Suivi des commandes</b><small>Consultez les commandes confirmées et enregistrées.</small></button>
@@ -719,7 +724,7 @@ async function loadData(){
   }
  }
  orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
- fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();renderServiceAnalyticsIfReady();
+ fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
  if(ir.error)$('stockMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -750,6 +755,8 @@ function startOrderForService(serviceId){
 $('clientSearch').addEventListener('input',renderClients);
 $('generateReportBtn').addEventListener('click',renderReport);
 $('refreshServiceAnalytics').addEventListener('click',renderServiceAnalytics);
+$('refreshSmartAlerts').addEventListener('click',renderSmartAlerts);
+$('smartAlertsList').addEventListener('click',e=>{const b=e.target.closest('.smartAlertAction');if(!b)return;const page=b.dataset.kind==='stock'?'stock':b.dataset.kind==='client'?'clients':'orders';go(page);});
 $('printReportBtn').addEventListener('click',printReport);
 $('expenseSearch').addEventListener('input',renderExpenses);
 $('expenseFilterCategory').addEventListener('change',renderExpenses);
@@ -853,6 +860,23 @@ function renderExpenses(){
  const filtered=expenses.filter(x=>(!category||String(x.category||'')===category)&&(!term||(String(x.title||'').toLowerCase().includes(term)||String(x.notes||'').toLowerCase().includes(term))));
  $('expensesTable').innerHTML=filtered.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':('<div class="empty">'+(expenses.length?'ما لقيناش مصاريف تطابق البحث.':'Aucune dépense enregistrée.')+'</div>');
 }
+function renderSmartAlerts(){
+ const now=Date.now(),fourDays=4*24*60*60*1000;
+ const active=orders.filter(o=>!['delivered','cancelled'].includes(o.status||'new'));
+ const overdue=active.filter(o=>o.created_at&&now-new Date(o.created_at).getTime()>fourDays);
+ const balances=orders.filter(o=>(o.status||'new')!=='cancelled').map(o=>{
+  const paid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  return {...o,paid,balance:Math.max(0,getOrderTotal(o)-paid)};
+ }).filter(o=>o.balance>0.009).sort((a,b)=>b.balance-a.balance);
+ const lowStock=stockItems.filter(x=>Number(x.quantity)<=Number(x.min_quantity));
+ $('smartAlertSummary').innerHTML='<div class="stat"><small>طلبيات تجاوزت 4 أيام</small><strong>'+overdue.length+'</strong></div><div class="stat"><small>طلبيات فيها مبلغ متبقٍ</small><strong>'+balances.length+'</strong></div><div class="stat"><small>مواد تحتاج تموين</small><strong>'+lowStock.length+'</strong></div>';
+ const alerts=[];
+ overdue.forEach(o=>{const days=Math.floor((now-new Date(o.created_at).getTime())/86400000);alerts.push({kind:'order',priority:0,title:'طلبية متأخرة: '+(o.customer_name||'زبون'),detail:'منذ '+days+' يوم — '+(getOrderItems(o).map(x=>x.serviceName).join('، ')||'خدمة'),value:o.id});});
+ balances.slice(0,12).forEach(o=>alerts.push({kind:'client',priority:1,title:'مبلغ متبقٍ على '+(o.customer_name||'زبون'),detail:'المقبوض: '+money(o.paid)+' من '+money(getOrderTotal(o)),value:o.balance}));
+ lowStock.forEach(x=>alerts.push({kind:'stock',priority:2,title:'مخزون منخفض: '+x.name,detail:'المتوفر '+x.quantity+' '+(x.unit||'')+' — حد التنبيه '+x.min_quantity,value:x.id}));
+ alerts.sort((a,b)=>a.priority-b.priority);
+ $('smartAlertsList').innerHTML=alerts.length?'<div class="table-wrap"><table><thead><tr><th>التنبيه</th><th>التفاصيل</th><th>القيمة</th><th>الإجراء</th></tr></thead><tbody>'+alerts.slice(0,30).map(a=>'<tr><td><b>'+safe(a.title)+'</b></td><td>'+safe(a.detail)+'</td><td>'+(a.kind==='client'?money(a.value):'—')+'</td><td><button type="button" class="btn secondary smartAlertAction" data-kind="'+a.kind+'" style="padding:7px 10px">'+(a.kind==='stock'?'فتح المخزون':a.kind==='client'?'فتح الزبائن':'فتح الطلبيات')+'</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">ممتاز! لا توجد تنبيهات حالياً حسب البيانات المسجلة.</div>';
+}
 function renderStock(){
  const low=stockItems.filter(x=>Number(x.quantity)<=Number(x.min_quantity));
  $('stockAlertCount').textContent=low.length+' مواد تحتاج تموين';
@@ -895,7 +919,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=36');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=37');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

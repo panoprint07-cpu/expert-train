@@ -1028,7 +1028,21 @@ $('purchaseForm').addEventListener('submit',async e=>{
  if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(total)||total<=0||!Number.isFinite(paid)||paid<0||paid>total||!date){$('purchaseMessage').textContent='تحقق من المادة والكمية والمبلغ المدفوع والتاريخ. المدفوع لا يمكن أن يتجاوز المبلغ الإجمالي.';return;}
  $('purchaseSubmit').disabled=true;$('purchaseMessage').textContent='جارٍ تسجيل الشراء وتحديث المخزون وحساب المورد…';
  const {data,error}=await db.rpc('register_inventory_purchase',{p_item_id:item.id,p_supplier_id:supplierId,p_quantity:qty,p_total_amount:total,p_paid_amount:paid,p_purchase_date:date,p_notes:$('purchaseNotes').value.trim()||null});
- if(error){$('purchaseMessage').textContent='لم يتم تسجيل العملية. فعّل قاعدة الموردين أولاً بتنفيذ ملف SQL في Supabase. '+error.message;$('purchaseSubmit').disabled=false;return;}
+ if(error){
+  const missingRpc=/register_inventory_purchase|schema cache|PGRST202|42883/i.test(String(error.message||''));
+  if(!missingRpc){$('purchaseMessage').textContent='لم يتم تسجيل العملية: '+error.message;$('purchaseSubmit').disabled=false;return;}
+  const note='شراء مواد | المورد: غير محدد | الكمية: '+qty+' '+(item.unit||'')+' | ملاحظات: '+($('purchaseNotes').value.trim()||'');
+  const expenseResult=await db.from('business_expenses').insert({title:'شراء مواد — '+item.name,category:'Matières premières',amount:total,expense_date:date,notes:note});
+  if(expenseResult.error){$('purchaseMessage').textContent='تعذر تسجيل المصروف: '+expenseResult.error.message;$('purchaseSubmit').disabled=false;return;}
+  const movementResult=await db.from('stock_movements').insert({item_id:item.id,movement_type:'دخول',quantity:qty,note});
+  if(movementResult.error){$('purchaseMessage').textContent='تسجل المصروف لكن تعذر تحديث حركة المخزون. راجع المصاريف قبل إعادة المحاولة: '+movementResult.error.message;$('purchaseSubmit').disabled=false;await loadData();return;}
+  const oldQty=Number(item.quantity||0),newQty=oldQty+qty,newCost=((oldQty*Number(item.unit_cost||0))+total)/newQty;
+  const stockResult=await db.from('inventory_items').update({quantity:newQty,unit_cost:newCost,updated_at:new Date().toISOString()}).eq('id',item.id);
+  if(stockResult.error){$('purchaseMessage').textContent='تسجل المصروف والحركة لكن تعذر تحديث رصيد المادة: '+stockResult.error.message;$('purchaseSubmit').disabled=false;await loadData();return;}
+  $('purchaseForm').reset();$('purchaseDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('purchasePaid').value=0;$('purchaseUnitCost').textContent='0 DA';
+  $('purchaseMessage').textContent='تم تسجيل الشراء وتحديث المخزون. سجل الموردين والديون يحتاج تفعيل ملف SQL.';
+  $('purchaseSubmit').disabled=false;await loadData();return;
+ }
  $('purchaseForm').reset();$('purchaseDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('purchasePaid').value=0;$('purchaseUnitCost').textContent='0 DA';
  $('purchaseMessage').textContent='تم تسجيل الشراء وتحديث المخزون وحساب المورد بنجاح.';$('purchaseSubmit').disabled=false;
  await loadData();

@@ -323,6 +323,9 @@ const serviceInfo={
  'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
  'طباعة الصور':['🖼️','طباعة الصور بمقاسات وجودة مختلفة'],
  'طباعة الستيكرز':['🏷️','طباعة ملصقات وستيكرز حسب الطلب'],
+ 'طباعة على القماش':['🧵','طباعة التصاميم على مختلف أنواع الأقمشة'],
+ 'تريكو سويت':['👕','توفير وطباعة التصاميم على تريكو سويت'],
+ 'تريكو سامبل':['👕','توفير وطباعة التصاميم على تريكو سامبل'],
  'خدمات الكمبيوتر والمكتب':['💻','خدمات مكتبية وحاسوبية متنوعة']
 };
 let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],deferredInstall=null;
@@ -578,16 +581,25 @@ async function loadData(){
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
  services=sr.data||[];
  // إضافة الخدمات الجديدة إلى قاعدة البيانات مرة واحدة عند عدم وجودها.
- const extraServiceNames=['طباعة الصور','طباعة الستيكرز'];
+ const extraServiceNames=['طباعة الصور','طباعة الستيكرز','طباعة على القماش','تريكو سويت','تريكو سامبل'];
  const missingServices=extraServiceNames.filter(name=>!services.some(service=>String(service.name).trim()===name));
  if(missingServices.length){
   const {data:addedServices,error:serviceInsertError}=await db.from('services').insert(missingServices.map(name=>({name,active:true}))).select('id,name,active');
-  if(serviceInsertError){
-   console.warn('تعذر إضافة الخدمات الجديدة إلى قاعدة البيانات:',serviceInsertError.message);
-   // إظهار الخدمات محلياً حتى لو كانت صلاحية INSERT على جدول services غير متاحة.
-   const localIds={'طباعة الصور':'local-panorama-photo-print','طباعة الستيكرز':'local-panorama-stickers'};
-   services=[...services,...missingServices.map(name=>({id:localIds[name],name,active:true,_localOnly:true}))];
-  }else services=[...services,...(addedServices||[])];
+  if(serviceInsertError)console.warn('تعذر إضافة الخدمات الجديدة إلى قاعدة البيانات:',serviceInsertError.message);
+  const localIds={
+   'طباعة الصور':'local-panorama-photo-print',
+   'طباعة الستيكرز':'local-panorama-stickers',
+   'طباعة على القماش':'local-panorama-fabric-print',
+   'تريكو سويت':'local-panorama-trico-sweat',
+   'تريكو سامبل':'local-panorama-trico-sample'
+  };
+  const returned=addedServices||[];
+  for(const name of missingServices){
+   const saved=returned.find(service=>String(service.name).trim()===name);
+   if(saved){services.push(saved);continue;}
+   // إظهار الخدمة حتى إذا لم تسمح صلاحيات قاعدة البيانات بإضافتها أو لم تُرجع صفاً.
+   services.push({id:localIds[name],name,active:true,_localOnly:true});
+  }
  }
  orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();
@@ -705,7 +717,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=27');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=28');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

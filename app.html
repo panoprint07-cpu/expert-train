@@ -405,6 +405,9 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
  <div class="client-details-dialog">
   <div class="client-details-head"><h2 id="clientDetailsTitle">معلومات الزبون</h2><button type="button" class="btn ghost" id="closeClientDetails">إغلاق ✕</button></div>
   <div id="clientDetailsInfo" class="client-details-info"></div>
+  <div class="toolbar" style="justify-content:flex-end;margin:10px 0"><button type="button" class="btn primary" id="clientStatementBtn">طباعة كشف حساب الزبون</button></div>
+  <h3>سجل الدفعات</h3>
+  <div id="clientPaymentHistory"></div>
   <h3>جميع الطلبيات</h3>
   <div id="clientDetailsOrders"></div>
  </div>
@@ -666,6 +669,9 @@ function openClientDetails(key){
  const paid=payments.filter(p=>clientOrderIds.has(String(p.order_id))).reduce((sum,p)=>sum+Number(p.amount||0),0);
  const delivered=list.filter(o=>(o.status||'new')==='delivered').length;
  $('clientDetailsInfo').innerHTML='<div><b>الاسم:</b> '+safe(name)+'</div><div><b>الهاتف:</b> '+safe(phone||'—')+'</div><div><b>عدد الطلبيات:</b> '+list.length+'</div><div><b>الطلبيات المسلّمة:</b> '+delivered+'</div><div><b>قيمة الطلبيات:</b> '+money(billed)+'</div><div><b>المبلغ المقبوض:</b> '+money(paid)+'</div><div><b>المتبقي:</b> '+money(Math.max(0,billed-paid))+'</div>';
+ const clientPayments=payments.filter(p=>clientOrderIds.has(String(p.order_id))).slice().sort((a,b)=>new Date(b.payment_date||0)-new Date(a.payment_date||0));
+ $('clientPaymentHistory').innerHTML=clientPayments.length?'<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الطلبية</th><th>المبلغ</th></tr></thead><tbody>'+clientPayments.map(p=>'<tr><td>'+safe(p.payment_date?new Date(p.payment_date).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</td><td>#'+safe(String(p.order_id).slice(-6))+'</td><td><b>'+money(p.amount)+'</b></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد دفعات مسجلة لهذا الزبون.</div>';
+ $('clientStatementBtn').dataset.clientKey=key;
  $('clientDetailsOrders').innerHTML=list.map(o=>{
   const items=getOrderItems(o),statusLabels={new:'جديدة',confirmed:'مؤكدة',in_progress:'قيد الإنجاز',ready:'جاهزة',delivered:'مسلّمة',cancelled:'ملغاة'},status=statusLabels[o.status||'new']||'قيد الإنجاز';
   const details=items.map(x=>safe(x.serviceName)+' — '+safe(x.qty)+' × '+money(x.unit)).join('<br>');
@@ -901,6 +907,18 @@ $('orderEditForm').addEventListener('submit',saveOrderEditor);
 
 $('clientsTable').addEventListener('click',e=>{const btn=e.target.closest('.client-details-btn');if(btn)openClientDetails(btn.dataset.clientKey);});
 $('closeClientDetails').addEventListener('click',()=>$('clientDetailsModal').classList.remove('open'));
+$('clientStatementBtn').addEventListener('click',()=>{
+ const key=$('clientStatementBtn').dataset.clientKey,groups=new Map();
+ orders.forEach(o=>{const ph=normalizeClientPhone(o.phone),nm=String(o.customer_name||'').trim(),id=ph?'phone:'+ph:'name:'+nm.toLocaleLowerCase();if(!groups.has(id))groups.set(id,[]);groups.get(id).push(o);});
+ const list=groups.get(key)||[];if(!list.length)return;
+ const ids=new Set(list.map(o=>String(o.id))),name=list[0].customer_name||'Client',phone=list[0].phone||'—';
+ const total=list.reduce((sum,o)=>sum+getOrderTotal(o),0),paid=payments.filter(p=>ids.has(String(p.order_id))).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const rows=list.map(o=>'<tr><td>#'+safe(String(o.id).slice(-6))+'</td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td><td>'+safe(getOrderItems(o).map(x=>x.serviceName+' × '+x.qty).join('، '))+'</td><td>'+money(getOrderTotal(o))+'</td></tr>').join('');
+ const payRows=payments.filter(p=>ids.has(String(p.order_id))).slice().sort((a,b)=>new Date(a.payment_date||0)-new Date(b.payment_date||0)).map(p=>'<tr><td>'+safe(p.payment_date?new Date(p.payment_date).toLocaleString('fr-DZ'):'—')+'</td><td>#'+safe(String(p.order_id).slice(-6))+'</td><td>'+money(p.amount)+'</td></tr>').join('');
+ const w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة لطباعة كشف الحساب.');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب الزبون</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172b3a}h1{color:#17496b}table{width:100%;border-collapse:collapse;margin:14px 0 24px}th,td{border:1px solid #ccd6df;padding:9px;text-align:right}th{background:#edf4f8}.summary{display:flex;gap:24px;flex-wrap:wrap;padding:14px;background:#f3f7fa;border-radius:8px}.brand{font-weight:bold}@media print{button{display:none}}</style></head><body><div class="brand">PANORAMA PRINT</div><h1>كشف حساب الزبون</h1><p><b>الاسم:</b> '+safe(name)+'　 <b>الهاتف:</b> '+safe(phone)+'</p><div class="summary"><span>إجمالي الطلبيات: <b>'+money(total)+'</b></span><span>المقبوض: <b>'+money(paid)+'</b></span><span>المتبقي: <b>'+money(Math.max(0,total-paid))+'</b></span></div><h2>الطلبيات</h2><table><thead><tr><th>رقم</th><th>التاريخ</th><th>الخدمات</th><th>القيمة</th></tr></thead><tbody>'+rows+'</tbody></table><h2>الدفعات</h2><table><thead><tr><th>التاريخ</th><th>رقم الطلبية</th><th>المبلغ</th></tr></thead><tbody>'+(payRows||'<tr><td colspan="3">لا توجد دفعات</td></tr>')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
+});
 $('clientDetailsModal').addEventListener('click',e=>{if(e.target===$('clientDetailsModal'))$('clientDetailsModal').classList.remove('open');});
 $('clientDetailsOrders').addEventListener('click',e=>{
  const btn=e.target.closest('.client-wa-order');if(!btn)return;
@@ -919,7 +937,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=37');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=38');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

@@ -1044,6 +1044,9 @@ $('supplierForm').addEventListener('submit',async e=>{
 $('supplierPaymentForm').addEventListener('submit',async e=>{
  e.preventDefault();const supplierId=$('supplierPaymentVendor').value,amount=Number($('supplierPaymentAmount').value),date=$('supplierPaymentDate').value;
  if(!supplierId||!Number.isFinite(amount)||amount<=0||!date){$('supplierPaymentMessage').textContent='أدخل المورد والمبلغ والتاريخ بشكل صحيح.';return;}
+ const alreadyPaid=supplierPayments.filter(p=>String(p.supplier_id)===String(supplierId)).reduce((n,p)=>n+Number(p.amount||0),0)+supplierPurchases.filter(p=>String(p.supplier_id)===String(supplierId)).reduce((n,p)=>n+Number(p.paid_amount||0),0);
+ const outstanding=Math.max(0,supplierPurchased(supplierId)-alreadyPaid);
+ if(amount>outstanding){$('supplierPaymentMessage').textContent='المبلغ أكبر من الدين المتبقي ('+money(outstanding)+').';return;}
  const {error}=await db.from('supplier_payments').insert({supplier_id:supplierId,amount,payment_date:date,notes:$('supplierPaymentNotes').value.trim()||null});
  if(error){$('supplierPaymentMessage').textContent='تعذر تسجيل الدفعة: '+error.message;return;}
  $('supplierPaymentForm').reset();$('supplierPaymentDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('supplierPaymentMessage').textContent='تم تسجيل دفعة المورد.';await loadData();

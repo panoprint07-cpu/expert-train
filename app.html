@@ -146,6 +146,19 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 @media(max-width:560px){.money-grid{grid-template-columns:1fr 1fr}}
 
 
+/* Minimal order details editor */
+.order-row{cursor:pointer}.order-row:hover{background:#f0f8fd}
+.order-edit-backdrop{position:fixed;inset:0;z-index:40;background:#061f35b8;display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.order-edit-backdrop.open{display:flex}
+.order-edit-dialog{width:min(760px,100%);max-height:94dvh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 24px 70px #001c3350}
+.order-edit-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.order-edit-head h2{margin:0;color:#153b56}
+.order-edit-items{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.order-edit-item{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr auto;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding:8px 0}
+.order-edit-item:last-child{border-bottom:0}
+.order-edit-item input,.order-edit-item select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fbfdff}
+@media(max-width:620px){.order-edit-dialog{padding:14px}.order-edit-item{grid-template-columns:1fr 1fr}.order-edit-item .edit-service{grid-column:1/-1}.order-edit-item .edit-size{grid-column:1/-1}}
+
 
 </style>
 </head>
@@ -164,6 +177,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 </section>
 <div id="printArea"></div>
 <div id="printChoice" class="print-choice-backdrop" role="dialog" aria-modal="true" aria-labelledby="printChoiceTitle"><div class="print-choice"><h3 id="printChoiceTitle">Choisir le document</h3><p>Quel document souhaitez-vous imprimer pour cette commande ?</p><div class="print-choice-actions"><button type="button" class="btn secondary" id="printOrderDevis">📄 Devis</button><button type="button" class="btn" id="printOrderFacture">🧾 Facture</button></div><button type="button" class="btn ghost" id="closePrintChoice" style="width:100%;margin-top:10px">Annuler</button></div></div>
+<div id="orderEditModal" class="order-edit-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderEditTitle"><div class="order-edit-dialog"><div class="order-edit-head"><h2 id="orderEditTitle">تفاصيل الطلبية وتعديلها</h2><button type="button" class="btn ghost" id="closeOrderEdit">✕ إغلاق</button></div><form id="orderEditForm"><input type="hidden" id="editOrderId"><div class="form-grid"><div class="field"><label for="editCustomerName">اسم الزبون</label><input id="editCustomerName" required></div><div class="field"><label for="editCustomerPhone">رقم الهاتف</label><input id="editCustomerPhone" required inputmode="tel"></div><div class="field"><label for="editWilaya">الولاية</label><input id="editWilaya"></div><div class="field"><label for="editOrderStatus">حالة الطلبية</label><select id="editOrderStatus"><option value="new">Nouvelle</option><option value="confirmed">Confirmée</option><option value="in_progress">En cours</option><option value="ready">Prête</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></div><div class="field full"><label>الخدمات والكمية والسعر</label><div id="editOrderItems" class="order-edit-items"></div><button type="button" class="btn secondary" id="addEditOrderItem">＋ إضافة خدمة</button></div><div class="field"><label for="editDiscount">التخفيض (DA)</label><input id="editDiscount" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="editAdvance">التسبيق (DA)</label><input id="editAdvance" type="number" min="0" step="0.01" value="0"></div><div class="field full"><label for="editOrderDetails">تفاصيل إضافية</label><textarea id="editOrderDetails"></textarea></div></div><div class="money-grid"><div class="money-cell"><small>المجموع قبل التخفيض</small><b id="editSubtotal">0 DA</b></div><div class="money-cell"><small>المجموع الصافي</small><b id="editTotal">0 DA</b></div><div class="money-cell"><small>الباقي</small><b id="editRemaining">0 DA</b></div></div><div id="orderEditMessage" class="muted"></div><div class="toolbar"><button type="button" class="btn ghost" id="cancelOrderEdit">إلغاء</button><button type="submit" class="btn green" id="saveOrderEdit">حفظ التعديلات</button></div></form></div></div>
 <div id="appView" class="app hidden">
  <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ Installer l’application</button><button id="logoutBtn">Déconnexion</button></div></header>
  <div class="layout">
@@ -360,10 +374,70 @@ function renderProfit(){
  if(!rows.length){$('profitOrdersTable').innerHTML='<div class="empty">مازال ما كاين حتى طلبية مسلّمة.</div>';return;}
  $('profitOrdersTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>سعر الطلبية</th><th>تكلفة المواد (DA)</th><th>الفائدة (DA)</th><th>التاريخ</th></tr></thead><tbody>'+rows.map(o=>{
   const total=getOrderTotal(o),cost=getOrderMaterialCost(o),hasCost=!!String(o.details||'').match(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i),profit=total-cost;
-  return '<tr><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+(hasCost?cost:'')+'" placeholder="أدخل التكلفة" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(hasCost?(profit>=0?'var(--green)':'var(--red)'):'var(--muted)')+'">'+(hasCost?money(profit):'أدخل التكلفة')+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
+  return '<tr class="order-row" data-order-row="'+safe(o.id)+'"><td><b>'+safe(o.customer_name)+'</b><br><span class="muted">'+safe(o.phone)+'</span></td><td>'+money(total)+'</td><td><input class="materialCostInput" data-order="'+safe(o.id)+'" type="number" min="0" step="0.01" value="'+(hasCost?cost:'')+'" placeholder="أدخل التكلفة" style="width:125px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:9px" aria-label="تكلفة المواد"></td><td><b style="color:'+(hasCost?(profit>=0?'var(--green)':'var(--red)'):'var(--muted)')+'">'+(hasCost?money(profit):'أدخل التكلفة')+'</b></td><td>'+safe(o.created_at?new Date(o.created_at).toLocaleDateString('fr-DZ'):'—')+'</td></tr>';
  }).join('')+'</tbody></table></div>';
  document.querySelectorAll('.materialCostInput').forEach(el=>el.addEventListener('change',()=>saveOrderMaterialCost(el.dataset.order,el.value)));
 }
+
+function closeOrderEditor(){$('orderEditModal').classList.remove('open');}
+function addEditOrderItem(item={}){
+ const options='<option value="">اختار الخدمة</option>'+services.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
+ const row=document.createElement('div');row.className='order-edit-item';
+ row.innerHTML='<div class="field edit-service"><label>الخدمة</label><select class="edit-item-service" required>'+options+'</select></div><div class="field"><label>الكمية</label><input class="edit-item-qty" type="number" min="0.01" step="0.01" required></div><div class="field"><label>سعر الوحدة (DA)</label><input class="edit-item-unit" type="number" min="0" step="0.01" required></div><div class="field edit-size"><label>المقاس / التفاصيل</label><input class="edit-item-size"></div><button type="button" class="btn danger edit-item-remove">حذف</button>';
+ $('editOrderItems').appendChild(row);
+ row.querySelector('.edit-item-service').value=String(item.serviceId??'');
+ row.querySelector('.edit-item-qty').value=Number(item.qty??1);
+ row.querySelector('.edit-item-unit').value=Number(item.unit??0);
+ row.querySelector('.edit-item-size').value=item.size||'';
+ row.querySelector('.edit-item-remove').addEventListener('click',()=>{if($('editOrderItems').children.length>1)row.remove();else alert('لازم تبقى خدمة واحدة على الأقل.');calculateOrderEditor();});
+ row.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculateOrderEditor));
+}
+function readEditOrderItems(){
+ return [...$('editOrderItems').querySelectorAll('.order-edit-item')].map(row=>{
+  const service=services.find(s=>String(s.id)===row.querySelector('.edit-item-service').value),qty=Number(row.querySelector('.edit-item-qty').value||0),unit=Math.max(0,Number(row.querySelector('.edit-item-unit').value||0));
+  return {serviceId:service?.id||null,serviceName:service?.name||'',qty,unit,size:row.querySelector('.edit-item-size').value.trim(),subtotal:qty*unit};
+ });
+}
+function calculateOrderEditor(){
+ const items=readEditOrderItems(),subtotal=items.reduce((sum,x)=>sum+x.subtotal,0),discount=Math.min(subtotal,Math.max(0,Number($('editDiscount').value||0))),total=subtotal-discount,advance=Math.min(total,Math.max(0,Number($('editAdvance').value||0)));
+ $('editSubtotal').textContent=money(subtotal);$('editTotal').textContent=money(total);$('editRemaining').textContent=money(total-advance);
+}
+function openOrderEditor(orderId){
+ const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return;
+ $('editOrderId').value=String(order.id);$('editCustomerName').value=order.customer_name||'';$('editCustomerPhone').value=order.phone||'';
+ const details=String(order.details||''),wilaya=details.match(/^الولاية:\s*(.*)$/m),discount=details.match(/Remise\s*:\s*([\d\s.,]+)/i),advance=details.match(/Avance\s*:\s*([\d\s.,]+)/i);
+ $('editWilaya').value=wilaya?wilaya[1].trim():'';
+ $('editOrderStatus').value=order.status||'new';
+ $('editDiscount').value=discount?Number(discount[1].replace(/\s/g,'').replace(',','.'))||0:0;
+ $('editAdvance').value=advance?Number(advance[1].replace(/\s/g,'').replace(',','.'))||0:0;
+ const extra=details.split('\n').filter(line=>!/^الولاية:\s*/.test(line)&&!/^SERVICES_JSON:/.test(line)&&!/^MATERIAL_COST_DA\s*:/.test(line)&&!/^Total avant remise:/i.test(line)&&!/^Remise\s*:/i.test(line)&&!/^Total Net\s*:/i.test(line)&&!/^Avance\s*:/i.test(line)&&!/^Reste à payer\s*:/i.test(line)&&!/^صلاحية العرض:/i.test(line)&&!/^.+\| الكمية:/.test(line));
+ $('editOrderDetails').value=extra.join('\n').trim();
+ $('editOrderItems').innerHTML='';getOrderItems(order).forEach(item=>addEditOrderItem(item));if(!$('editOrderItems').children.length)addEditOrderItem();
+ $('orderEditMessage').textContent='';calculateOrderEditor();$('orderEditModal').classList.add('open');
+}
+async function saveOrderEditor(e){
+ e.preventDefault();const id=$('editOrderId').value,order=orders.find(o=>String(o.id)===String(id)),items=readEditOrderItems();
+ if(!order)return;
+ if(!items.length||items.some(x=>!x.serviceId||!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.unit)||x.unit<0)){ $('orderEditMessage').textContent='تحقق من الخدمة والكمية والسعر في كل سطر.';return;}
+ const subtotal=items.reduce((sum,x)=>sum+x.subtotal,0),discount=Math.min(subtotal,Math.max(0,Number($('editDiscount').value||0))),total=subtotal-discount,advance=Math.min(total,Math.max(0,Number($('editAdvance').value||0)));
+ const lines=[];
+ if($('editWilaya').value.trim())lines.push('الولاية: '+$('editWilaya').value.trim());
+ items.forEach(x=>lines.push(x.serviceName+' | الكمية: '+x.qty+' | سعر الوحدة: '+money(x.unit)+' | المجموع: '+money(x.subtotal)+(x.size?' | المقاس: '+x.size:'')));
+ lines.push('Total avant remise: '+money(subtotal),'Remise : '+money(discount),'Total Net : '+money(total),'Avance : '+money(advance),'Reste à payer : '+money(total-advance));
+ const oldDetails=String(order.details||''),validity=oldDetails.match(/صلاحية العرض:\s*([^\n]+)/i),material=oldDetails.match(/MATERIAL_COST_DA\s*:\s*[\d.,]+/i);
+ if(validity)lines.push('صلاحية العرض: '+validity[1].trim());
+ const extra=$('editOrderDetails').value.trim();if(extra)lines.push(extra);
+ lines.push('SERVICES_JSON:'+encodeURIComponent(JSON.stringify(items)));
+ if(material)lines.push(material[0]);
+ const updates={customer_name:$('editCustomerName').value.trim(),phone:$('editCustomerPhone').value.trim(),service_id:items[0].serviceId,quantity:Math.max(1,Math.ceil(items.reduce((sum,x)=>sum+x.qty,0))),details:lines.join('\n'),status:$('editOrderStatus').value};
+ if(!updates.customer_name||!updates.phone){$('orderEditMessage').textContent='اسم الزبون ورقم الهاتف إجباريان.';return;}
+ const button=$('saveOrderEdit');button.disabled=true;$('orderEditMessage').textContent='جاري حفظ التعديلات…';
+ const {error}=await db.from('orders').update(updates).eq('id',id);
+ button.disabled=false;
+ if(error){$('orderEditMessage').textContent='تعذر حفظ التعديلات: '+error.message;return;}
+ closeOrderEditor();await loadData();
+}
+
 function renderOrders(){
  const term=$('orderSearch').value.trim().toLowerCase();
  const filtered=orders.filter(o=>(o.status||'new')!=='delivered'&&[o.customer_name,o.phone,o.details].some(v=>String(v||'').toLowerCase().includes(term)));
@@ -528,6 +602,13 @@ $('expenseDate').value=new Date().toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
 
+$('ordersTable').addEventListener('click',e=>{if(e.target.closest('button,select,input,a'))return;const row=e.target.closest('[data-order-row]');if(row)openOrderEditor(row.dataset.orderRow);});
+$('closeOrderEdit').addEventListener('click',closeOrderEditor);
+$('cancelOrderEdit').addEventListener('click',closeOrderEditor);
+$('orderEditModal').addEventListener('click',e=>{if(e.target===$('orderEditModal'))closeOrderEditor();});
+$('orderEditForm').addEventListener('submit',saveOrderEditor);
+$('addEditOrderItem').addEventListener('click',()=>{addEditOrderItem();calculateOrderEditor();});
+['editDiscount','editAdvance'].forEach(id=>$(id).addEventListener('input',calculateOrderEditor));
 $('orderSearch').addEventListener('input',renderOrders);
 $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});

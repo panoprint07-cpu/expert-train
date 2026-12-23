@@ -257,6 +257,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <button class="navbtn" data-page="prices"><span class="ico">💰</span> Tarifs des services</button>
   <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
   <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
+  <button class="navbtn" data-page="finance"><span class="ico">💹</span> الوضعية المالية</button>
   <button class="navbtn" data-page="reports"><span class="ico">📊</span> التقارير</button>
   <button class="navbtn" data-page="service-analytics"><span class="ico">📈</span> تحليل الخدمات</button>
   <button class="navbtn" data-page="profit"><span class="ico">📈</span> الأرباح</button>
@@ -359,6 +360,18 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field full"><button class="btn" type="submit">＋ Enregistrer la dépense</button><div id="expenseMessage" class="muted"></div></div>
     </form></div>
     <div class="panel"><h2>Historique des dépenses</h2><div class="toolbar"><input id="expenseSearch" type="search" placeholder="بحث عن مصروف..." aria-label="بحث عن مصروف"><select id="expenseFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>Matières premières</option><option>Loyer</option><option>Électricité et eau</option><option>Maintenance</option><option>Transport et livraison</option><option>Divers</option></select></div><div id="expensesTable" class="empty">Chargement…</div></div>
+   </section>
+   <section id="page-finance" class="page hidden">
+    <div class="pagehead"><div><h1>الوضعية المالية — Situation financière</h1><p>تابع حركة الأموال، المصاريف، والمبالغ المتبقية على الزبائن.</p></div><button class="btn secondary" type="button" id="printFinanceBtn">طباعة / حفظ PDF</button></div>
+    <div class="panel"><div class="form-grid">
+     <div class="field"><label for="financeStart">من تاريخ</label><input id="financeStart" type="date"></div>
+     <div class="field"><label for="financeEnd">إلى تاريخ</label><input id="financeEnd" type="date"></div>
+     <div class="field full"><button class="btn" type="button" id="refreshFinanceBtn">تحديث الوضعية المالية</button><div class="muted" id="financeMessage">الأرقام حسب الفترة المحددة، والديون تعرض الرصيد الحالي لكل الطلبيات غير الملغاة.</div></div>
+    </div></div>
+    <div id="financeSummary" class="cards"></div>
+    <div class="panel"><h2>الديون والمبالغ المتبقية</h2><div id="financeDebts" class="empty">تحميل…</div></div>
+    <div class="panel"><h2>توزيع المصاريف حسب الصنف</h2><div id="financeExpenseBreakdown" class="empty">تحميل…</div></div>
+    <div class="panel"><h2>آخر الحركات المالية</h2><div id="financeMovements" class="empty">تحميل…</div></div>
    </section>
    <section id="page-reports" class="page hidden">
     <div class="pagehead"><div><h1>التقارير — Rapports</h1><p>تقارير النشاط حسب الفترة، مع إمكانية الطباعة أو الحفظ PDF.</p></div></div>
@@ -730,7 +743,7 @@ async function loadData(){
   }
  }
  orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
- fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
+ fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderFinanceDashboard();renderStock();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
  if(ir.error)$('stockMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -760,6 +773,10 @@ function startOrderForService(serviceId){
 }
 $('clientSearch').addEventListener('input',renderClients);
 $('generateReportBtn').addEventListener('click',renderReport);
+$('refreshFinanceBtn').addEventListener('click',renderFinanceDashboard);
+$('printFinanceBtn').addEventListener('click',printFinanceDashboard);
+$('financeStart').addEventListener('change',renderFinanceDashboard);
+$('financeEnd').addEventListener('change',renderFinanceDashboard);
 $('refreshServiceAnalytics').addEventListener('click',renderServiceAnalytics);
 $('refreshSmartAlerts').addEventListener('click',renderSmartAlerts);
 $('smartAlertsList').addEventListener('click',e=>{const b=e.target.closest('.smartAlertAction');if(!b)return;const page=b.dataset.kind==='stock'?'stock':b.dataset.kind==='client'?'clients':'orders';go(page);});
@@ -866,6 +883,42 @@ function renderExpenses(){
  const filtered=expenses.filter(x=>(!category||String(x.category||'')===category)&&(!term||(String(x.title||'').toLowerCase().includes(term)||String(x.notes||'').toLowerCase().includes(term))));
  $('expensesTable').innerHTML=filtered.length?'<div class="table-wrap"><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+safe(x.title)+'</td><td>'+safe(x.category)+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.expense_date)+'</td></tr>').join('')+'</tbody></table></div>':('<div class="empty">'+(expenses.length?'ما لقيناش مصاريف تطابق البحث.':'Aucune dépense enregistrée.')+'</div>');
 }
+function renderFinanceDashboard(){
+ const start=$('financeStart').value,end=$('financeEnd').value;
+ if(!start||!end||start>end){$('financeMessage').textContent='حدد تاريخ بداية ونهاية صحيحين.';return null;}
+ const inPeriod=(value)=>{const d=reportDate(value);return d>=start&&d<=end;};
+ const periodPayments=payments.filter(p=>inPeriod(p.payment_date));
+ const periodExpenses=expenses.filter(x=>inPeriod(x.expense_date));
+ const received=periodPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const spent=periodExpenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const net=received-spent;
+ const deliveredSales=orders.filter(o=>(o.status||'new')==='delivered'&&inPeriod(o.created_at)).reduce((sum,o)=>sum+getOrderTotal(o),0);
+ const debts=orders.filter(o=>(o.status||'new')!=='cancelled').map(o=>{
+  const paid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  return {order:o,paid,balance:Math.max(0,getOrderTotal(o)-paid)};
+ }).filter(x=>x.balance>0.009).sort((x,y)=>y.balance-x.balance);
+ const totalDebt=debts.reduce((sum,x)=>sum+x.balance,0);
+ const expenseGroups=new Map();
+ periodExpenses.forEach(x=>{const k=String(x.category||'غير مصنف');expenseGroups.set(k,(expenseGroups.get(k)||0)+Number(x.amount||0));});
+ const expenseRows=[...expenseGroups.entries()].sort((a,b)=>b[1]-a[1]).map(([name,value])=>'<tr><td>'+safe(name)+'</td><td>'+money(value)+'</td></tr>').join('');
+ const debtRows=debts.map(x=>'<tr><td><b>'+safe(x.order.customer_name||'زبون')+'</b><br><span class="muted">'+safe(x.order.phone||'—')+'</span></td><td>#'+safe(String(x.order.id).slice(-6))+'</td><td>'+money(getOrderTotal(x.order))+'</td><td>'+money(x.paid)+'</td><td><b>'+money(x.balance)+'</b></td><td>'+safe(x.order.status||'new')+'</td></tr>').join('');
+ const movements=[
+  ...periodPayments.map(p=>({date:p.payment_date,type:'قبض دفعة',detail:'طلبية #'+String(p.order_id).slice(-6),amount:Number(p.amount||0),kind:'in'})),
+  ...periodExpenses.map(x=>({date:x.expense_date,type:'مصروف',detail:x.title||x.category||'مصروف',amount:Number(x.amount||0),kind:'out'}))
+ ].sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).slice(0,25);
+ const movementRows=movements.map(x=>'<tr><td>'+safe(x.date||'—')+'</td><td>'+safe(x.type)+'</td><td>'+safe(x.detail)+'</td><td><b style="color:'+(x.kind==='in'?'var(--green)':'var(--red)')+'">'+(x.kind==='in'?'+':'−')+money(x.amount)+'</b></td></tr>').join('');
+ $('financeSummary').innerHTML='<div class="stat"><small>المقبوض خلال الفترة</small><strong>'+money(received)+'</strong></div><div class="stat"><small>المصاريف خلال الفترة</small><strong>'+money(spent)+'</strong></div><div class="stat"><small>صافي حركة الأموال</small><strong>'+money(net)+'</strong></div><div class="stat"><small>مبيعات الطلبيات المسلّمة</small><strong>'+money(deliveredSales)+'</strong></div><div class="stat"><small>الديون الحالية</small><strong>'+money(totalDebt)+'</strong></div><div class="stat"><small>عدد الزبائن/الطلبيات المدينة</small><strong>'+debts.length+'</strong></div>';
+ $('financeDebts').innerHTML=debtRows?'<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>الطلبية</th><th>القيمة</th><th>المقبوض</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>'+debtRows+'</tbody></table></div>':'<div class="empty">لا توجد مبالغ متبقية على الطلبيات المسجلة.</div>';
+ $('financeExpenseBreakdown').innerHTML=expenseRows?'<div class="table-wrap"><table><thead><tr><th>الصنف</th><th>المجموع</th></tr></thead><tbody>'+expenseRows+'</tbody></table></div>':'<div class="empty">لا توجد مصاريف في هذه الفترة.</div>';
+ $('financeMovements').innerHTML=movementRows?'<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>التفاصيل</th><th>المبلغ</th></tr></thead><tbody>'+movementRows+'</tbody></table></div>':'<div class="empty">لا توجد حركات مالية في هذه الفترة.</div>';
+ $('financeMessage').textContent='المقبوض محسوب من كل الدفعات المسجلة بتاريخ الدفع، والمصاريف من تاريخ تسجيلها. الديون تعرض الرصيد الحالي للطلبيات غير الملغاة.';
+ return {start,end,received,spent,net,deliveredSales,totalDebt,debts:debts.length};
+}
+function printFinanceDashboard(){
+ const r=renderFinanceDashboard();if(!r)return;
+ $('printArea').innerHTML='<div style="direction:rtl;font-family:Tahoma,Arial,sans-serif"><div class="print-head"><div><div class="print-brand">PANORAMA PRINT</div><div class="print-sub">الوضعية المالية</div></div><div class="print-meta"><b>الفترة:</b> '+safe(r.start)+' — '+safe(r.end)+'<br><b>تاريخ الطباعة:</b> '+safe(new Date().toLocaleDateString('fr-DZ'))+'</div></div><div class="cards"><div class="stat"><small>المقبوض</small><strong>'+money(r.received)+'</strong></div><div class="stat"><small>المصاريف</small><strong>'+money(r.spent)+'</strong></div><div class="stat"><small>صافي الحركة</small><strong>'+money(r.net)+'</strong></div><div class="stat"><small>الديون الحالية</small><strong>'+money(r.totalDebt)+'</strong></div></div><h2>الديون</h2>'+ $('financeDebts').innerHTML+'<h2>المصاريف حسب الصنف</h2>'+ $('financeExpenseBreakdown').innerHTML+'<h2>الحركات المالية</h2>'+ $('financeMovements').innerHTML+'</div>';
+ document.body.classList.add('print-mode');window.print();setTimeout(()=>document.body.classList.remove('print-mode'),800);
+}
 function renderSmartAlerts(){
  const now=Date.now(),fourDays=4*24*60*60*1000;
  const active=orders.filter(o=>!['delivered','cancelled'].includes(o.status||'new'));
@@ -893,7 +946,7 @@ function renderStock(){
 }
 $('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
 $('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر Enregistrer le tarif: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم Enregistrer le tarif بنجاح.';await loadData();});
-const reportToday=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('reportStart').value=reportToday.slice(0,7)+'-01';$('reportEnd').value=reportToday;$('serviceAnalyticsStart').value=reportToday.slice(0,7)+'-01';$('serviceAnalyticsEnd').value=reportToday;
+const reportToday=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('reportStart').value=reportToday.slice(0,7)+'-01';$('reportEnd').value=reportToday;$('financeStart').value=reportToday.slice(0,7)+'-01';$('financeEnd').value=reportToday;$('serviceAnalyticsStart').value=reportToday.slice(0,7)+'-01';$('serviceAnalyticsEnd').value=reportToday;
 $('expenseDate').value=new Date().toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
@@ -937,7 +990,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=38');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=39');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

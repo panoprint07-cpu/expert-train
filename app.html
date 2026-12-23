@@ -636,11 +636,16 @@ function openClientDetails(key){
  if(!list.length)return;
  const first=list[0],phone=first.phone||'',name=first.customer_name||'Client';
  $('clientDetailsTitle').textContent=name;
- $('clientDetailsInfo').innerHTML='<div><b>الاسم:</b> '+safe(name)+'</div><div><b>الهاتف:</b> '+safe(phone||'—')+'</div><div><b>عدد الطلبيات:</b> '+list.length+'</div>';
+ const clientOrderIds=new Set(list.map(o=>String(o.id)));
+ const billed=list.reduce((sum,o)=>sum+getOrderTotal(o),0);
+ const paid=payments.filter(p=>clientOrderIds.has(String(p.order_id))).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const delivered=list.filter(o=>(o.status||'new')==='delivered').length;
+ $('clientDetailsInfo').innerHTML='<div><b>الاسم:</b> '+safe(name)+'</div><div><b>الهاتف:</b> '+safe(phone||'—')+'</div><div><b>عدد الطلبيات:</b> '+list.length+'</div><div><b>الطلبيات المسلّمة:</b> '+delivered+'</div><div><b>قيمة الطلبيات:</b> '+money(billed)+'</div><div><b>المبلغ المقبوض:</b> '+money(paid)+'</div><div><b>المتبقي:</b> '+money(Math.max(0,billed-paid))+'</div>';
  $('clientDetailsOrders').innerHTML=list.map(o=>{
-  const items=getOrderItems(o),status=(o.status||'new')==='delivered'?'مسلّمة':(o.status||'new')==='ready'?'جاهزة':'قيد الإنجاز';
+  const items=getOrderItems(o),statusLabels={new:'جديدة',confirmed:'مؤكدة',in_progress:'قيد الإنجاز',ready:'جاهزة',delivered:'مسلّمة',cancelled:'ملغاة'},status=statusLabels[o.status||'new']||'قيد الإنجاز';
   const details=items.map(x=>safe(x.serviceName)+' — '+safe(x.qty)+' × '+money(x.unit)).join('<br>');
-  return '<div class="client-order"><div class="client-order-head"><b>طلبية #'+safe(String(o.id).slice(-6))+'</b><span class="pill">'+status+'</span></div><div class="muted">'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</div><div class="client-order-lines">'+details+'</div><div><b>المبلغ:</b> '+money(getOrderTotal(o))+'</div><button type="button" class="btn green client-wa-order" data-order-wa="'+safe(o.id)+'" style="margin-top:10px;padding:9px 12px">واتساب — رسالة انتهاء العمل</button></div>';
+  const orderPaid=payments.filter(p=>String(p.order_id)===String(o.id)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  return '<div class="client-order"><div class="client-order-head"><b>طلبية #'+safe(String(o.id).slice(-6))+'</b><span class="pill">'+status+'</span></div><div class="muted">'+safe(o.created_at?new Date(o.created_at).toLocaleString('fr-DZ',{timeZone:'Africa/Algiers'}):'—')+'</div><div class="client-order-lines">'+details+'</div><div><b>قيمة الطلبية:</b> '+money(getOrderTotal(o))+' <span class="muted">| المقبوض: '+money(orderPaid)+'</span></div><button type="button" class="btn green client-wa-order" data-order-wa="'+safe(o.id)+'" style="margin-top:10px;padding:9px 12px">واتساب — رسالة انتهاء العمل</button></div>';
  }).join('');
  $('clientDetailsModal').classList.add('open');
 }
@@ -652,12 +657,12 @@ function renderClients(){
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(o);
  });
- const allRows=[...groups.entries()].map(([key,list])=>({key,orders:list,latest:list[0]})).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'fr'));
+ const allRows=[...groups.entries()].map(([key,list])=>{const sorted=[...list].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));return {key,orders:sorted,latest:sorted[0],billed:sorted.reduce((sum,o)=>sum+getOrderTotal(o),0),delivered:sorted.filter(o=>(o.status||'new')==='delivered').length};}).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'fr'));
  const term=String($('clientSearch')?.value||'').trim().toLocaleLowerCase();
  const rows=allRows.filter(c=>[c.latest.customer_name,c.latest.phone].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
  if($('clientCount'))$('clientCount').textContent=allRows.length;
  if($('clientOrderCount'))$('clientOrderCount').textContent=orders.length;
- $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>رقم الهاتف</th><th>عدد الطلبيات</th><th>آخر طلبية</th><th>التفاصيل</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+safe(c.latest.customer_name)+'</b></td><td>'+safe(c.latest.phone||'—')+'</td><td>'+c.orders.length+'</td><td>'+safe(c.latest.created_at?new Date(c.latest.created_at).toLocaleDateString('fr-DZ'):'—')+'</td><td><button type="button" class="btn secondary client-details-btn" data-client-key="'+safe(c.key)+'" style="padding:7px 10px">عرض الزبون</button></td></tr>').join('')+'</tbody></table></div>':allRows.length?'<div class="empty">لا توجد نتائج مطابقة للبحث.</div>':'<div class="empty">مازال ما كاين حتى زبون مسجل.</div>';
+ $('clientsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>الزبون</th><th>رقم الهاتف</th><th>عدد الطلبيات</th><th>المسلّمة</th><th>قيمة الطلبيات</th><th>آخر طلبية</th><th>التفاصيل</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+safe(c.latest.customer_name)+'</b></td><td>'+safe(c.latest.phone||'—')+'</td><td>'+c.orders.length+'</td><td>'+c.delivered+'</td><td>'+money(c.billed)+'</td><td>'+safe(c.latest.created_at?new Date(c.latest.created_at).toLocaleDateString('fr-DZ'):'—')+'</td><td><button type="button" class="btn secondary client-details-btn" data-client-key="'+safe(c.key)+'" style="padding:7px 10px">عرض الزبون</button></td></tr>').join('')+'</tbody></table></div>':allRows.length?'<div class="empty">لا توجد نتائج مطابقة للبحث.</div>':'<div class="empty">مازال ما كاين حتى زبون مسجل.</div>';
 }
 function renderRecent(){
  const recentOrdersEl=$('recentOrders');
@@ -821,7 +826,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=33');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=34');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

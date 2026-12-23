@@ -529,9 +529,7 @@ function whatsappPhone(value){
  return n;
 }
 function orderCompletionMessage(order){
- const items=getOrderItems(order);
- const lines=items.map(x=>'• '+x.serviceName+' × '+x.qty+' = '+money(x.subtotal)).join('\\n');
- return (lines||'تفاصيل الطلبية')+'\\nالإجمالي: '+money(getOrderTotal(order));
+ return 'السلام عليكم، طلبكم جاهز للاستلام. شكراً لكم.';
 }
 function openClientDetails(key){
  const clientGroups=new Map();

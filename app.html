@@ -258,6 +258,7 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
   <button class="navbtn" data-page="expenses"><span class="ico">🧾</span> Dépenses</button>
   <button class="navbtn" data-page="stock"><span class="ico">📦</span> Stock</button>
   <button class="navbtn" data-page="reports"><span class="ico">📊</span> التقارير</button>
+  <button class="navbtn" data-page="service-analytics"><span class="ico">📈</span> تحليل الخدمات</button>
   <button class="navbtn" data-page="profit"><span class="ico">📈</span> الأرباح</button>
    <div class="side-note">Chaque commande commence par un devis et n’est enregistrée qu’après votre confirmation.</div>
   </aside>
@@ -361,6 +362,16 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
      <div class="field"><label for="reportEnd">إلى تاريخ</label><input id="reportEnd" type="date" required></div>
      <div class="field full"><div class="quote-actions"><button class="btn" type="button" id="generateReportBtn">عرض التقرير</button><button class="btn secondary" type="button" id="printReportBtn">طباعة / حفظ PDF</button></div><div class="muted" id="reportMessage">اختر الفترة ثم اضغط «عرض التقرير».</div></div>
     </div></div><div id="reportPreview"></div>
+   </section>
+   <section id="page-service-analytics" class="page hidden">
+    <div class="pagehead"><div><h1>تحليل الخدمات — Analyse des services</h1><p>اكتشف الخدمات الأكثر طلباً وقيمة المبيعات المحققة من الخدمات المسلّمة.</p></div></div>
+    <div class="panel"><div class="form-grid">
+     <div class="field"><label for="serviceAnalyticsStart">من تاريخ</label><input id="serviceAnalyticsStart" type="date" required></div>
+     <div class="field"><label for="serviceAnalyticsEnd">إلى تاريخ</label><input id="serviceAnalyticsEnd" type="date" required></div>
+     <div class="field full"><button class="btn" type="button" id="refreshServiceAnalytics">تحليل الفترة</button><div class="muted" id="serviceAnalyticsMessage">اختر الفترة لعرض ترتيب الخدمات.</div></div>
+    </div></div>
+    <div id="serviceAnalyticsSummary" class="cards"></div>
+    <div class="panel"><h2>الخدمات الأكثر طلباً</h2><div id="serviceAnalyticsTable" class="empty">اختر الفترة ثم اضغط تحليل الفترة.</div></div>
    </section>
    <section id="page-profit" class="page hidden">
     <div class="pagehead"><div><h1>الأرباح — Bénéfice</h1><p>تابع تكلفة المواد والفائدة في كل طلبية تم تسليمها.</p></div></div>
@@ -708,7 +719,7 @@ async function loadData(){
   }
  }
  orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
- fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();
+ fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();renderServiceAnalyticsIfReady();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
  if(ir.error)$('stockMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -738,6 +749,7 @@ function startOrderForService(serviceId){
 }
 $('clientSearch').addEventListener('input',renderClients);
 $('generateReportBtn').addEventListener('click',renderReport);
+$('refreshServiceAnalytics').addEventListener('click',renderServiceAnalytics);
 $('printReportBtn').addEventListener('click',printReport);
 $('expenseSearch').addEventListener('input',renderExpenses);
 $('expenseFilterCategory').addEventListener('change',renderExpenses);
@@ -785,6 +797,31 @@ function renderPrices(){
  const active=services.filter(s=>s.active!==false);
  $('pricesTable').innerHTML=active.length?'<div class="table-wrap"><table><thead><tr><th>Service</th><th>Prix actuel</th></tr></thead><tbody>'+active.map(s=>{const p=prices.find(x=>String(x.service_id)===String(s.id));return '<tr><td>'+safe(s.name)+'</td><td>'+money(p?.unit_price||0)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Aucun service.</div>';
 }
+function renderServiceAnalyticsIfReady(){if($('serviceAnalyticsStart')?.value&&$('serviceAnalyticsEnd')?.value)renderServiceAnalytics();}
+function renderServiceAnalytics(){
+ const start=$('serviceAnalyticsStart').value,end=$('serviceAnalyticsEnd').value;
+ if(!start||!end||start>end){$('serviceAnalyticsMessage').textContent='حدد تاريخ بداية ونهاية صحيحين.';return;}
+ const periodOrders=orders.filter(o=>{const d=reportDate(o.created_at);return d>=start&&d<=end&&(o.status||'new')!=='cancelled';});
+ const stats=new Map();
+ const ensure=name=>{const key=String(name||'خدمة غير محددة').trim()||'خدمة غير محددة';if(!stats.has(key))stats.set(key,{name:key,orders:new Set(),quantity:0,revenue:0,deliveredOrders:new Set()});return stats.get(key);};
+ services.filter(x=>x.active!==false).forEach(x=>ensure(x.name));
+ periodOrders.forEach(o=>{
+  const delivered=(o.status||'new')==='delivered',items=getOrderItems(o);
+  items.forEach(item=>{
+   const row=ensure(item.serviceName);
+   row.orders.add(String(o.id));
+   row.quantity+=Number(item.qty||0);
+   if(delivered){row.revenue+=Number(item.subtotal||0);row.deliveredOrders.add(String(o.id));}
+  });
+ });
+ const rows=[...stats.values()].map(x=>({...x,orderCount:x.orders.size,deliveredCount:x.deliveredOrders.size})).sort((a,b)=>b.orderCount-a.orderCount||b.revenue-a.revenue||a.name.localeCompare(b.name,'ar'));
+ const totalOrders=periodOrders.length,delivered=periodOrders.filter(o=>(o.status||'new')==='delivered').length;
+ const maxCount=Math.max(1,...rows.map(x=>x.orderCount));
+ const totalRevenue=rows.reduce((sum,x)=>sum+x.revenue,0);
+ $('serviceAnalyticsSummary').innerHTML='<div class="stat"><small>الطلبيات خلال الفترة</small><strong>'+totalOrders+'</strong></div><div class="stat"><small>الطلبيات المسلّمة</small><strong>'+delivered+'</strong></div><div class="stat"><small>الخدمات النشطة</small><strong>'+services.filter(x=>x.active!==false).length+'</strong></div><div class="stat"><small>قيمة الخدمات المسلّمة</small><strong>'+money(totalRevenue)+'</strong></div>';
+ $('serviceAnalyticsTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>الخدمة</th><th>عدد الطلبيات</th><th>الكمية</th><th>طلبيات مسلّمة</th><th>قيمة المبيعات المسلّمة</th><th>مؤشر الطلب</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+safe(x.name)+'</b></td><td>'+x.orderCount+'</td><td>'+Number(x.quantity.toFixed(2))+'</td><td>'+x.deliveredCount+'</td><td>'+money(x.revenue)+'</td><td><div style="height:9px;background:#eaf2f8;border-radius:20px;overflow:hidden;min-width:80px"><div style="height:100%;width:'+Math.round(x.orderCount/maxCount*100)+'%;background:linear-gradient(90deg,#087fc1,#55c3ed);border-radius:20px"></div></div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد خدمات أو طلبيات في هذه الفترة.</div>';
+ $('serviceAnalyticsMessage').textContent='الطلب محسوب من الطلبيات غير الملغاة. قيمة المبيعات محسوبة من الخدمات داخل الطلبيات المسلّمة فقط.';
+}
 function reportDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});}
 function buildReport(){
  const start=$('reportStart').value,end=$('reportEnd').value;
@@ -826,7 +863,7 @@ function renderStock(){
 }
 $('priceService').addEventListener('change',()=>{const p=prices.find(x=>String(x.service_id)===$('priceService').value);$('priceValue').value=p?Number(p.unit_price):'';});
 $('priceForm').addEventListener('submit',async e=>{e.preventDefault();const s=services.find(x=>String(x.id)===$('priceService').value);if(!s)return;const {error}=await db.from('service_prices').upsert({service_id:String(s.id),service_name:s.name,unit_price:Number($('priceValue').value),updated_at:new Date().toISOString()},{onConflict:'service_id'});if(error){$('priceMessage').textContent='تعذر Enregistrer le tarif: '+error.message+' — تأكد من تشغيل ملف SQL.';return;}$('priceMessage').textContent='تم Enregistrer le tarif بنجاح.';await loadData();});
-const reportToday=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('reportStart').value=reportToday.slice(0,7)+'-01';$('reportEnd').value=reportToday;
+const reportToday=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Algiers'});$('reportStart').value=reportToday.slice(0,7)+'-01';$('reportEnd').value=reportToday;$('serviceAnalyticsStart').value=reportToday.slice(0,7)+'-01';$('serviceAnalyticsEnd').value=reportToday;
 $('expenseDate').value=new Date().toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('business_expenses').insert({title:$('expenseTitle').value.trim(),category:$('expenseCategory').value,amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,notes:$('expenseNotes').value.trim()||null});if(error){$('expenseMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseMessage').textContent='تم تسجيل Dépense.';await loadData();});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('inventory_items').insert({name:$('stockName').value.trim(),category:$('stockCategory').value,unit:$('stockUnit').value,quantity:Number($('stockQty').value),min_quantity:Number($('stockMin').value||0),unit_cost:Number($('stockCost').value||0)});if(error){$('stockMessage').textContent='تعذر الحفظ: '+error.message+' — شغّل ملف SQL.';return;}$('stockForm').reset();$('stockQty').value=0;$('stockMin').value=0;$('stockCost').value=0;$('stockMessage').textContent='تمت إضافة Article.';await loadData();});
@@ -858,7 +895,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=35');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=36');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

@@ -173,6 +173,31 @@ table{min-width:650px}th{background:#f4f9fc;color:#567187}th,td{padding:14px 12p
 .client-order-lines{line-height:1.9;margin:9px 0;color:#36546a}
 @media(max-width:560px){.client-details-dialog{padding:14px}.client-details-info{display:grid;gap:8px}}
 
+
+/* PANORAMA GESTION — responsive professional navigation */
+.topbar .brand{display:flex;flex-direction:column;line-height:1.05;gap:5px}
+.topbar .brand:after{content:"نظام تسيير PANORAMA PRINT";font:600 10px Tahoma,Arial,sans-serif;letter-spacing:0;color:#c7e9fb;direction:rtl}
+.side{align-self:start}
+@media(min-width:851px){
+ .side{max-height:calc(100dvh - 108px);overflow-y:auto;overscroll-behavior:contain}
+ .side::-webkit-scrollbar{width:5px}
+ .side::-webkit-scrollbar-thumb{background:#d6e8f3;border-radius:8px}
+ main{padding-bottom:24px}
+}
+@media(max-width:850px){
+ .side{position:sticky;top:64px;z-index:4;display:flex;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;box-shadow:0 8px 20px rgba(8,48,76,.08);background:rgba(255,255,255,.97);backdrop-filter:blur(12px)}
+ .side::-webkit-scrollbar{display:none}
+ .navbtn{flex:0 0 auto;white-space:nowrap;min-height:44px}
+ .navbtn.active{background:#e7f4fc}
+ main{scroll-margin-top:125px}
+}
+@media(max-width:560px){
+ .topbar .brand:after{font-size:9px}
+ .side{top:64px;margin:0 -1px}
+ .navbtn{padding:8px 10px;font-size:12px}
+ .navbtn .ico{width:27px;height:27px;font-size:15px}
+}
+
 </style>
 </head>
 <body>
@@ -717,7 +742,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=28');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=29');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

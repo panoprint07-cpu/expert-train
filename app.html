@@ -529,8 +529,9 @@ function whatsappPhone(value){
  return n;
 }
 function orderCompletionMessage(order){
- const items=getOrderItems(order),servicesText=items.map(x=>x.serviceName+(Number(x.qty||0)>1?' × '+x.qty:'')).join('، ')||'طلبكم';
- return 'السلام عليكم '+(order.customer_name||'')+'،\\nنعلّموكم بلي الخدمة تاعكم في PANORAMA PRINT راهي كملت وأصبحت جاهزة للاستلام.\\nتفاصيل الطلبية: '+servicesText+'.\\nشكراً على ثقتكم بنا، ومرحبا بكم دائماً.\\nPANORAMA PRINT';
+ const items=getOrderItems(order);
+ const lines=items.map(x=>'• '+x.serviceName+' | الكمية: '+x.qty+' | سعر الوحدة: '+money(x.unit)+' | المجموع: '+money(x.subtotal)).join('\\n');
+ return 'السلام عليكم '+(order.customer_name||'')+'،\\nنحيطكم علماً بأن طلبكم لدى PANORAMA PRINT أصبح جاهزاً للاستلام.\\nتفاصيل الطلبية:\\n'+(lines||'• الطلبية المسجلة')+'\\nإجمالي السعر: '+money(getOrderTotal(order))+'\\nشكراً لثقتكم بنا.\\nPANORAMA PRINT';
 }
 function openClientDetails(key){
  const clientGroups=new Map();

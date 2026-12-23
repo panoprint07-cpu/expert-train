@@ -321,6 +321,8 @@ const serviceInfo={
  'بطاقات الأعمال':['💳','بطاقات تعريف احترافية للأعمال'],
  'تغليف الوثائق':['📄','تغليف وحماية الوثائق والمطبوعات'],
  'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
+ 'طباعة الصور':['🖼️','طباعة الصور بمقاسات وجودة مختلفة'],
+ 'طباعة الستيكرز':['🏷️','طباعة ملصقات وستيكرز حسب الطلب'],
  'خدمات الكمبيوتر والمكتب':['💻','خدمات مكتبية وحاسوبية متنوعة']
 };
 let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],payments=[],deferredInstall=null;
@@ -574,7 +576,16 @@ async function loadData(){
  const [sr,orr,pr,er,ir,pa]=await Promise.all([db.from('services').select('id,name,active').order('name'),db.from('orders').select('*').order('created_at',{ascending:false}),db.from('service_prices').select('*'),db.from('business_expenses').select('*').order('expense_date',{ascending:false}),db.from('inventory_items').select('*').order('name'),db.from('order_payments').select('*').order('payment_date',{ascending:false})]);
  if(sr.error){$('recentOrders').textContent='تعذر تحميل Services: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
- services=sr.data||[];orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
+ services=sr.data||[];
+ // إضافة الخدمات الجديدة إلى قاعدة البيانات مرة واحدة عند عدم وجودها.
+ const extraServiceNames=['طباعة الصور','طباعة الستيكرز'];
+ const missingServices=extraServiceNames.filter(name=>!services.some(service=>String(service.name).trim()===name));
+ if(missingServices.length){
+  const {data:addedServices,error:serviceInsertError}=await db.from('services').insert(missingServices.map(name=>({name,active:true}))).select('id,name,active');
+  if(serviceInsertError){console.warn('تعذر إضافة الخدمات الجديدة:',serviceInsertError.message);}
+  else services=[...services,...(addedServices||[])];
+ }
+ orders=orr.data||[];prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderStock();renderProfit();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';
  if(er.error)$('expenseMessage').textContent='Activez les tables de gestion en exécutant le fichier SQL fourni dans Supabase.';
@@ -688,7 +699,7 @@ $('refreshOrders').addEventListener('click',loadData);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden');});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){showApp(true);await loadData();}})();
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=25');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=26');await reg.update();}catch(err){console.warn('PWA update:',err);}});}
 </script>
 </body>
 </html>

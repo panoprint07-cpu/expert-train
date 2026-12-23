@@ -1001,12 +1001,6 @@ function renderSuppliers(){
  else $('supplierSetupNotice').textContent='تم تحميل بيانات الموردين والمشتريات.';
 }
 function renderStock(){
- const purchaseSelect=$('purchaseItem');
- if(purchaseSelect){
-  const selected=purchaseSelect.value;
-  purchaseSelect.innerHTML='<option value="">اختر المادة</option>'+stockItems.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' — '+safe(x.category||'')+'</option>').join('');
-  if(stockItems.some(x=>String(x.id)===String(selected)))purchaseSelect.value=selected;
- }
  const low=stockItems.filter(x=>Number(x.quantity)<=Number(x.min_quantity));
  $('stockAlertCount').textContent=low.length+' مواد تحتاج تموين';
  const term=($('stockSearch')?.value||'').trim().toLowerCase(),category=$('stockFilterCategory')?.value||'';

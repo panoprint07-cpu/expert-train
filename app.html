@@ -760,7 +760,7 @@ function fillQuoteCustomerFromList(){
  const client=list[0];if(!client)return;
  $('qName').value=client.customer_name||'';
  $('qPhone').value=client.phone||'';
- const match=String(client.details||'').match(/الولاية\\s*:\\s*([^\\n|]+)/);
+ const match=String(client.details||'').match(/الولاية\s*:\s*([^\n|]+)/);
  if(match){const value=match[1].trim(),select=$('qWilaya');if([...select.options].some(o=>o.value===value))select.value=value;}
 }
 function renderClients(){

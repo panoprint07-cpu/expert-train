@@ -740,27 +740,30 @@ function renderSavedClientOptions(){
  const el=$('qSavedClient');if(!el)return;
  const groups=new Map();
  orders.forEach(o=>{
-  const phone=normalizeClientPhone(o.phone),name=String(o.customer_name||'').trim();
+  const name=String(o.customer_name||'').trim();
   if(!name)return;
-  const key=phone?'phone:'+phone:'name:'+name.toLocaleLowerCase();
+  const key='name:'+name.replace(/\\s+/g,' ').toLocaleLowerCase();
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(o);
  });
- const clients=[...groups.entries()].map(([key,list])=>{const latest=[...list].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];return {key,latest};}).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'ar'));
+ const clients=[...groups.entries()].map(([key,list])=>{
+  const latest=[...list].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
+  return {key,latest};
+ }).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'ar'));
  const selected=el.value;
- el.innerHTML='<option value="">＋ زبون جديد / اختر من القائمة</option>'+clients.map(x=>'<option value="'+safe(x.key)+'">'+safe(x.latest.customer_name)+' — '+safe(x.latest.phone||'بدون هاتف')+'</option>').join('');
+ el.innerHTML='<option value="">＋ زبون جديد / اختر من القائمة</option>'+clients.map(x=>'<option value="'+safe(x.key)+'">'+safe(x.latest.customer_name)+'</option>').join('');
  if(clients.some(x=>x.key===selected))el.value=selected;
 }
 function fillQuoteCustomerFromList(){
  const key=$('qSavedClient').value;if(!key)return;
  const list=orders.filter(o=>{
-  const phone=normalizeClientPhone(o.phone),name=String(o.customer_name||'').trim();
-  return (phone?'phone:'+phone:'name:'+name.toLocaleLowerCase())===key;
+  const name=String(o.customer_name||'').trim();
+  return ('name:'+name.replace(/\\s+/g,' ').toLocaleLowerCase())===key;
  }).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
  const client=list[0];if(!client)return;
  $('qName').value=client.customer_name||'';
  $('qPhone').value=client.phone||'';
- const match=String(client.details||'').match(/الولاية\s*:\s*([^\n|]+)/);
+ const match=String(client.details||'').match(/الولاية\\s*:\\s*([^\\n|]+)/);
  if(match){const value=match[1].trim(),select=$('qWilaya');if([...select.options].some(o=>o.value===value))select.value=value;}
 }
 function renderClients(){

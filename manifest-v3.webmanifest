@@ -1,0 +1,14 @@
+{
+  "name": "PANORAMA GESTION",
+  "short_name": "PANORAMA",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./app.html?appicon=3",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fc",
+  "theme_color": "#087fc1",
+  "icons": [
+    {"src":"./icon-v2.svg?v=3","sizes":"192x192 512x512","type":"image/svg+xml","purpose":"any"}
+  ]
+}

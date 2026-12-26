@@ -1,0 +1,1085 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#168bd2">
+<title>PANORAMA STORE | بانوراما ستور</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue:#168bd2;
+  --blue2:#eaf6ff;
+  --ink:#102b40;
+  --muted:#60788a;
+  --white:#fff;
+  --line:#dceaf3;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f5faff;
+  color:var(--ink);
+}
+
+a { color:inherit; }
+
+.wrap {
+  max-width:1100px;
+  margin:auto;
+  padding:0 18px;
+}
+
+.top {
+  background:linear-gradient(120deg,#0879bf,#35b5ef);
+  color:white;
+  padding:22px 0 52px;
+}
+
+.nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+
+.brand {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+
+.brand small {
+  display:block;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:1px;
+  margin-top:4px;
+}
+
+.nav a,.btn {
+  border:0;
+  border-radius:12px;
+  padding:11px 16px;
+  text-decoration:none;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.nav a {
+  background:#ffffff25;
+  color:white;
+}
+
+.hero {
+  padding:38px 0 8px;
+  max-width:680px;
+}
+
+.hero h1 {
+  font-size:clamp(27px,5vw,44px);
+  margin:0 0 14px;
+}
+
+.hero p {
+  line-height:1.9;
+  margin:0 0 22px;
+  color:#effaff;
+}
+
+.btn {
+  display:inline-block;
+  background:var(--blue);
+  color:white;
+}
+
+.btn.white {
+  background:white;
+  color:#0879bf;
+}
+
+.section { padding:34px 0; }
+
+.section h2 {
+  margin:0 0 8px;
+  font-size:25px;
+}
+
+.sub {
+  color:var(--muted);
+  margin:0 0 22px;
+  line-height:1.8;
+}
+
+
+body { background:#f2f7fc; }
+.top {
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(105deg,rgba(5,35,62,.96) 0%,rgba(7,91,145,.88) 54%,rgba(13,145,202,.70) 100%),
+    url('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1800&q=85') center/cover;
+  padding:24px 0 68px;
+}
+.top:after {
+  content:""; position:absolute; width:420px; height:420px; border:1px solid #ffffff22;
+  border-radius:50%; left:-150px; bottom:-270px; box-shadow:0 0 0 42px #ffffff08,0 0 0 90px #ffffff06;
+  pointer-events:none;
+}
+.nav,.hero { position:relative; z-index:1; }
+.brand { letter-spacing:1.2px; }
+.hero { padding:58px 0 18px; max-width:760px; }
+.hero h1 { line-height:1.3; text-shadow:0 3px 20px #001c33aa; }
+.hero p { max-width:600px; font-size:16px; }
+.hero .btn { box-shadow:0 10px 25px #001b3340; }
+.section { padding:46px 0; }
+.section h2 { font-size:28px; letter-spacing:-.4px; }
+.sub { margin-bottom:25px; }
+.service {
+  padding:0; overflow:hidden; border:1px solid #e1edf5; border-radius:20px;
+  box-shadow:0 9px 28px #173e5910; transition:transform .22s ease,box-shadow .22s ease;
+}
+.service:hover { transform:translateY(-6px); box-shadow:0 18px 38px #173e5920; }
+.service-photo { height:155px; position:relative; overflow:hidden; background:#dcecf7; }
+.service-photo img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .45s ease; }
+.service:hover .service-photo img { transform:scale(1.07); }
+.service-photo:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#082b46a8,transparent 65%); }
+.service-photo span {
+  position:absolute; z-index:1; right:13px; bottom:12px; color:#fff; font-size:12px;
+  font-weight:bold; background:#ffffff25; border:1px solid #ffffff55; padding:6px 10px;
+  border-radius:30px; backdrop-filter:blur(8px);
+}
+.service-body { padding:17px 18px 19px; }
+.service h3 { font-size:17px; }
+.service p { min-height:48px; }
+.service button { padding:10px 14px; transition:background .2s,transform .2s; }
+.service button:hover { background:#cceaff; transform:translateY(-1px); }
+.addon-wrap {
+  margin-top:4px; padding:20px; border:1px solid #d5e8f6; border-radius:20px;
+  background:linear-gradient(135deg,#eaf6ff,#fff 70%); box-shadow:0 10px 30px #164b7010;
+}
+.addon-head strong { font-size:18px; }
+.addon-card { padding:0; overflow:hidden; border-radius:15px; }
+.addon-photo { height:100px; overflow:hidden; background:#e6f2fa; }
+.addon-photo img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .35s; }
+.addon-card:hover .addon-photo img { transform:scale(1.06); }
+.addon-content { padding:11px; }
+.addon-card small { min-height:38px; }
+.addon-card button { margin-top:9px; }
+.panel { border-radius:20px; box-shadow:0 12px 32px #173e5910; }
+input,select,textarea { border-color:#d6e5ef; }
+input:focus,select:focus,textarea:focus { outline:3px solid #168bd21c; border-color:#168bd2; }
+.footer { background:linear-gradient(120deg,#09283e,#0d466b); }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+}
+
+.service {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 6px 20px #1233;
+}
+
+.ico {
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  background:var(--blue2);
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  margin-bottom:12px;
+}
+
+.service h3 { margin:0 0 9px; }
+
+.service p {
+  color:var(--muted);
+  line-height:1.7;
+  font-size:14px;
+  margin:0 0 15px;
+}
+
+.service button {
+  background:#e8f5ff;
+  color:#0879bf;
+  border:0;
+  padding:9px 12px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+}
+
+.formgrid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin-bottom:6px;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #cbdde9;
+  border-radius:10px;
+  font:inherit;
+  background:white;
+}
+
+textarea {
+  min-height:105px;
+  resize:vertical;
+}
+
+.full { grid-column:1/-1; }
+
+.hint {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.footer {
+  background:#0d2d43;
+  color:#d9efff;
+  padding:24px 0;
+  margin-top:30px;
+}
+
+.footer p { margin:7px 0; }
+
+.whatsapp {
+  position:fixed;
+  bottom:18px;
+  left:18px;
+  background:#16a765;
+  color:white;
+  padding:13px 17px;
+  border-radius:50px;
+  text-decoration:none;
+  font-weight:bold;
+  box-shadow:0 5px 18px #0003;
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+
+.addon-wrap {
+  margin-top:4px;
+  padding:18px;
+  border:1px solid #cfe6f7;
+  border-radius:16px;
+  background:linear-gradient(135deg,#f4fbff,#fff);
+}
+.addon-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.addon-head strong { font-size:16px; }
+.addon-tag {
+  background:#e4f4ff;
+  color:#0879bf;
+  border-radius:30px;
+  padding:6px 10px;
+  font-size:11px;
+  font-weight:bold;
+}
+.addon-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  gap:10px;
+}
+.addon-card {
+  border:1px solid #d8e8f2;
+  border-radius:13px;
+  padding:13px;
+  background:#fff;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.addon-card:hover {
+  transform:translateY(-3px);
+  border-color:#70bce9;
+  box-shadow:0 9px 22px #0879bf18;
+}
+.addon-card b { display:block; margin-bottom:6px; font-size:14px; }
+.addon-card small { display:block; color:var(--muted); line-height:1.6; min-height:34px; }
+.addon-card button {
+  width:100%;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  padding:9px;
+  background:#e8f5ff;
+  color:#0879bf;
+  font-weight:bold;
+  cursor:pointer;
+}
+.addon-card button.selected {
+  background:#0879bf;
+  color:white;
+}
+.addon-summary {
+  margin:12px 0 0;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#edf8ff;
+  color:#14577e;
+  font-size:13px;
+  line-height:1.7;
+}
+
+@media(max-width:620px) {
+  .formgrid { grid-template-columns:1fr; }
+  .full { grid-column:auto; }
+  .nav { align-items:flex-start; }
+  .brand { font-size:21px; }
+}
+
+/* PANORAMA PRINT - new premium hero */
+.top {
+  isolation:isolate; position:relative; overflow:hidden; color:#fff;
+  padding:22px 0 58px;
+  background:
+    radial-gradient(ellipse at 78% 45%,rgba(0,174,239,.28),transparent 36%),
+    radial-gradient(ellipse at 8% 95%,rgba(18,105,190,.42),transparent 40%),
+    linear-gradient(125deg,#061a31 0%,#082e52 48%,#075b91 100%);
+}
+.top:before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.13;
+  background-image:linear-gradient(45deg,transparent 48%,#8edcff 49%,transparent 50%);
+  background-size:34px 34px; mask-image:linear-gradient(90deg,transparent,#000);
+}
+.top:after { width:520px;height:520px;left:-230px;bottom:-360px;border-color:#8ddcff35; }
+.brand-logo {display:flex;flex-direction:column;gap:5px;color:#fff;text-decoration:none;direction:ltr;align-items:flex-start}
+.brand-name {font-size:clamp(23px,3vw,31px);font-weight:950;letter-spacing:1.4px;line-height:1}
+.brand-name b {color:#61d2ff}
+.brand-logo small {font-size:9px;letter-spacing:1.5px;color:#b9eaff;font-weight:700}
+.nav-cta {background:#fff;color:#07365a!important;border-radius:999px!important;padding:12px 19px!important;box-shadow:0 8px 24px #00142655}
+.nav-cta span,.hero-main-btn span {font-size:19px;margin-right:7px}
+.hero-new {max-width:none;display:grid;grid-template-columns:1.03fr .97fr;align-items:center;gap:28px;padding:64px 0 25px}
+.hero-copy {max-width:570px}
+.hero-kicker {display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid #8edcff55;border-radius:30px;background:#ffffff0d;color:#bdeaff;font-size:13px;font-weight:800;margin-bottom:20px}
+.hero-kicker i {width:8px;height:8px;border-radius:50%;background:#55d7ff;box-shadow:0 0 13px #55d7ff}
+.hero-new h1 {font-size:clamp(38px,5.5vw,64px);line-height:1.18;margin:0 0 18px;font-weight:950;letter-spacing:-1.5px}
+.hero-new h1 em {font-style:normal;color:#67d5ff;text-shadow:0 5px 24px #00a9ef33}
+.hero-new p {font-size:16px;line-height:2;color:#d5edff;max-width:510px;margin:0 0 25px}
+.hero-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-main-btn {background:linear-gradient(100deg,#20a9ed,#53d0ff);color:#062b49;border-radius:13px;padding:14px 20px;box-shadow:0 12px 28px #009ce544}
+.hero-secondary-btn {color:#fff;text-decoration:none;border:1px solid #b8e8ff66;border-radius:13px;padding:13px 19px;font-weight:800;background:#ffffff0b}
+.hero-proof {display:flex;align-items:center;gap:13px;margin-top:30px;color:#b9dcf1;font-size:12px;font-weight:800}
+.hero-proof i {width:4px;height:4px;border-radius:50%;background:#4acaff}
+.hero-showcase {position:relative;min-height:370px;display:flex;align-items:center;justify-content:center}
+.showcase-glow {position:absolute;width:300px;height:300px;border-radius:50%;background:#16baff30;filter:blur(35px)}
+.showcase-main {position:relative;width:76%;height:285px;border:7px solid #ffffff20;border-radius:25px;overflow:hidden;box-shadow:0 28px 65px #00101f80;transform:rotate(2deg);background:#0b3454}
+.showcase-main img {width:100%;height:100%;object-fit:cover;display:block}
+.showcase-main:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#03182bd9)}
+.showcase-label {position:absolute;z-index:1;bottom:18px;right:20px;font-size:15px;font-weight:900;color:#fff}
+.showcase-float {position:absolute;z-index:2;width:145px;padding:8px;background:#fff;border-radius:15px;box-shadow:0 16px 35px #00172c80;color:#12334c;font-size:12px;font-weight:900}
+.showcase-float img {width:100%;height:86px;display:block;object-fit:cover;border-radius:9px;margin-bottom:7px}
+.showcase-shirt {top:6px;left:0;transform:rotate(-7deg)}
+.showcase-card {bottom:0;right:0;transform:rotate(6deg)}
+.showcase-stamp {position:absolute;z-index:3;right:22%;top:39%;width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#fff,#d9f5ff);color:#07365a;border:5px solid #58caff;box-shadow:0 12px 30px #00182d77;font-size:12px;font-weight:900;letter-spacing:1px;transform:rotate(-12deg)}
+.showcase-stamp strong {font-size:20px;letter-spacing:2px}
+@media(max-width:700px) {
+ .top {padding-bottom:42px}
+ .nav {align-items:center}
+ .brand-name {font-size:21px}
+ .brand-logo small {font-size:7px;letter-spacing:.7px}
+ .nav-cta {font-size:12px;padding:10px 12px!important}
+ .hero-new {grid-template-columns:1fr;gap:8px;padding:46px 0 5px}
+ .hero-new h1 {font-size:42px}
+ .hero-new p {font-size:14px}
+ .hero-showcase {min-height:300px;margin:4px 0 0}
+ .showcase-main {height:225px;width:78%}
+ .showcase-float {width:118px}
+ .showcase-float img {height:70px}
+ .showcase-stamp {width:94px;height:94px;right:21%;top:39%}
+ .showcase-stamp strong {font-size:16px}
+}
+
+
+
+/* Animate the actual showcase cards and images */
+.showcase-main {animation:showcaseFloat 5.5s ease-in-out infinite}
+.showcase-shirt {animation:showcaseFloat 4.2s ease-in-out infinite;animation-delay:-1.4s}
+.showcase-card {animation:showcaseFloat 4.8s ease-in-out infinite;animation-delay:-2.2s}
+.showcase-stamp {animation:stampFloat 4s ease-in-out infinite;animation-delay:-.8s}
+.showcase-main img,.showcase-float img {animation:photoDrift 12s ease-in-out infinite alternate}
+.showcase-float img {animation-duration:9s}
+@keyframes showcaseFloat {
+  0%,100% {translate:0 0}
+  50% {translate:0 -15px}
+}
+@keyframes stampFloat {
+  0%,100% {translate:0 0}
+  50% {translate:0 -10px}
+}
+@keyframes photoDrift {
+  from {scale:1}
+  to {scale:1.09}
+}
+@media(prefers-reduced-motion:reduce) {
+ .showcase-main,.showcase-shirt,.showcase-card,.showcase-stamp,
+ .showcase-main img,.showcase-float img {animation:none}
+}
+
+
+/* Cinematic service reel in the upper hero only */
+.promo-showcase {min-height:390px;padding:8px 0;}
+.promo-reel {position:relative;width:min(100%,520px);height:340px;overflow:hidden;border:1px solid #8edcff66;border-radius:25px;background:#04182b;box-shadow:0 28px 70px #00101f99;isolation:isolate;}
+.reel-shot {position:absolute;inset:0;opacity:0;animation:reelCut 16s linear infinite;}
+.reel-shot img {width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.04);animation:reelZoom 2s ease-in-out infinite alternate;}
+.reel-shot:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#03182beF);}
+.reel-shot span {position:absolute;z-index:2;right:22px;bottom:27px;color:#fff;font-size:clamp(16px,2vw,22px);font-weight:950;text-shadow:0 2px 15px #00101f;}
+.reel-shot:nth-child(1){animation-delay:0s}
+.reel-shot:nth-child(2){animation-delay:-14s}
+.reel-shot:nth-child(3){animation-delay:-12s}
+.reel-shot:nth-child(4){animation-delay:-10s}
+.reel-shot:nth-child(5){animation-delay:-8s}
+.reel-shot:nth-child(6){animation-delay:-6s}
+.reel-shot:nth-child(7){animation-delay:-4s}
+.reel-shot:nth-child(8){animation-delay:-2s}
+.reel-brand {position:absolute;z-index:4;top:18px;left:18px;display:flex;flex-direction:column;gap:4px;padding:10px 13px;border:1px solid #ffffff55;border-radius:12px;background:#061d34b8;backdrop-filter:blur(8px);direction:ltr;color:white;}
+.reel-brand strong {font-size:17px;letter-spacing:1px}.reel-brand b {color:#65d4ff}.reel-brand small {direction:rtl;text-align:left;color:#c9efff;font-size:10px;font-weight:800;}
+.reel-progress {position:absolute;z-index:5;bottom:0;left:0;right:0;height:4px;background:#ffffff30;overflow:hidden}
+.reel-progress i {display:block;height:100%;width:100%;background:#54ceff;transform-origin:left;animation:reelProgress 24s linear infinite}
+@keyframes reelCut {0%,1%{opacity:0}2%,10.5%{opacity:1}12.5%,100%{opacity:0}}
+@keyframes reelZoom {from{transform:scale(1.04)}to{transform:scale(1.15)}}
+@keyframes reelProgress {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:700px){.promo-showcase{min-height:275px;margin:8px 0 0}.promo-reel{height:255px;width:100%;border-radius:19px}.reel-shot span{right:15px;bottom:20px;font-size:17px}.reel-brand{top:12px;left:12px;padding:8px 10px}.reel-brand strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.reel-shot,.reel-shot img,.reel-progress i{animation:none}.reel-shot:first-child{opacity:1}}
+
+
+/* Full-cover slideshow: the reel fills the entire header cover */
+.top {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:#03182b;
+}
+.nav,.hero-copy {
+  position:relative;
+  z-index:3;
+}
+.hero-new {
+  position:static;
+  display:block;
+  min-height:650px;
+  padding:105px 0 70px;
+}
+.hero-copy {
+  max-width:590px;
+  padding:30px;
+  border:1px solid #ffffff25;
+  border-radius:22px;
+  background:linear-gradient(135deg,#03182bd9,#062d4bc2);
+  backdrop-filter:blur(5px);
+  box-shadow:0 18px 55px #00101f55;
+}
+.promo-showcase {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  margin:0;
+  padding:0;
+  pointer-events:none;
+}
+.promo-reel {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.reel-shot:after {
+  inset:0;
+  background:linear-gradient(90deg,#03182bc9 0%,#03182b75 48%,#03182b35 100%),linear-gradient(0deg,#03182b99,transparent 55%);
+}
+.reel-shot span {bottom:34px;right:34px;font-size:clamp(18px,2.3vw,26px);}
+.reel-brand {top:105px;left:auto;right:34px;}
+.reel-progress i {animation-duration:16s;}
+@media(max-width:700px) {
+  .hero-new {min-height:610px;padding:105px 0 55px;}
+  .hero-copy {padding:22px 18px;border-radius:17px;}
+  .hero-new h1 {font-size:36px;}
+  .promo-showcase {inset:0;}
+  .promo-reel {inset:0;min-height:100%;height:100%;}
+  .reel-brand {top:auto;right:14px;bottom:78px;}
+  .reel-shot span {right:15px;bottom:24px;font-size:17px;}
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="nav">
+      <a class="brand-logo" href="#" aria-label="PANORAMA PRINT">
+        <span class="brand-name">PANORAMA <b>PRINT</b></span>
+        <small>IMPRESSION • PERSONNALISATION • PUBLICITÉ</small>
+      </a>
+      <a class="nav-cta" href="#order">اطلب خدمتك الآن <span>←</span></a>
+    </div>
+
+    <div class="hero hero-new">
+      <div class="hero-copy">
+        <span class="hero-kicker"><i></i> إبداعك يبدأ من هنا</span>
+        <h1>نحوّل أفكارك<br><em>إلى واقع مطبوع</em></h1>
+        <p>من الطباعة والتخصيص إلى الإشهار والهوية البصرية… كل ما يحتاجه مشروعك في مكان واحد.</p>
+        <div class="hero-actions">
+          <a class="btn hero-main-btn" href="#services">اكتشف خدماتنا <span>←</span></a>
+          <a class="hero-secondary-btn" href="#order">اطلب عرض سعر</a>
+        </div>
+        <div class="hero-proof"><span>طباعة</span><i></i><span>تخصيص</span><i></i><span>إشهار</span></div>
+      </div>
+      <div class="hero-showcase promo-showcase" aria-label="عرض متحرك لخدمات PANORAMA PRINT">
+        <div class="promo-reel">
+          <div class="reel-shot">
+            <img src="https://genxportservices.com/_next/image/?q=75&url=%2Fimages%2Fus%2FVinyl_Printing.webp&w=1200" alt="فلوكاج الملابس">
+            <span>فلوكاج الملابس</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://upload.imprimastore.net/file/storage1-files-imprimastore/graficajapan/produtos/detalhadas/1773802800/carteladtftextila2-0-440257017-1-25295129.png?id=36623" alt="طباعة DTF">
+            <span>طباعة DTF</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://atlantavinylstore.com/cdn/shop/articles/UV_DTF_on_Tumblers_The_Complete_Beginner_s_Guide.png?v=1775147894" alt="طباعة UV DTF">
+            <span>طباعة UV DTF</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://pbs.twimg.com/media/EfMBSRgU8AA62ET.jpg" alt="إشهار الواجهات">
+            <span>إشهار واجهات المحلات</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://i.etsystatic.com/56620558/r/il/81641e/6629519212/il_800x800.6629519212_oxdz.jpg" alt="بطاقات الأعمال">
+            <span>بطاقات الأعمال</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://image.coolblue.de/max/700xauto/products/2117377" alt="تغليف الوثائق">
+            <span>تغليف الوثائق</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://images.seekbusiness.com.au/client/original/9424/694x522/a21d7090-0f91-41d0-81c2-945ee91f2ae4.png" alt="قص الفينيل والفليكس">
+            <span>قص الفينيل والفليكس</span>
+          </div>
+          <div class="reel-shot">
+            <img src="https://www.246printers.co.za/sitepad-data/uploads/2024/10/graphic-design.jpg" alt="خدمات الكمبيوتر والمكتب">
+            <span>خدمات الكمبيوتر والمكتب</span>
+          </div>
+          <div class="reel-brand"><strong>PANORAMA <b>PRINT</b></strong><small>الإبداع يبدأ من هنا</small></div>
+          <div class="reel-progress"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="section" id="services">
+  <h2>خدماتنا</h2>
+  <p class="sub">اختار الخدمة المناسبة واطلب عرض سعر حسب الكمية والمقاس.</p>
+
+  <div class="grid">
+    <article class="service">
+      <div class="service-photo"><img src="https://cdn.prod.website-files.com/680a35d047d806cefb912115/6826037214e8f215788c1de6_printing-img1.webp" alt="فلوكاج الملابس" loading="lazy"><span>تصميمات مخصصة</span></div>
+      <div class="service-body">
+        <h3>فلوكاج الملابس</h3>
+        <p>طباعة الشعارات والأسماء والأرقام على الملابس حسب الطلب.</p>
+        <button type="button" onclick="choose('فلوكاج الملابس')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://texco.co.id/wp-content/uploads/2025/01/transferring_design_onto_fabric.jpg" alt="طباعة DTF" loading="lazy"><span>طباعة احترافية</span></div>
+      <div class="service-body">
+        <h3>طباعة DTF</h3>
+        <p>تصاميم وشعارات DTF للملابس والمنتجات.</p>
+        <button type="button" onclick="choose('طباعة DTF')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://dtflouisville.com/cdn/shop/files/unnamed_5.jpg?v=1760738112&width=900" alt="UV DTF" loading="lazy"><span>تخصيص المنتجات</span></div>
+      <div class="service-body">
+        <h3>UV DTF</h3>
+        <p>ملصقات وتخصيص الأسطح والمنتجات.</p>
+        <button type="button" onclick="choose('UV DTF')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://www.folien-berlin.de/mt-content/uploads/2019/04/folienbeschriftung-beispiel-2_5cab51fdd3e9c.jpg" alt="إشهار الواجهات" loading="lazy"><span>إشهار المحلات</span></div>
+      <div class="service-body">
+        <h3>إشهار الواجهات</h3>
+        <p>تصميم وتركيب ملصقات وإشهار واجهات المحلات.</p>
+        <button type="button" onclick="choose('إشهار الواجهات')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://thebusinesscardstore.co.uk/cdn/shop/products/2014-10-13_16.42.48.jpg?v=1560248217&width=1946" alt="بطاقات الأعمال" loading="lazy"><span>هوية احترافية</span></div>
+      <div class="service-body">
+        <h3>بطاقات الأعمال</h3>
+        <p>تصميم وطباعة بطاقات مهنية للمحلات وأصحاب النشاطات.</p>
+        <button type="button" onclick="choose('بطاقات الأعمال')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://i5.walmartimages.cl/asr/d859d1fe-954c-47a9-b429-e84b265afe1e.011188b99b08667599ac9d363969ef05.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000" alt="تغليف الوثائق" loading="lazy"><span>حماية الوثائق</span></div>
+      <div class="service-body">
+        <h3>تغليف الوثائق</h3>
+        <p>حماية الوثائق والبطاقات بالتغليف الحراري.</p>
+        <button type="button" onclick="choose('تغليف الوثائق')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://media.cdn.bauhaus/m/2117399/26.jpg" alt="قص الفينيل والفليكس" loading="lazy"><span>قص دقيق</span></div>
+      <div class="service-body">
+        <h3>قص الفينيل والفليكس</h3>
+        <p>قص الشعارات والكتابات والملصقات حسب المقاس.</p>
+        <button type="button" onclick="choose('قص الفينيل والفليكس')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+
+    <article class="service">
+      <div class="service-photo"><img src="https://cdn.getmidnight.com/eb62f6b9306db575c2d596b1279627a4/2025/12/Saving-ink-in-clinical-report-printing.webp" alt="خدمات الكمبيوتر والمكتب" loading="lazy"><span>خدمات مكتبية</span></div>
+      <div class="service-body">
+        <h3>خدمات الكمبيوتر والمكتب</h3>
+        <p>خدمات مكتبية ورقمية ومساعدة في إعداد الوثائق.</p>
+        <button type="button" onclick="choose('خدمات الكمبيوتر والمكتب')">اطلب هذه الخدمة ←</button>
+      </div>
+    </article>
+  
+</section>
+
+<section class="section" id="order">
+  <h2>أرسل طلبك</h2>
+  <p class="sub">عمّر المعلومات التالية، وبعدها يفتحلك واتساب برسالة جاهزة لإرسال الطلب.</p>
+
+  <div class="panel">
+    <form id="orderForm">
+      <div class="formgrid">
+
+        <div>
+          <label for="name">الاسم الكامل</label>
+          <input id="name" required placeholder="اكتب اسمك">
+        </div>
+
+        <div>
+          <label for="phone">رقم الهاتف</label>
+          <input id="phone" required inputmode="tel" placeholder="رقم الهاتف">
+        </div>
+
+        <div>
+          <label for="wilaya">الولاية</label>
+          <select id="wilaya" required>
+            <option value="">اختر ولايتك</option>
+            <option>أدرار</option><option>الشلف</option><option>الأغواط</option><option>أم البواقي</option>
+            <option>باتنة</option><option>بجاية</option><option>بسكرة</option><option>بشار</option>
+            <option>البليدة</option><option>البويرة</option><option>تمنراست</option><option>تبسة</option>
+            <option>تلمسان</option><option>تيارت</option><option>تيزي وزو</option><option>الجزائر</option>
+            <option>الجلفة</option><option>جيجل</option><option>سطيف</option><option>سعيدة</option>
+            <option>سكيكدة</option><option>سيدي بلعباس</option><option>عنابة</option><option>قالمة</option>
+            <option>قسنطينة</option><option>المدية</option><option>مستغانم</option><option>المسيلة</option>
+            <option>معسكر</option><option>ورقلة</option><option>وهران</option><option>البيض</option>
+            <option>إليزي</option><option>برج بوعريريج</option><option>بومرداس</option><option>الطارف</option>
+            <option>تندوف</option><option>تيسمسيلت</option><option>الوادي</option><option>خنشلة</option>
+            <option>سوق أهراس</option><option>تيبازة</option><option>ميلة</option><option>عين الدفلى</option>
+            <option>النعامة</option><option>عين تموشنت</option><option>غرداية</option><option>غليزان</option>
+            <option>تيميمون</option><option>برج باجي مختار</option><option>أولاد جلال</option><option>بني عباس</option>
+            <option>عين صالح</option><option>عين قزام</option><option>تقرت</option><option>جانت</option>
+            <option>المغير</option><option>المنيعة</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="commune">البلدية</label>
+          <select id="commune" required disabled>
+            <option value="">اختر الولاية أولاً</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="service">الخدمة</label>
+          <select id="service" required>
+            <option value="">اختر الخدمة</option>
+            <option value="فلوكاج الملابس">فلوكاج الملابس</option>
+            <option value="طباعة DTF">طباعة DTF</option>
+            <option value="UV DTF">UV DTF</option>
+            <option value="إشهار الواجهات">إشهار الواجهات</option>
+            <option value="بطاقات الأعمال">بطاقات الأعمال</option>
+            <option value="تغليف الوثائق">تغليف الوثائق</option>
+            <option value="قص الفينيل والفليكس">قص الفينيل والفليكس</option>
+            <option value="خدمات الكمبيوتر والمكتب">خدمات الكمبيوتر والمكتب</option>
+          </select>
+        </div>
+
+        <div class="full addon-wrap" id="addonsWrap" hidden>
+          <div class="addon-head">
+            <strong>✨ زيد اكتشف خدمات تكمل طلبك</strong>
+            <span class="addon-tag">اقتراحات مناسبة لاختيارك</span>
+          </div>
+          <div class="addon-grid" id="addonGrid"></div>
+          <p class="addon-summary" id="addonSummary">اختار أي خدمة إضافية تحب نضيفوها لنفس الطلبية.</p>
+        </div>
+
+        <div>
+          <label for="qty">الكمية</label>
+          <input id="qty" type="number" min="1" step="1" placeholder="مثال: 10">
+        </div>
+
+        <div>
+          <label for="size">المقاس</label>
+          <input id="size" placeholder="مثال: 30 × 40 سم">
+        </div>
+
+        <div class="full">
+          <label for="details">تفاصيل إضافية</label>
+          <textarea id="details" placeholder="اكتب اللون أو نوع المادة أو أي تفاصيل أخرى..."></textarea>
+        </div>
+
+        <div class="full">
+          <button class="btn" id="submitBtn" type="submit">إرسال الطلب عبر واتساب</button>
+          <p class="hint">الأسعار غير معروضة في الموقع. يتم تحديد السعر بعد مراجعة تفاصيل طلبك.</p>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <strong>PANORAMA STORE — BY PANORAMA PRINT</strong>
+    <p>للطلب والاستفسار: 0699137362</p>
+    <p class="hint">© PANORAMA PRINT</p>
+  </div>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/213699137362" target="_blank" rel="noopener">واتساب</a>
+
+<script>
+const SUPABASE_URL = 'https://vtyyrzexxlujzywlhcme.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QzCbr91JXcwhVyuWrfqXvg_qV6SNb0R';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// تسجيل زيارة مجهولة مرة واحدة في جلسة التصفح
+(async function trackAnonymousVisit() {
+  try {
+    const visitKey = 'panorama_visit_recorded';
+    if (sessionStorage.getItem(visitKey)) return;
+    const visitorId = crypto.randomUUID();
+    const { error } = await supabaseClient
+      .from('site_visits')
+      .insert([{ visitor_id: visitorId }]);
+    if (error) throw error;
+    sessionStorage.setItem(visitKey, '1');
+  } catch (error) {
+    console.warn('Visitor tracking is not ready yet:', error.message);
+  }
+})();
+
+function choose(v) {
+  document.getElementById('service').value = v;
+  renderRecommendations();
+  document.getElementById('order').scrollIntoView({
+    behavior:'smooth'
+  });
+}
+
+
+const recommendationMap = {
+  'فلوكاج الملابس': ['طباعة DTF','قص الفينيل والفليكس','بطاقات الأعمال'],
+  'طباعة DTF': ['فلوكاج الملابس','UV DTF','قص الفينيل والفليكس'],
+  'UV DTF': ['طباعة DTF','بطاقات الأعمال','إشهار الواجهات'],
+  'إشهار الواجهات': ['بطاقات الأعمال','قص الفينيل والفليكس','UV DTF'],
+  'بطاقات الأعمال': ['إشهار الواجهات','تغليف الوثائق','خدمات الكمبيوتر والمكتب'],
+  'تغليف الوثائق': ['بطاقات الأعمال','خدمات الكمبيوتر والمكتب','إشهار الواجهات'],
+  'قص الفينيل والفليكس': ['إشهار الواجهات','فلوكاج الملابس','طباعة DTF'],
+  'خدمات الكمبيوتر والمكتب': ['بطاقات الأعمال','تغليف الوثائق','إشهار الواجهات']
+};
+
+const recommendationImages = {
+  'فلوكاج الملابس':'https://cdn.prod.website-files.com/680a35d047d806cefb912115/6826037214e8f215788c1de6_printing-img1.webp',
+  'طباعة DTF':'https://texco.co.id/wp-content/uploads/2025/01/transferring_design_onto_fabric.jpg',
+  'UV DTF':'https://dtflouisville.com/cdn/shop/files/unnamed_5.jpg?v=1760738112&width=900',
+  'إشهار الواجهات':'https://www.folien-berlin.de/mt-content/uploads/2019/04/folienbeschriftung-beispiel-2_5cab51fdd3e9c.jpg',
+  'بطاقات الأعمال':'https://thebusinesscardstore.co.uk/cdn/shop/products/2014-10-13_16.42.48.jpg?v=1560248217&width=1946',
+  'تغليف الوثائق':'https://i5.walmartimages.cl/asr/d859d1fe-954c-47a9-b429-e84b265afe1e.011188b99b08667599ac9d363969ef05.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000',
+  'قص الفينيل والفليكس':'https://media.cdn.bauhaus/m/2117399/26.jpg',
+  'خدمات الكمبيوتر والمكتب':'https://cdn.getmidnight.com/eb62f6b9306db575c2d596b1279627a4/2025/12/Saving-ink-in-clinical-report-printing.webp'
+};
+
+const recommendationDescriptions = {
+  'فلوكاج الملابس':'أسماء وشعارات وقصّات مخصصة للملابس.',
+  'طباعة DTF':'تصاميم إضافية للملابس والمنتجات.',
+  'UV DTF':'تخصيص وملصقات للأسطح والمنتجات.',
+  'إشهار الواجهات':'لمسة إشهارية متكاملة لنشاطك.',
+  'بطاقات الأعمال':'بطاقات مهنية للتعريف بنشاطك.',
+  'تغليف الوثائق':'حماية وتغليف الوثائق والبطاقات.',
+  'قص الفينيل والفليكس':'كتابات وشعارات مقصوصة حسب المقاس.',
+  'خدمات الكمبيوتر والمكتب':'خدمات رقمية ومكتبية مكملة.'
+};
+
+const selectedAddons = new Set();
+
+function renderRecommendations() {
+  const mainService = document.getElementById('service').value;
+  const wrap = document.getElementById('addonsWrap');
+  const grid = document.getElementById('addonGrid');
+  const suggestions = recommendationMap[mainService] || [];
+
+  selectedAddons.clear();
+  if (!mainService || !suggestions.length) {
+    wrap.hidden = true;
+    grid.innerHTML = '';
+    updateAddonSummary();
+    return;
+  }
+
+  grid.innerHTML = suggestions.map(name => `
+    <article class="addon-card">
+      <div class="addon-photo"><img src="${recommendationImages[name] || ''}" alt="${name}" loading="lazy"></div>
+      <div class="addon-content">
+        <b>${name}</b>
+        <small>${recommendationDescriptions[name] || 'خدمة إضافية من PANORAMA PRINT.'}</small>
+        <button type="button" data-addon="${name}">＋ أضف لطلبيتي</button>
+      </div>
+    </article>
+  `).join('');
+  wrap.hidden = false;
+  updateAddonSummary();
+}
+
+function updateAddonSummary() {
+  const summary = document.getElementById('addonSummary');
+  if (!summary) return;
+  const names = Array.from(selectedAddons);
+  summary.textContent = names.length
+    ? 'الخدمات الإضافية المختارة: ' + names.join('، ') + ' — سيتم إدراجها مع نفس الطلبية.'
+    : 'اختار أي خدمة إضافية تحب نضيفوها لنفس الطلبية.';
+}
+
+document.getElementById('addonGrid').addEventListener('click', function(event) {
+  const button = event.target.closest('button[data-addon]');
+  if (!button) return;
+  const name = button.dataset.addon;
+  if (selectedAddons.has(name)) {
+    selectedAddons.delete(name);
+    button.classList.remove('selected');
+    button.textContent = '＋ أضف لطلبيتي';
+  } else {
+    selectedAddons.add(name);
+    button.classList.add('selected');
+    button.textContent = '✓ تمت الإضافة';
+  }
+  updateAddonSummary();
+});
+
+document.getElementById('service').addEventListener('change', renderRecommendations);
+
+// تحميل بلديات الجزائر تلقائياً حسب الولاية المختارة
+let algeriaCommunesPromise = null;
+function normalizeLocationName(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ');
+}
+async function getAlgeriaCommunes() {
+  if (!algeriaCommunesPromise) {
+    algeriaCommunesPromise = fetch('https://raw.githubusercontent.com/open-admin-data/algeria-administrative-divisions/master/data/all-commune.json')
+      .then(response => {
+        if (!response.ok) throw new Error('تعذر تحميل قائمة البلديات');
+        return response.json();
+      })
+      .then(records => records.filter(item => item.level === 3));
+  }
+  return algeriaCommunesPromise;
+}
+document.getElementById('wilaya').addEventListener('change', async function() {
+  const communeSelect = document.getElementById('commune');
+  const selectedWilaya = normalizeLocationName(this.value);
+  const datasetWilaya = ({ 'عين الدفلى': 'عين الدفلة', 'عين تموشنت': 'عين تيموشنت' })[selectedWilaya] || selectedWilaya;
+  communeSelect.innerHTML = '<option value="">جاري تحميل البلديات...</option>';
+  communeSelect.disabled = true;
+  if (!selectedWilaya) {
+    communeSelect.innerHTML = '<option value="">اختر الولاية أولاً</option>';
+    return;
+  }
+  try {
+    const records = await getAlgeriaCommunes();
+    const communes = records
+      .filter(item => normalizeLocationName(item.ancestors?.[0]?.name?.local) === datasetWilaya)
+      .map(item => item.name?.local)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, 'ar'));
+    communeSelect.innerHTML = '<option value="">اختر بلديتك</option>';
+    communes.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      communeSelect.appendChild(option);
+    });
+    if (!communes.length) {
+      communeSelect.innerHTML = '<option value="">لم نعثر على بلديات هذه الولاية</option>';
+    } else {
+      communeSelect.disabled = false;
+    }
+  } catch (error) {
+    communeSelect.innerHTML = '<option value="">تعذر تحميل البلديات، أعد اختيار الولاية</option>';
+    console.error('Communes loading error:', error);
+  }
+});
+
+function normalizeServiceName(value) {
+  return String(value || '')
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+document.getElementById('orderForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById('submitBtn');
+  button.disabled = true;
+  button.textContent = 'جاري تسجيل الطلب...';
+
+  const v = id => document.getElementById(id).value.trim();
+
+  const name = v('name');
+  const phone = v('phone');
+  const wilaya = v('wilaya');
+  const commune = v('commune');
+  const serviceName = v('service');
+  const quantity = v('qty');
+  const size = v('size');
+  const customerDetails = v('details');
+  const addonNames = Array.from(selectedAddons);
+  const details = [
+    'الولاية: ' + wilaya,
+    'البلدية: ' + commune,
+    customerDetails,
+    addonNames.length ? 'خدمات إضافية: ' + addonNames.join('، ') : ''
+  ].filter(Boolean).join('\\n');
+
+  try {
+    if (!serviceName) {
+      throw new Error('الرجاء اختيار الخدمة.');
+    }
+
+    const { data: services, error: servicesError } = await supabaseClient
+      .from('services')
+      .select('id, name')
+      .eq('active', true);
+
+    if (servicesError) {
+      throw new Error('تعذر قراءة الخدمات: ' + servicesError.message);
+    }
+
+    const serviceAliases = {
+      'طباعة DTF': ['DTF طباعة', 'DTF'],
+      'DTF طباعة': ['طباعة DTF', 'DTF']
+    };
+    const requestedNames = [serviceName, ...(serviceAliases[serviceName] || [])].map(normalizeServiceName);
+    const service = (services || []).find(item =>
+      requestedNames.includes(normalizeServiceName(item.name))
+    );
+
+    if (!service) {
+      throw new Error('لم يتم العثور على الخدمة في قاعدة البيانات. تأكد من اسم الخدمة وتفعيلها.');
+    }
+
+    const { error: orderError } = await supabaseClient
+      .from('orders')
+      .insert([{
+        customer_name: name,
+        phone: phone,
+        service_id: service.id,
+        quantity: quantity ? Number(quantity) : 1,
+        size: size || null,
+        details: details || null,
+        status: 'new'
+      }]);
+
+    if (orderError) {
+      throw new Error('تعذر تسجيل الطلب: ' + orderError.message);
+    }
+
+    const message =
+      `طلب جديد من PANORAMA STORE\n` +
+      `الاسم: ${name}\n` +
+      `الهاتف: ${phone}\n` +
+      `الولاية: ${wilaya}\n` +
+      `البلدية: ${commune}\n` +
+      `الخدمة الأساسية: ${serviceName}\n` +
+      `الخدمات الإضافية: ${addonNames.length ? addonNames.join('، ') : 'لا توجد'}\n` +
+      `الكمية: ${quantity || 'غير محددة'}\n` +
+      `المقاس: ${size || 'غير محدد'}\n` +
+      `التفاصيل: ${details || 'لا توجد'}`;
+
+    alert('تم تسجيل طلبك بنجاح. سيتم فتح واتساب الآن.');
+
+    window.location.href =
+      'https://wa.me/213699137362?text=' + encodeURIComponent(message);
+
+  } catch (error) {
+    console.error('Order error:', error);
+    alert('حدث خطأ: ' + error.message);
+
+    button.disabled = false;
+    button.textContent = 'إرسال الطلب عبر واتساب';
+  }
+});
+</script>
+
+</body>
+</html>

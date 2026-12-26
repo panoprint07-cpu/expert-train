@@ -28,6 +28,13 @@ main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-item
 @media(max-width:850px){.layout{grid-template-columns:1fr;padding:14px}.side{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.navbtn{width:auto;min-width:max-content;margin:0;padding:9px}.navbtn .ico{width:26px;height:26px}.side-note{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.topbar{height:62px;padding:0 13px}.topbar .brand{font-size:17px}.top-actions button{padding:8px}.layout{padding:12px}.pagehead h1{font-size:21px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}.service-grid{grid-template-columns:1fr 1fr}.stat{padding:13px}.stat strong{font-size:23px}}
 
+/* Settings page and topbar action */
+#settingsBtn{font-weight:800;white-space:nowrap}
+#page-settings .panel{margin-bottom:18px}
+#page-settings .panel h2{margin:0 0 8px}
+#page-settings .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#page-settings .toolbar{align-items:center;flex-wrap:wrap}
+@media(max-width:560px){#page-settings .form-grid{grid-template-columns:1fr}#settingsBtn{font-size:12px;padding:8px 9px}.top-actions{gap:5px}}
 /* Professional dashboard refinement */
 :root{--blue:#086fb2;--blue2:#e9f5ff;--navy:#061f35;--ink:#152f43;--muted:#71879a;--line:#dce9f2;--bg:#f2f7fb;--green:#0b936b;--shadow:0 10px 28px rgba(10,48,76,.065)}
 body{background:linear-gradient(180deg,#f5faff 0,#f3f7fb 340px);letter-spacing:.05px}
@@ -316,7 +323,7 @@ tbody tr:last-child td{border-bottom:0}
 <div id="printChoice" class="print-choice-backdrop" role="dialog" aria-modal="true" aria-labelledby="printChoiceTitle"><div class="print-choice"><h3 id="printChoiceTitle">Choisir le document</h3><p>Quel document souhaitez-vous imprimer pour cette commande ?</p><div class="print-choice-actions"><button type="button" class="btn secondary" id="printOrderDevis">📄 Devis</button><button type="button" class="btn" id="printOrderFacture">🧾 Facture</button></div><button type="button" class="btn ghost" id="closePrintChoice" style="width:100%;margin-top:10px">Annuler</button></div></div>
 <div id="orderEditModal" class="order-edit-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderEditTitle"><div class="order-edit-dialog"><div class="order-edit-head"><h2 id="orderEditTitle">تفاصيل الطلبية وتعديلها</h2><button type="button" class="btn ghost" id="closeOrderEdit">✕ إغلاق</button></div><form id="orderEditForm"><input type="hidden" id="editOrderId"><div class="form-grid"><div class="field"><label for="editCustomerName">اسم الزبون</label><input id="editCustomerName" required></div><div class="field"><label for="editCustomerPhone">رقم الهاتف</label><input id="editCustomerPhone" required inputmode="tel"></div><div class="field"><label for="editWilaya">الولاية</label><input id="editWilaya"></div><div class="field"><label for="editOrderStatus">حالة الطلبية</label><select id="editOrderStatus"><option value="new">Nouvelle</option><option value="confirmed">Confirmée</option><option value="in_progress">En cours</option><option value="ready">Prête</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></div><div class="field full"><label>الخدمات والكمية والسعر</label><div id="editOrderItems" class="order-edit-items"></div><button type="button" class="btn secondary" id="addEditOrderItem">＋ إضافة خدمة</button></div><div class="field"><label for="editDiscount">التخفيض (DA)</label><input id="editDiscount" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="editAdvance">التسبيق (DA)</label><input id="editAdvance" type="number" min="0" step="0.01" value="0"></div><div class="field full"><label for="editOrderDetails">تفاصيل إضافية</label><textarea id="editOrderDetails"></textarea></div></div><div class="money-grid"><div class="money-cell"><small>المجموع قبل التخفيض</small><b id="editSubtotal">0 DA</b></div><div class="money-cell"><small>المجموع الصافي</small><b id="editTotal">0 DA</b></div><div class="money-cell"><small>الباقي</small><b id="editRemaining">0 DA</b></div></div><div id="orderEditMessage" class="muted"></div><div class="toolbar"><button type="button" class="btn ghost" id="cancelOrderEdit">إلغاء</button><button type="submit" class="btn green" id="saveOrderEdit">حفظ التعديلات</button></div></form></div></div>
 <div id="appView" class="app hidden">
- <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ Installer l’application</button><button id="logoutBtn">Déconnexion</button></div></header>
+ <header class="topbar"><div class="brand">PANORAMA <span>PRINT</span></div><div class="top-actions"><button id="installBtn" class="hidden">＋ Installer l’application</button><button id="settingsBtn" type="button">⚙️ الإعدادات</button><button id="logoutBtn">Déconnexion</button></div></header>
  <div class="layout">
   <aside class="side">
    <button class="navbtn active" data-page="home"><span class="ico">⌂</span> Tableau de bord</button>
@@ -522,6 +529,42 @@ tbody tr:last-child td{border-bottom:0}
      </form>
     </div>
     <div class="panel"><div class="toolbar"><h2 style="margin:0">État du stock</h2><strong id="stockAlertCount" class="pill">0 مواد تحتاج تموين</strong></div><div class="toolbar"><input id="stockSearch" type="search" placeholder="بحث عن مادة..." aria-label="بحث عن مادة"><select id="stockFilterCategory" aria-label="تصفية حسب الصنف"><option value="">كل الأصناف</option><option>DTF</option><option>UV DTF</option><option>FLEX</option><option>Papier</option><option>Encres</option><option>Pochettes de plastification</option><option>Autre</option></select></div><div id="stockTable" class="empty">Chargement…</div></div>
+   </section>
+   <section id="page-settings" class="page hidden">
+    <div class="pagehead"><div><h1>إعدادات PANORAMA PRINT</h1><p>المعلومات الأساسية التي تستعمل في الفواتير وعروض الأسعار والتواصل مع الزبائن.</p></div></div>
+    <div class="panel">
+     <div class="toolbar"><div><h2>المعلومات التجارية</h2><p class="muted">عمّر البيانات الصحيحة واحفظها؛ تبقى محفوظة على هذا الجهاز والمتصفح.</p></div><span class="pill">إعدادات المؤسسة</span></div>
+     <div class="form-grid">
+      <div class="field"><label for="settingBusinessName">اسم النشاط / المؤسسة</label><input id="settingBusinessName" placeholder="PANORAMA PRINT"></div>
+      <div class="field"><label for="settingOwnerName">اسم المسؤول</label><input id="settingOwnerName" placeholder="الاسم واللقب"></div>
+      <div class="field"><label for="settingPhone">رقم الهاتف</label><input id="settingPhone" inputmode="tel" placeholder="06xxxxxxxx"></div>
+      <div class="field"><label for="settingWhatsapp">رقم واتساب</label><input id="settingWhatsapp" inputmode="tel" placeholder="06xxxxxxxx"></div>
+      <div class="field"><label for="settingEmail">البريد الإلكتروني</label><input id="settingEmail" type="email" placeholder="name@example.com"></div>
+      <div class="field"><label for="settingWebsite">الموقع الإلكتروني / صفحة التواصل</label><input id="settingWebsite" placeholder="https://..."></div>
+      <div class="field full"><label for="settingAddress">العنوان</label><input id="settingAddress" placeholder="عنوان المحل بالتفصيل"></div>
+      <div class="field"><label for="settingWilaya">الولاية</label><input id="settingWilaya" placeholder="بسكرة"></div>
+      <div class="field"><label for="settingCommune">البلدية</label><input id="settingCommune" placeholder="بسكرة"></div>
+     </div>
+    </div>
+    <div class="panel">
+     <h2>المعلومات الإدارية والجبائية</h2>
+     <p class="muted">اختيارية؛ اترك الخانات فارغة إذا لم تكن متوفرة لديك.</p>
+     <div class="form-grid">
+      <div class="field"><label for="settingRC">رقم السجل التجاري (RC)</label><input id="settingRC"></div>
+      <div class="field"><label for="settingNIF">الرقم التعريفي الجبائي (NIF)</label><input id="settingNIF"></div>
+      <div class="field"><label for="settingNIS">رقم التعريف الإحصائي (NIS)</label><input id="settingNIS"></div>
+      <div class="field"><label for="settingAI">رقم المادة (AI)</label><input id="settingAI"></div>
+     </div>
+    </div>
+    <div class="panel">
+     <h2>معلومات إضافية</h2>
+     <div class="form-grid">
+      <div class="field"><label for="settingCurrency">العملة</label><select id="settingCurrency"><option value="DA">الدينار الجزائري (DA)</option></select></div>
+      <div class="field"><label for="settingFooter">عبارة أسفل الفاتورة / عرض السعر</label><input id="settingFooter" placeholder="شكراً لثقتكم في PANORAMA PRINT"></div>
+      <div class="field full"><label for="settingNotes">ملاحظات ثابتة</label><textarea id="settingNotes" placeholder="معلومات أو شروط تريد الاحتفاظ بها..."></textarea></div>
+     </div>
+     <div class="toolbar"><span id="settingsStatus" class="muted">لم يتم حفظ تغييرات جديدة.</span><div><button type="button" class="btn ghost" id="resetSettingsBtn">استرجاع المحفوظ</button> <button type="button" class="btn" id="saveSettingsBtn">حفظ الإعدادات</button></div></div>
+    </div>
    </section>
   </main>
  </div>
@@ -908,6 +951,20 @@ async function refreshOrdersAutomatically(){
 setInterval(refreshOrdersAutomatically,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOrdersAutomatically();});
 
+const PANORAMA_SETTINGS_KEY='panorama_print_business_settings_v1';
+const panoramaSettingFields=['BusinessName','OwnerName','Phone','Whatsapp','Email','Website','Address','Wilaya','Commune','RC','NIF','NIS','AI','Currency','Footer','Notes'];
+function loadBusinessSettings(){
+ let saved={};try{saved=JSON.parse(localStorage.getItem(PANORAMA_SETTINGS_KEY)||'{}')||{};}catch(e){saved={};}
+ panoramaSettingFields.forEach(k=>{const el=$('setting'+k);if(el)el.value=saved[k]??(k==='BusinessName'?'PANORAMA PRINT':k==='Currency'?'DA':k==='Footer'?'شكراً لثقتكم في PANORAMA PRINT':'');});
+}
+function saveBusinessSettings(){
+ const data={};panoramaSettingFields.forEach(k=>{const el=$('setting'+k);if(el)data[k]=el.value.trim();});
+ try{localStorage.setItem(PANORAMA_SETTINGS_KEY,JSON.stringify(data));$('settingsStatus').textContent='تم حفظ الإعدادات بنجاح على هذا الجهاز.';$('settingsStatus').classList.add('success');}
+ catch(e){$('settingsStatus').textContent='تعذر الحفظ في هذا المتصفح؛ تحقق من مساحة التخزين.';$('settingsStatus').classList.add('error');}
+}
+$('settingsBtn').addEventListener('click',()=>{loadBusinessSettings();go('settings');});
+$('saveSettingsBtn').addEventListener('click',saveBusinessSettings);
+$('resetSettingsBtn').addEventListener('click',()=>{loadBusinessSettings();$('settingsStatus').textContent='تم استرجاع آخر معلومات محفوظة.';});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginError').textContent='Connexion impossible : '+error.message;return;}showApp(true);await loadData();});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showApp(false);});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));

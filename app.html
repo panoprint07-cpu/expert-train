@@ -554,6 +554,8 @@ const serviceInfo={
  'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
  'طباعة الصور':['🖼️','طباعة الصور بمقاسات وجودة مختلفة'],
  'طباعة الستيكرز':['🏷️','طباعة ملصقات وستيكرز حسب الطلب'],
+ 'خدمة الستيكرز':['🏷️','تصميم وطباعة الستيكرز حسب المقاس والطلب'],
+ 'خدمة الكادر':['🖼️','إعداد وطباعة كادرات الصور حسب الطلب'],
  'طباعة على القماش':['🧵','طباعة التصاميم على مختلف أنواع الأقمشة'],
  'تريكو سويت':['👕','توفير وطباعة التصاميم على تريكو سويت'],
  'تريكو سامبل':['👕','توفير وطباعة التصاميم على تريكو سامبل'],
@@ -867,7 +869,7 @@ async function loadData(){
  // إخفاء خدمة الإعلام الآلي من القوائم الجديدة مع الإبقاء على سجلها للطلبيات القديمة.
  services.forEach(service=>{if(/خدمات الكمبيوتر والمكتب|الإعلام الآلي|اعلام آلي|خدمات الإعلام الآلي/i.test(String(service.name||'')))service.active=false;});
  // إضافة الخدمات الجديدة إلى قاعدة البيانات مرة واحدة عند عدم وجودها.
- const extraServiceNames=['طباعة الصور','طباعة الستيكرز','طباعة على القماش','تريكو سويت','تريكو سامبل'];
+ const extraServiceNames=['طباعة الصور','طباعة الستيكرز','خدمة الكادر','طباعة على القماش','تريكو سويت','تريكو سامبل'];
  const missingServices=extraServiceNames.filter(name=>!services.some(service=>String(service.name).trim()===name));
  if(missingServices.length){
   const {data:addedServices,error:serviceInsertError}=await db.from('services').insert(missingServices.map(name=>({name,active:true}))).select('id,name,active');
@@ -877,7 +879,8 @@ async function loadData(){
    'طباعة الستيكرز':'local-panorama-stickers',
    'طباعة على القماش':'local-panorama-fabric-print',
    'تريكو سويت':'local-panorama-trico-sweat',
-   'تريكو سامبل':'local-panorama-trico-sample'
+   'تريكو سامبل':'local-panorama-trico-sample',
+   'خدمة الكادر':'local-panorama-frames'
   };
   const returned=addedServices||[];
   for(const name of missingServices){
@@ -887,6 +890,8 @@ async function loadData(){
    services.push({id:localIds[name],name,active:true,_localOnly:true});
   }
  }
+ // اعتماد تسمية الخدمة المطلوبة في واجهة التطبيق مع الحفاظ على معرّفها وسجلاتها القديمة.
+ services.forEach(service=>{if(String(service.name).trim()==='طباعة الستيكرز')service.name='خدمة الستيكرز';});
  orders=orr.data||[];renderSavedClientOptions();suppliers=sup.error?[]:(sup.data||[]);supplierPurchases=sp.error?[]:(sp.data||[]);supplierPayments=spay.error?[]:(spay.data||[]);prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderFinanceDashboard();renderStock();renderSuppliers();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';

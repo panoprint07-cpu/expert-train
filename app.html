@@ -597,7 +597,6 @@ const serviceInfo={
  'قص الفينيل والفليكس':['✂️','قص الفينيل والفليكس حسب الطلب'],
  'طباعة الصور':['🖼️','طباعة الصور بمقاسات وجودة مختلفة'],
  'طباعة الستيكرز':['🏷️','طباعة ملصقات وستيكرز حسب الطلب'],
- 'خدمة الستيكرز':['🏷️','تصميم وطباعة الستيكرز حسب المقاس والطلب'],
  'خدمة الكادر':['🖼️','إعداد وطباعة كادرات الصور حسب الطلب'],
  'طباعة على القماش':['🧵','طباعة التصاميم على مختلف أنواع الأقمشة'],
  'تريكو سويت':['👕','توفير وطباعة التصاميم على تريكو سويت'],
@@ -933,8 +932,8 @@ async function loadData(){
    services.push({id:localIds[name],name,active:true,_localOnly:true});
   }
  }
- // اعتماد تسمية الخدمة المطلوبة في واجهة التطبيق مع الحفاظ على معرّفها وسجلاتها القديمة.
- services.forEach(service=>{if(String(service.name).trim()==='طباعة الستيكرز')service.name='خدمة الستيكرز';});
+ // توحيد اسم خدمة الستيكرز في الواجهة مع الحفاظ على معرّفها وسجلاتها القديمة.
+ services.forEach(service=>{if(String(service.name).trim()==='خدمة الستيكرز')service.name='طباعة الستيكرز';});
  orders=orr.data||[];renderSavedClientOptions();suppliers=sup.error?[]:(sup.data||[]);supplierPurchases=sp.error?[]:(sp.data||[]);supplierPayments=spay.error?[]:(spay.data||[]);prices=pr.error?[]:(pr.data||[]);expenses=er.error?[]:(er.data||[]);stockItems=ir.error?[]:(ir.data||[]);orderStatuses=[];payments=pa.error?[]:(pa.data||[]);
  fillServices();updateStats();renderOrders();renderDelivered();renderClients();renderRecent();renderExpenses();renderFinanceDashboard();renderStock();renderSuppliers();renderProfit();renderServiceAnalyticsIfReady();renderSmartAlerts();
  if(pr.error)$('priceMessage').textContent='Activez la table des tarifs en exécutant le fichier SQL fourni dans Supabase.';

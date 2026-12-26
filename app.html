@@ -864,6 +864,8 @@ async function loadData(){
  if(sr.error){$('recentOrders').textContent='تعذر تحميل Services: '+sr.error.message;return;}
  if(orr.error){$('recentOrders').textContent='تعذر تحميل الطلبيات: '+orr.error.message;return;}
  services=sr.data||[];
+ // إخفاء خدمة الإعلام الآلي من القوائم الجديدة مع الإبقاء على سجلها للطلبيات القديمة.
+ services.forEach(service=>{if(/خدمات الكمبيوتر والمكتب|الإعلام الآلي|اعلام آلي|خدمات الإعلام الآلي/i.test(String(service.name||'')))service.active=false;});
  // إضافة الخدمات الجديدة إلى قاعدة البيانات مرة واحدة عند عدم وجودها.
  const extraServiceNames=['طباعة الصور','طباعة الستيكرز','طباعة على القماش','تريكو سويت','تريكو سامبل'];
  const missingServices=extraServiceNames.filter(name=>!services.some(service=>String(service.name).trim()===name));

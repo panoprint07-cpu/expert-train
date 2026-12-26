@@ -563,7 +563,7 @@ let services=[],orders=[],prices=[],expenses=[],stockItems=[],orderStatuses=[],p
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('fr-DZ',{maximumFractionDigits:2})+' DA';}
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on);}
-function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='profit'){renderProfit();}}
 function addQuoteItem(){
  const active=services.filter(s=>s.active!==false),options='<option value="">اختار الخدمة</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.name)+'</option>').join('');
  const row=document.createElement('div');row.className='quote-item form-grid';row.style.cssText='border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;gap:0 10px';

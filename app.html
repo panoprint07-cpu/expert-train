@@ -1035,7 +1035,7 @@ $('quoteForm').addEventListener('submit',async e=>{
  btn.disabled=false;
  if(error){$('quoteMessage').innerHTML='<span class="error">Impossible d’enregistrer la commande : '+safe(error.message)+'</span>';return;}
  $('quoteMessage').innerHTML='<span class="success">Commande confirmée et enregistrée avec succès ✓</span>';
- await loadData();$('quoteForm').reset();$('quoteItems').innerHTML='';addQuoteItem();$('qDiscount').value=0;$('qAdvance').value=0;calculate();
+ await loadData();$('quoteForm').reset();$('quoteItems').innerHTML='';addQuoteItem();$('qDiscount').value=0;$('qAdvance').value=0;setDeliveryFields('q',{enabled:false,fee:0,address:'',status:'pending'});calculate();
 });
 function renderPrices(){
  const active=services.filter(s=>s.active!==false);

@@ -794,7 +794,7 @@ function printSavedOrder(docType){
  const created=order.created_at?new Date(order.created_at):new Date();
  const docNo='PP-'+(docType==='devis'?'DEV':'FAC')+'-'+String(order.id).slice(-8).toUpperCase();
  const itemRows=items.map(x=>'<tr><td>'+safe(x.serviceName||'Service')+'</td><td>'+safe(x.size||'—')+'</td><td>'+safe(x.qty)+'</td><td>'+money(x.unit||0)+'</td><td>'+money(x.subtotal||0)+'</td></tr>').join('');
- const details=String(order.details||'').split('\n').filter(line=>!/^SERVICES_JSON:|^MATERIAL_COST_DA:|^Total avant remise:|^Remise :|^Total Net :|^Avance :|^Reste à payer :|^صلاحية العرض:/i.test(line)).filter(line=>!/^.+\| الكمية:/.test(line)).join('\n').trim();
+ const details=String(order.details||'').split('\n').filter(line=>!/^SERVICES_JSON:|^MATERIAL_COST_DA:|^DELIVERY_JSON:|^Total avant remise:|^Remise :|^Total Net :|^Avance :|^Reste à payer :|^صلاحية العرض:/i.test(line)).filter(line=>!/^.+\| الكمية:/.test(line)).join('\n').trim();
  const isInvoice=docType==='facture',title=isInvoice?'FACTURE':'DEVIS';
  const paymentBlock=isInvoice?'<div>Montant payé : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>':'<div>Avance : <b>'+money(paid)+'</b></div><div class="grand">Reste à payer : '+money(remaining)+'</div>';
  if(isInvoice){

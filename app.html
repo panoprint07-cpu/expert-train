@@ -872,11 +872,17 @@ function renderSavedClientOptions(){
   return {key,latest};
  }).sort((a,b)=>String(a.latest.customer_name).localeCompare(String(b.latest.customer_name),'ar'));
  const selected=el.value;
- el.innerHTML='<option value="">＋ زبون جديد / اختر من القائمة</option>'+clients.map(x=>'<option value="'+safe(x.key)+'">'+safe(x.latest.customer_name)+'</option>').join('');
+ el.innerHTML='<option value="">— اختر زبون مسجل —</option><option value="__new_client__">＋ إضافة زبون جديد</option>'+clients.map(x=>'<option value="'+safe(x.key)+'">'+safe(x.latest.customer_name)+'</option>').join('');
  if(clients.some(x=>x.key===selected))el.value=selected;
 }
 function fillQuoteCustomerFromList(){
- const key=$('qSavedClient').value;if(!key)return;
+ const key=$('qSavedClient').value;
+ if(key==='__new_client__'){
+  $('qName').value='';$('qPhone').value='';$('qWilaya').value='';
+  $('qName').focus();
+  return;
+ }
+ if(!key)return;
  const list=orders.filter(o=>{
   const name=String(o.customer_name||'').trim().replace(/\s+/g,' ');
   return ('name:'+name.toLocaleLowerCase())===key;
